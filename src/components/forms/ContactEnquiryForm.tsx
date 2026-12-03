@@ -40,9 +40,11 @@ type FieldErrors = Partial<Record<string, string>>;
 export function ContactEnquiryForm({
   initialPackage = "",
   initialService = "",
+  compact = false,
 }: {
   initialPackage?: string;
   initialService?: string;
+  compact?: boolean;
 }) {
   const renderedAtRef = useRef<number>(0);
   useEffect(() => {
@@ -113,6 +115,19 @@ export function ContactEnquiryForm({
         if (!nextErrors[key]) nextErrors[key] = issue.message;
       }
       setFieldErrors(nextErrors);
+      const firstKey = Object.keys(nextErrors)[0];
+      if (firstKey) {
+        const fieldIdMap: Record<string, string> = {
+          name: "contact-name",
+          email: "contact-email",
+          company: "contact-company",
+          country: "contact-country",
+          websiteUrl: "contact-url",
+          requirements: "contact-requirements",
+        };
+        const target = document.getElementById(fieldIdMap[firstKey] ?? "");
+        target?.focus();
+      }
       return;
     }
 
@@ -208,7 +223,9 @@ export function ContactEnquiryForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="glass-panel-elevated space-y-6 rounded-3xl p-6 sm:p-8 lg:p-10"
+      className={cn(
+        compact ? "space-y-3 p-4 sm:p-5" : "space-y-5 p-5 sm:p-8"
+      )}
     >
       {/* Honeypot */}
       <div className="hidden" aria-hidden="true">
@@ -245,125 +262,162 @@ export function ContactEnquiryForm({
         </div>
       )}
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className={cn("grid sm:grid-cols-2", compact ? "gap-3" : "gap-5")}>
         <div>
           <label
             htmlFor="contact-name"
-            className="block text-xs font-medium text-[#F5F7FF]"
+            className="block text-xs font-medium text-[#FFF1C6]"
           >
             Full Name *
           </label>
           <input
             id="contact-name"
+            name="name"
             type="text"
             required
+            autoComplete="name"
+            aria-invalid={Boolean(fieldErrors.name) || undefined}
+            aria-describedby={fieldErrors.name ? "contact-name-error" : undefined}
             placeholder="Jordan Taylor"
             value={formState.name}
             onChange={(e) =>
               setFormState((s) => ({ ...s, name: e.target.value }))
             }
-            className="mt-2 w-full rounded-xl border border-[#F5F7FF]/14 bg-[#05070D] px-4 py-3 text-sm text-[#F5F7FF] placeholder-[#A4AEC4]/45 focus:border-[#00D9FF] focus:outline-none"
+            className={cn(
+              "mt-1.5 w-full rounded-xl border border-[#F5C76B]/30 bg-[#070B1E]/85 px-3.5 text-base sm:text-sm text-[#F5F7FF] placeholder-[#A4AEC4]/55 focus:border-[#00F0FF] focus:outline-none",
+              compact ? "py-2" : "py-3"
+            )}
           />
           {fieldErrors.name && (
-            <p className="mt-1.5 text-xs text-rose-400">{fieldErrors.name}</p>
+            <p id="contact-name-error" className="mt-1 text-xs text-rose-400">
+              {fieldErrors.name}
+            </p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="contact-email"
-            className="block text-xs font-medium text-[#F5F7FF]"
+            className="block text-xs font-medium text-[#FFF1C6]"
           >
             Work Email *
           </label>
           <input
             id="contact-email"
+            name="email"
             type="email"
             required
+            autoComplete="email"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-invalid={Boolean(fieldErrors.email) || undefined}
+            aria-describedby={fieldErrors.email ? "contact-email-error" : undefined}
             placeholder="jordan@company.com"
             value={formState.email}
             onChange={(e) =>
               setFormState((s) => ({ ...s, email: e.target.value }))
             }
-            className="mt-2 w-full rounded-xl border border-[#F5F7FF]/14 bg-[#05070D] px-4 py-3 text-sm text-[#F5F7FF] placeholder-[#A4AEC4]/45 focus:border-[#00D9FF] focus:outline-none"
+            className={cn(
+              "mt-1.5 w-full rounded-xl border border-[#F5C76B]/30 bg-[#070B1E]/85 px-3.5 text-base sm:text-sm text-[#F5F7FF] placeholder-[#A4AEC4]/55 focus:border-[#00F0FF] focus:outline-none",
+              compact ? "py-2" : "py-3"
+            )}
           />
           {fieldErrors.email && (
-            <p className="mt-1.5 text-xs text-rose-400">{fieldErrors.email}</p>
+            <p id="contact-email-error" className="mt-1 text-xs text-rose-400">
+              {fieldErrors.email}
+            </p>
           )}
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-3">
+      <div className={cn("grid sm:grid-cols-3", compact ? "gap-3" : "gap-5")}>
         <div>
           <label
             htmlFor="contact-company"
-            className="block text-xs font-medium text-[#F5F7FF]"
+            className="block text-xs font-medium text-[#FFF1C6]"
           >
-            Company / Organization *
+            Company *
           </label>
           <input
             id="contact-company"
+            name="company"
             type="text"
             required
+            autoComplete="organization"
+            aria-invalid={Boolean(fieldErrors.company) || undefined}
             placeholder="Horizon Group"
             value={formState.company}
             onChange={(e) =>
               setFormState((s) => ({ ...s, company: e.target.value }))
             }
-            className="mt-2 w-full rounded-xl border border-[#F5F7FF]/14 bg-[#05070D] px-4 py-3 text-sm text-[#F5F7FF] placeholder-[#A4AEC4]/45 focus:border-[#00D9FF] focus:outline-none"
+            className={cn(
+              "mt-1.5 w-full rounded-xl border border-[#F5C76B]/30 bg-[#070B1E]/85 px-3.5 text-base sm:text-sm text-[#F5F7FF] placeholder-[#A4AEC4]/55 focus:border-[#00F0FF] focus:outline-none",
+              compact ? "py-2" : "py-3"
+            )}
           />
           {fieldErrors.company && (
-            <p className="mt-1.5 text-xs text-rose-400">
-              {fieldErrors.company}
-            </p>
+            <p className="mt-1 text-xs text-rose-400">{fieldErrors.company}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="contact-country"
-            className="block text-xs font-medium text-[#F5F7FF]"
+            className="block text-xs font-medium text-[#FFF1C6]"
           >
             Country *
           </label>
           <input
             id="contact-country"
+            name="country"
             type="text"
             required
+            autoComplete="country-name"
+            aria-invalid={Boolean(fieldErrors.country) || undefined}
             placeholder="United Kingdom"
             value={formState.country}
             onChange={(e) =>
               setFormState((s) => ({ ...s, country: e.target.value }))
             }
-            className="mt-2 w-full rounded-xl border border-[#F5F7FF]/14 bg-[#05070D] px-4 py-3 text-sm text-[#F5F7FF] placeholder-[#A4AEC4]/45 focus:border-[#00D9FF] focus:outline-none"
+            className={cn(
+              "mt-1.5 w-full rounded-xl border border-[#F5C76B]/30 bg-[#070B1E]/85 px-3.5 text-base sm:text-sm text-[#F5F7FF] placeholder-[#A4AEC4]/55 focus:border-[#00F0FF] focus:outline-none",
+              compact ? "py-2" : "py-3"
+            )}
           />
           {fieldErrors.country && (
-            <p className="mt-1.5 text-xs text-rose-400">
-              {fieldErrors.country}
-            </p>
+            <p className="mt-1 text-xs text-rose-400">{fieldErrors.country}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="contact-url"
-            className="block text-xs font-medium text-[#F5F7FF]"
+            className="block text-xs font-medium text-[#FFF1C6]"
           >
-            Website URL{" "}
-            <span className="font-normal text-[#A4AEC4]">(Optional)</span>
+            Website URL
           </label>
           <input
             id="contact-url"
+            name="websiteUrl"
             type="url"
+            autoComplete="url"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-invalid={Boolean(fieldErrors.websiteUrl) || undefined}
             placeholder="https://example.com"
             value={formState.websiteUrl}
             onChange={(e) =>
               setFormState((s) => ({ ...s, websiteUrl: e.target.value }))
             }
-            className="mt-2 w-full rounded-xl border border-[#F5F7FF]/14 bg-[#05070D] px-4 py-3 text-sm text-[#F5F7FF] placeholder-[#A4AEC4]/45 focus:border-[#00D9FF] focus:outline-none"
+            className={cn(
+              "mt-1.5 w-full rounded-xl border border-[#F5C76B]/30 bg-[#070B1E]/85 px-3.5 text-base sm:text-sm text-[#F5F7FF] placeholder-[#A4AEC4]/55 focus:border-[#00F0FF] focus:outline-none",
+              compact ? "py-2" : "py-3"
+            )}
           />
           {fieldErrors.websiteUrl && (
-            <p className="mt-1.5 text-xs text-rose-400">
+            <p className="mt-1 text-xs text-rose-400">
               {fieldErrors.websiteUrl}
             </p>
           )}
@@ -372,11 +426,10 @@ export function ContactEnquiryForm({
 
       {/* Required Services Multi-Select */}
       <div>
-        <span className="block text-xs font-medium text-[#F5F7FF]">
-          Required Services *{" "}
-          <span className="font-normal text-[#A4AEC4]">(Select all that apply)</span>
+        <span className="block text-xs font-medium text-[#FFF1C6]">
+          Service Interested In *
         </span>
-        <div className="mt-2.5 flex flex-wrap gap-2">
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
           {servicesData.map((svc) => {
             const active = formState.requiredServices.includes(svc.title);
             return (
@@ -386,10 +439,10 @@ export function ContactEnquiryForm({
                 aria-pressed={active}
                 onClick={() => toggleService(svc.title)}
                 className={cn(
-                  "rounded-xl border px-3.5 py-2 text-xs font-medium transition-all",
+                  "rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-all",
                   active
-                    ? "border-[#00D9FF]/60 bg-[#3478F6]/20 text-[#F5F7FF]"
-                    : "border-[#F5F7FF]/12 bg-[#05070D]/80 text-[#A4AEC4] hover:border-[#F5F7FF]/30 hover:text-[#F5F7FF]"
+                    ? "border-[#00F0FF]/80 bg-gradient-to-r from-[#7C3AED]/45 to-[#00E5FF]/30 text-white shadow-[0_0_12px_rgba(0,229,255,0.3)]"
+                    : "border-[#F5C76B]/25 bg-[#070B1E]/80 text-[#C5CEE0] hover:border-[#F5C76B]/60 hover:text-white"
                 )}
               >
                 {svc.shortTitle}
@@ -398,19 +451,19 @@ export function ContactEnquiryForm({
           })}
         </div>
         {fieldErrors.requiredServices && (
-          <p className="mt-1.5 text-xs text-rose-400">
+          <p className="mt-1 text-xs text-rose-400">
             {fieldErrors.requiredServices}
           </p>
         )}
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-3">
+      <div className={cn("grid sm:grid-cols-3", compact ? "gap-3" : "gap-5")}>
         <div>
           <label
             htmlFor="contact-budget"
-            className="block text-xs font-medium text-[#F5F7FF]"
+            className="block text-xs font-medium text-[#FFF1C6]"
           >
-            Estimated Budget *
+            Budget (USD) *
           </label>
           <select
             id="contact-budget"
@@ -418,7 +471,10 @@ export function ContactEnquiryForm({
             onChange={(e) =>
               setFormState((s) => ({ ...s, estimatedBudget: e.target.value }))
             }
-            className="mt-2 w-full rounded-xl border border-[#F5F7FF]/14 bg-[#05070D] px-3.5 py-3 text-sm text-[#F5F7FF] focus:border-[#00D9FF] focus:outline-none"
+            className={cn(
+              "mt-1.5 w-full rounded-xl border border-[#F5C76B]/30 bg-[#070B1E]/85 px-3 text-xs text-[#F5F7FF] focus:border-[#00F0FF] focus:outline-none",
+              compact ? "py-2" : "py-3"
+            )}
           >
             {BUDGET_RANGES.map((b) => (
               <option key={b} value={b} className="bg-[#0B1224]">
@@ -431,9 +487,9 @@ export function ContactEnquiryForm({
         <div>
           <label
             htmlFor="contact-deadline"
-            className="block text-xs font-medium text-[#F5F7FF]"
+            className="block text-xs font-medium text-[#FFF1C6]"
           >
-            Target Deadline *
+            Timeline *
           </label>
           <select
             id="contact-deadline"
@@ -441,7 +497,10 @@ export function ContactEnquiryForm({
             onChange={(e) =>
               setFormState((s) => ({ ...s, projectDeadline: e.target.value }))
             }
-            className="mt-2 w-full rounded-xl border border-[#F5F7FF]/14 bg-[#05070D] px-3.5 py-3 text-sm text-[#F5F7FF] focus:border-[#00D9FF] focus:outline-none"
+            className={cn(
+              "mt-1.5 w-full rounded-xl border border-[#F5C76B]/30 bg-[#070B1E]/85 px-3 text-xs text-[#F5F7FF] focus:border-[#00F0FF] focus:outline-none",
+              compact ? "py-2" : "py-3"
+            )}
           >
             {DEADLINE_OPTIONS.map((d) => (
               <option key={d} value={d} className="bg-[#0B1224]">
@@ -454,9 +513,9 @@ export function ContactEnquiryForm({
         <div>
           <label
             htmlFor="contact-channel"
-            className="block text-xs font-medium text-[#F5F7FF]"
+            className="block text-xs font-medium text-[#FFF1C6]"
           >
-            Preferred Written Channel *
+            Written Channel *
           </label>
           <select
             id="contact-channel"
@@ -467,7 +526,10 @@ export function ContactEnquiryForm({
                 preferredCommunication: e.target.value,
               }))
             }
-            className="mt-2 w-full rounded-xl border border-[#F5F7FF]/14 bg-[#05070D] px-3.5 py-3 text-sm text-[#F5F7FF] focus:border-[#00D9FF] focus:outline-none"
+            className={cn(
+              "mt-1.5 w-full rounded-xl border border-[#F5C76B]/30 bg-[#070B1E]/85 px-3 text-xs text-[#F5F7FF] focus:border-[#00F0FF] focus:outline-none",
+              compact ? "py-2" : "py-3"
+            )}
           >
             {WRITTEN_CHANNELS.map((ch) => (
               <option key={ch} value={ch} className="bg-[#0B1224]">
@@ -481,23 +543,23 @@ export function ContactEnquiryForm({
       <div>
         <label
           htmlFor="contact-requirements"
-          className="block text-xs font-medium text-[#F5F7FF]"
+          className="block text-xs font-medium text-[#FFF1C6]"
         >
-          Project Requirements &amp; Goals *
+          Project Details / Requirements *
         </label>
         <textarea
           id="contact-requirements"
-          rows={5}
+          rows={compact ? 2 : 5}
           required
           placeholder="Outline your business goals, pages or features needed, integrations (CRM, booking, payments, AI) and any reference examples..."
           value={formState.requirements}
           onChange={(e) =>
             setFormState((s) => ({ ...s, requirements: e.target.value }))
           }
-          className="mt-2 w-full rounded-xl border border-[#F5F7FF]/14 bg-[#05070D] px-4 py-3 text-sm text-[#F5F7FF] placeholder-[#A4AEC4]/45 focus:border-[#00D9FF] focus:outline-none"
+          className="mt-1.5 w-full rounded-xl border border-[#F5C76B]/30 bg-[#070B1E]/85 px-3.5 py-2.5 text-sm text-[#F5F7FF] placeholder-[#A4AEC4]/55 focus:border-[#00F0FF] focus:outline-none"
         />
         {fieldErrors.requirements && (
-          <p className="mt-1.5 text-xs text-rose-400">
+          <p className="mt-1 text-xs text-rose-400">
             {fieldErrors.requirements}
           </p>
         )}
@@ -554,7 +616,7 @@ export function ContactEnquiryForm({
       <button
         type="submit"
         disabled={submitting}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#3478F6] via-[#5E65FA] to-[#7957FF] px-6 py-4 text-sm font-semibold text-[#F5F7FF] shadow-[0_12px_36px_-10px_rgba(52,120,246,0.65)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+        className="btn-teranova-gradient flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? (
           <>

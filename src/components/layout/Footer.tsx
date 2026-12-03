@@ -11,10 +11,10 @@ export function Footer() {
   const socialLinks = siteConfig.socialLinks;
 
   return (
-    <footer className="relative border-t border-[#F5F7FF]/10 bg-[#04060B]">
+    <footer className="relative border-t border-[#D4AF37]/25 bg-[#05070D]">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#3478F6]/50 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FFD36A]/70 to-transparent"
       />
 
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
@@ -122,18 +122,18 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5">
               <li>
                 <Link
-                  href="/founder"
+                  href="/about"
                   className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
                 >
-                  Founder (Akshay Patel)
+                  About Us
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/about"
+                  href="/about#founder"
                   className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
                 >
-                  About TeraNova
+                  Founder (Akshay Patel)
                 </Link>
               </li>
               <li>
@@ -162,7 +162,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/partnerships"
+                  href="/partnership"
                   className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
                 >
                   Partnership Programme

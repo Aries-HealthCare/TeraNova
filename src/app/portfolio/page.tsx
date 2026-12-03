@@ -1,157 +1,132 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Info } from "lucide-react";
-import { CinematicStage } from "@/components/ui/CinematicStage";
-import { portfolioProjects } from "@/data/portfolio";
+import {
+  ArrowRight,
+  Code2,
+  Globe2,
+  Layers,
+  ShieldCheck,
+} from "lucide-react";
+import { PortfolioCarousel3D } from "@/components/sections/PortfolioCarousel3D";
+import { Ambient3DParticles } from "@/components/three/SceneWrappers";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Portfolio — Luxury Digital Exhibition Gallery",
+  title: "Portfolio — Original Concept Exhibition Gallery",
   description:
-    "Explore TeraNova Infotech's digital exhibition gallery showcasing five original studio concept builds across healthcare, dental, roofing, HVAC and luxury interior architecture.",
+    "Explore TeraNova Infotech's 3D perspective exhibition gallery of five original studio concepts across physiotherapy, dental, roofing, HVAC and luxury interior design.",
   alternates: {
     canonical: "/portfolio",
   },
   openGraph: {
-    title: `Digital Exhibition Gallery | ${siteConfig.brandName}`,
+    title: `Portfolio Exhibition | ${siteConfig.brandName}`,
     description:
-      "Original studio concepts demonstrating visual direction, multi-device UX and Next.js engineering standards.",
+      "Original studio concepts demonstrating modern, high-performing, business-driven digital experiences.",
     url: `${siteConfig.url}/portfolio`,
   },
 };
 
+const portfolioPillars = [
+  { icon: Layers, value: "5 Concepts", label: "Original Studio Builds" },
+  { icon: Code2, value: "12 Sectors", label: "Dedicated Blueprints" },
+  { icon: Globe2, value: "7 Markets", label: "Remote Global Delivery" },
+  { icon: ShieldCheck, value: "100% Custom", label: "Clean Code Ownership" },
+];
+
 export default function PortfolioIndexPage() {
   return (
-    <div className="bg-[#03050A]">
-      {/* Luxury Obsidian Digital Exhibition Gallery Hero */}
-      <CinematicStage
-        desktopImage="/images/scenes/portfolio-gallery.jpg"
-        mobileImage="/images/scenes/mobile/portfolio-gallery.jpg"
-        imageAlt="Luxury dark obsidian marble digital exhibition gallery with titanium louvers and frosted glass plinths"
-        priority
-        className="flex min-h-[76svh] items-center pt-32 pb-16"
-        overlayClassName="bg-gradient-to-b from-[#03050A]/80 via-[#03050A]/48 to-[#03050A]"
+    <div className="relative min-h-[100svh] overflow-hidden bg-[#04060E] pt-24 pb-10 lg:pt-28">
+      {/* Ultra-HD Glowing Purple Mountains, Golden Laptop & Reflective Floor Stage */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#F7F8FC]/15 bg-[#060A15]/78 px-4 py-1.5 backdrop-blur-md">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#38D9FF]" />
-              <span className="font-mono text-[11px] tracking-[0.24em] text-[#C5CEE0] uppercase">
-                Digital Exhibition Gallery
-              </span>
-            </div>
+        <Image
+          src="/images/uploaded/portfolio-horizon-backdrop.jpg"
+          alt="Twilight glowing mountain range with luminous violet arc, crystals and golden laptop"
+          fill
+          priority
+          unoptimized
+          sizes="100vw"
+          className="object-cover object-top contrast-[1.08] saturate-[1.18]"
+        />
+        {/* Surgical left-only veil keeping the blazing laptop, ring & mountains at 100% HDR */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#04060E]/86 via-[#04060E]/22 to-transparent" />
+        <div className="gold-stage-floor absolute inset-x-0 bottom-0 h-56" />
+      </div>
 
-            <h1 className="mt-6 font-display text-4xl font-semibold tracking-[-0.03em] text-[#F7F8FC] sm:text-5xl lg:text-[3.9rem] lg:leading-[1.05]">
-              Curated Architectural{" "}
-              <span className="font-editorial italic font-normal text-gradient-brand">
-                Concept Exhibitions.
-              </span>
-            </h1>
+      {/* Live 3D Floating Crystal Prisms & Golden Stardust */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1]"
+      >
+        <Ambient3DParticles variant="portfolio" />
+      </div>
 
-            <p className="mt-5 text-base leading-relaxed text-[#C5CEE0] sm:text-lg">
-              Each exhibition piece below is an original in-house TeraNova
-              Infotech concept exploring how high-trust industries can command
-              authority across desktop, tablet and mobile viewports.
-            </p>
-
-            <div className="mt-7 inline-flex items-start gap-2.5 rounded-2xl border border-[#38D9FF]/25 bg-[#060A15]/82 px-4 py-3 text-xs text-[#C5CEE0] backdrop-blur-md">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#38D9FF]" />
-              <span>
-                <strong className="text-[#F7F8FC]">
-                  Original Concepts vs. Client Engagements:
-                </strong>{" "}
-                All five exhibitions below are clearly labelled original studio
-                concepts created to demonstrate craft and technical architecture
-                — not represented as paying client case studies.
-              </span>
-            </div>
+      <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+        {/* Top Left Editorial Header matching uploaded Portfolio composition */}
+        <header className="max-w-lg">
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-xs font-semibold tracking-[0.26em] text-[#FFF1C6] uppercase">
+              Our Portfolio
+            </span>
+            <span className="h-[1.5px] w-16 bg-gradient-to-r from-[#F5C76B] via-[#FFF1C6] to-transparent" />
           </div>
-        </div>
-      </CinematicStage>
 
-      {/* Exhibition Grid */}
-      <section className="relative border-t border-[#F7F8FC]/10 bg-[#050812] py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 md:grid-cols-2">
-            {portfolioProjects.map((project, idx) => (
-              <article
-                key={project.slug}
-                className={`optical-card group overflow-hidden rounded-[2rem] transition-all duration-300 hover:border-[#38D9FF]/45 ${
-                  idx === 0 ? "md:col-span-2" : ""
-                }`}
+          <h1 className="mt-3 font-display text-4xl font-bold tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.45rem] lg:leading-[1.04]">
+            Real Craft.{" "}
+            <span className="text-gradient-signature block">Real Impact.</span>
+          </h1>
+
+          <p className="mt-3 text-sm leading-relaxed text-[#E2E8F8]/92 sm:text-[15px]">
+            A showcase of our original studio concepts across industries —
+            modern, high-performing and business-driven digital experiences.
+          </p>
+
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Link
+              href="/contact"
+              className="btn-gold-glass inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-semibold sm:text-sm"
+            >
+              Commission a Custom Build
+              <ArrowRight className="h-4 w-4 text-[#F5C76B]" />
+            </Link>
+            <Link
+              href="/audit"
+              className="btn-teranova-gradient inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-semibold sm:text-sm"
+            >
+              Get Free Website Audit
+            </Link>
+          </div>
+        </header>
+
+        {/* Interactive 3D Perspective 5-Card Floating Monitor Carousel on Illuminated Golden Pedestal */}
+        <div className="mt-6">
+          <PortfolioCarousel3D />
+        </div>
+
+        {/* Bottom Luminous Gold-Rimmed Verification Bar (honest studio facts) */}
+        <div className="gold-glass-bar mt-8 grid grid-cols-2 gap-4 rounded-2xl px-6 py-4 lg:grid-cols-4 lg:divide-x lg:divide-[#F5C76B]/28">
+          {portfolioPillars.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.value}
+                className="flex items-center justify-center gap-3 lg:px-4"
               >
-                <div
-                  className={`grid ${
-                    idx === 0 ? "lg:grid-cols-12" : "grid-cols-1"
-                  }`}
-                >
-                  <div
-                    className={`relative overflow-hidden ${
-                      idx === 0
-                        ? "aspect-[16/10] lg:col-span-7 lg:aspect-auto lg:min-h-[380px]"
-                        : "aspect-[16/10]"
-                    }`}
-                  >
-                    <Image
-                      src={project.image}
-                      alt={project.imageAlt}
-                      fill
-                      sizes={
-                        idx === 0
-                          ? "(max-width: 1024px) 100vw, 58vw"
-                          : "(max-width: 768px) 100vw, 48vw"
-                      }
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#03050A]/85 via-transparent to-transparent" />
-                    <span className="absolute top-4 left-4 rounded-full border border-[#F7F8FC]/22 bg-[#03050A]/80 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[#F7F8FC] uppercase backdrop-blur-md">
-                      {project.conceptBadge}
-                    </span>
+                <Icon className="h-6 w-6 shrink-0 text-[#F5C76B] drop-shadow-[0_0_12px_rgba(245,199,107,0.75)]" />
+                <div>
+                  <div className="font-display text-lg font-bold text-white">
+                    {item.value}
                   </div>
-
-                  <div
-                    className={`flex flex-col justify-between p-6 sm:p-8 ${
-                      idx === 0 ? "lg:col-span-5" : ""
-                    }`}
-                  >
-                    <div>
-                      <span className="font-mono text-[10px] tracking-[0.2em] text-[#9B82FF] uppercase">
-                        {project.industry}
-                      </span>
-                      <h2 className="mt-2 font-display text-2xl font-semibold text-[#F7F8FC] group-hover:text-[#38D9FF]">
-                        {project.name}
-                      </h2>
-                      <p className="mt-3 text-sm leading-relaxed text-[#98A4BE]">
-                        {project.summary}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 flex items-center justify-between border-t border-[#F7F8FC]/10 pt-4">
-                      <Link
-                        href={`/portfolio/${project.slug}`}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F7F8FC] hover:text-[#38D9FF]"
-                      >
-                        Inspect Exhibition Study
-                        <ArrowUpRight className="h-4 w-4" />
-                      </Link>
-                      <div className="flex gap-1.5">
-                        {project.palette.map((hex) => (
-                          <span
-                            key={hex}
-                            className="h-3.5 w-3.5 rounded-full border border-[#F7F8FC]/25"
-                            style={{ backgroundColor: hex }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
+                  <div className="text-xs text-[#C5CEE0]">{item.label}</div>
                 </div>
-              </article>
-            ))}
-          </div>
+              </div>
+            );
+          })}
         </div>
-      </section>
+      </div>
     </div>
   );
 }

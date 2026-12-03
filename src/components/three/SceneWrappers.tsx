@@ -35,13 +35,47 @@ const ArchitecturalHelixCanvas = dynamic(
   { ssr: false }
 );
 
+const PortalEnergyOverlayCanvas = dynamic(
+  () => import("@/components/three/PortalEnergyOverlayCanvas"),
+  { ssr: false }
+);
+
+const SolutionsCubeCanvas = dynamic(
+  () => import("@/components/three/SolutionsCubeCanvas"),
+  { ssr: false }
+);
+
+const Ambient3DParticlesCanvas = dynamic(
+  () => import("@/components/three/Ambient3DParticlesCanvas"),
+  { ssr: false }
+);
+
+function GoldCubeStaticFallback() {
+  return (
+    <div
+      aria-label="Holographic TeraNova solutions core emblem"
+      className="flex h-full w-full items-center justify-center p-4"
+    >
+      <div className="relative flex h-56 w-56 items-center justify-center">
+        <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(135,88,245,0.34),rgba(212,175,55,0.24)_55%,transparent_75%)] blur-2xl" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/brand/tn-shield-mark.png"
+          alt="TeraNova Infotech official TN shield emblem"
+          className="relative h-36 w-36 object-contain drop-shadow-[0_0_24px_rgba(255,211,106,0.65)]"
+        />
+      </div>
+    </div>
+  );
+}
+
 function SubtleFallbackRing() {
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none flex h-full w-full items-center justify-center"
     >
-      <div className="h-64 w-64 rounded-full border border-[#F7F8FC]/12 bg-[radial-gradient(circle,rgba(46,116,255,0.14),transparent_70%)]" />
+      <div className="h-56 w-56 rounded-full border border-[#F5C76B]/20 bg-[radial-gradient(circle,rgba(168,85,247,0.16),transparent_70%)]" />
     </div>
   );
 }
@@ -71,28 +105,28 @@ function GlobeStaticFallback({ activeMarketId }: { activeMarketId: string }) {
           cx="210"
           cy="170"
           r="138"
-          fill="rgba(10,17,34,0.85)"
-          stroke="rgba(197,206,224,0.28)"
-          strokeWidth="1.4"
+          fill="rgba(10,15,34,0.86)"
+          stroke="rgba(245,199,107,0.38)"
+          strokeWidth="1.5"
         />
         <ellipse
           cx="210"
           cy="170"
           rx="138"
           ry="52"
-          stroke="rgba(247,248,252,0.1)"
+          stroke="rgba(245,199,107,0.14)"
         />
         <ellipse
           cx="210"
           cy="170"
           rx="74"
           ry="138"
-          stroke="rgba(247,248,252,0.1)"
+          stroke="rgba(168,85,247,0.18)"
         />
         <path
           d="M108 146 Q158 92 204 112 Q242 126 266 170 Q282 178 294 184 Q314 196 326 214 Q342 238 350 264"
-          stroke="#2E74FF"
-          strokeWidth="1.5"
+          stroke="#F5C76B"
+          strokeWidth="1.6"
           strokeDasharray="4 4"
         />
         {Object.entries(nodes).map(([id, pt]) => {
@@ -103,18 +137,18 @@ function GlobeStaticFallback({ activeMarketId }: { activeMarketId: string }) {
                 cx={pt.x}
                 cy={pt.y}
                 r={active ? 10 : 6}
-                fill={active ? "rgba(56,217,255,0.26)" : "rgba(46,116,255,0.2)"}
+                fill={active ? "rgba(0,229,255,0.28)" : "rgba(245,199,107,0.24)"}
               />
               <circle
                 cx={pt.x}
                 cy={pt.y}
                 r={active ? 4.5 : 3}
-                fill={active ? "#38D9FF" : "#F7F8FC"}
+                fill={active ? "#00E5FF" : "#FFF1C6"}
               />
               <text
                 x={pt.x + 8}
                 y={pt.y + 4}
-                fill={active ? "#38D9FF" : "#98A4BE"}
+                fill={active ? "#00E5FF" : "#D8C59B"}
                 fontSize="10"
                 fontFamily="monospace"
               >
@@ -124,6 +158,67 @@ function GlobeStaticFallback({ activeMarketId }: { activeMarketId: string }) {
           );
         })}
       </svg>
+    </div>
+  );
+}
+
+export function PortalEnergyOverlay({
+  scrollProgressRef,
+}: {
+  scrollProgressRef: React.MutableRefObject<number>;
+}) {
+  const { containerRef, canRender3D, isVisible } = useSceneEligibility({
+    allowOnTablet: true,
+  });
+
+  return (
+    <div ref={containerRef} className="relative h-full w-full">
+      {canRender3D ? (
+        <SceneErrorBoundary fallback={null}>
+          <PortalEnergyOverlayCanvas
+            isVisible={isVisible}
+            scrollProgressRef={scrollProgressRef}
+          />
+        </SceneErrorBoundary>
+      ) : null}
+    </div>
+  );
+}
+
+export function SolutionsCube3D() {
+  const { containerRef, canRender3D, isVisible } = useSceneEligibility({
+    allowOnTablet: true,
+  });
+
+  return (
+    <div ref={containerRef} className="relative h-full w-full">
+      {canRender3D ? (
+        <SceneErrorBoundary fallback={<GoldCubeStaticFallback />}>
+          <SolutionsCubeCanvas isVisible={isVisible} />
+        </SceneErrorBoundary>
+      ) : (
+        <GoldCubeStaticFallback />
+      )}
+    </div>
+  );
+}
+
+export function Ambient3DParticles({
+  variant,
+}: {
+  variant: "founder" | "about" | "industries" | "portfolio" | "contact";
+}) {
+  const { containerRef, canRender3D, isVisible } = useSceneEligibility({
+    allowOnTablet: true,
+  });
+
+  return (
+    <div ref={containerRef} className="relative h-full w-full">
+      {canRender3D ? (
+        <SceneErrorBoundary fallback={null}>
+          <Ambient3DParticlesCanvas isVisible={isVisible} variant={variant} />
+        </SceneErrorBoundary>
+      ) : null}
     </div>
   );
 }

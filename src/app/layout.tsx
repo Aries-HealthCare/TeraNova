@@ -11,7 +11,7 @@ import { ScrollProgressRail } from "@/components/ui/ScrollProgressRail";
 import { siteConfig } from "@/config/site";
 
 export const viewport: Viewport = {
-  themeColor: "#03050A",
+  themeColor: "#05070D",
   width: "device-width",
   initialScale: 1,
 };
@@ -34,11 +34,20 @@ export const metadata: Metadata = {
     siteName: siteConfig.brandName,
     title: `${siteConfig.brandName} — ${siteConfig.tagline}`,
     description: siteConfig.positioning,
+    images: [
+      {
+        url: "/images/brand/teranova-og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "TeraNova Infotech official metallic silver and gold TN shield brand mark",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${siteConfig.brandName} — ${siteConfig.tagline}`,
     description: siteConfig.positioning,
+    images: ["/images/brand/teranova-og.jpg"],
   },
   robots: {
     index: true,
@@ -57,12 +66,13 @@ export default function RootLayout({
     "@type": "Organization",
     name: siteConfig.brandName,
     url: siteConfig.url,
+    logo: `${siteConfig.url}/images/brand/tn-shield-mark.png`,
     slogan: siteConfig.tagline,
     description: siteConfig.positioning,
     founder: {
       "@type": "Person",
       name: "Akshay Patel",
-      jobTitle: "Founder & Principal Architect",
+      jobTitle: "Founder & CEO",
     },
     areaServed: siteConfig.targetMarkets,
     ...(siteConfig.contactEmail ? { email: siteConfig.contactEmail } : {}),
@@ -71,7 +81,7 @@ export default function RootLayout({
 
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#03050A] font-sans text-[#F7F8FC] antialiased">
+      <body className="min-h-screen bg-[#05070D] font-sans text-[#F5F7FF] antialiased">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-[#F7F8FC] focus:px-5 py-2.5 focus:text-sm focus:font-semibold focus:text-[#05070D]"
