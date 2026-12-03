@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { existsSync } from "fs";
+import path from "path";
+import { servicesData } from "@/data/services";
+import { industriesData } from "@/data/industries";
+import { portfolioProjects } from "@/data/portfolio";
+import {
+  globalMarkets,
+  pricingTiers,
+  processSteps,
+} from "@/data/site-content";
+
+describe("studio data integrity", () => {
+  it("contains all 10 required services with unique slugs", () => {
+    expect(servicesData).toHaveLength(10);
+    const slugs = new Set(servicesData.map((s) => s.slug));
+    expect(slugs.size).toBe(10);
+  });
+
+  it("contains all 12 required industries with unique slugs", () => {
+    expect(industriesData).toHaveLength(12);
+    const slugs = new Set(industriesData.map((i) => i.slug));
+    expect(slugs.size).toBe(12);
+  });
+
+  it("labels all 5 portfolio projects honestly as concepts with existing local images", () => {
+    expect(portfolioProjects).toHaveLength(5);
+    for (const project of portfolioProjects) {
+      expect(project.isConcept).toBe(true);
+      const imgPath = path.join(process.cwd(), "public", project.image);
+      expect(existsSync(imgPath)).toBe(true);
+    }
+  });
+
+  it("contains 7 process steps, 7 global markets, and 3 pricing packages", () => {
+    expect(processSteps).toHaveLength(7);
+    expect(globalMarkets).toHaveLength(7);
+    expect(pricingTiers).toHaveLength(3);
+    expect(pricingTiers[0].startingAmount).toBe(999);
+    expect(pricingTiers[1].startingAmount).toBe(2499);
+    expect(pricingTiers[2].startingAmount).toBe(4999);
+  });
+});
