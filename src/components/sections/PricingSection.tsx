@@ -95,10 +95,10 @@ export function PricingSection() {
                       `${tier.name} (${tier.priceLabel})`
                     )}`}
                     className={cn(
-                      "flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold transition-all duration-200",
+                      "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-all duration-200",
                       tier.highlighted
-                        ? "bg-gradient-to-r from-[#3478F6] via-[#5E65FA] to-[#7957FF] text-[#F5F7FF] shadow-[0_10px_30px_-8px_rgba(52,120,246,0.6)] hover:brightness-110"
-                        : "border border-[#F5F7FF]/16 bg-[#0B1224] text-[#F5F7FF] hover:border-[#00D9FF]/50 hover:text-[#00D9FF]"
+                        ? "btn-ivory"
+                        : "btn-optical"
                     )}
                   >
                     {tier.ctaLabel}

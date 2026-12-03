@@ -1,160 +1,286 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, ArrowUpRight, Layers, Shield, Sparkles } from "lucide-react";
-import { HeroDigitalCore } from "@/components/three/SceneWrappers";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowDown, ArrowRight, ArrowUpRight, Compass, Layers, Shield } from "lucide-react";
+import { OpticalGlassPortal } from "@/components/three/SceneWrappers";
 
+/**
+ * HOME — Monumental Architectural Gateway above mountain landscapes and clouds.
+ * GSAP ScrollTrigger smoothly pushes camera & portal depth forward (supporting
+ * forward and reverse scrolling) into the TeraNova futuristic digital world,
+ * with a crisp "Skip Gateway" control so scroll is never trapped.
+ */
 export function HeroSection() {
-  const reducedMotion = useReducedMotion();
+  const triggerRef = useRef<HTMLElement>(null);
+  const bgLayerRef = useRef<HTMLDivElement>(null);
+  const beatOneRef = useRef<HTMLDivElement>(null);
+  const beatTwoRef = useRef<HTMLDivElement>(null);
+  const scrollProgressRef = useRef<number>(0);
+  const [phase, setPhase] = useState<"gateway" | "arrival">("gateway");
 
-  const fadeUp = (delay: number) =>
-    reducedMotion
-      ? {}
-      : {
-          initial: { opacity: 0, y: 24 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.72, delay, ease: [0.22, 1, 0.36, 1] as const },
-        };
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const isDesktop = window.innerWidth >= 1024;
+    if (prefersReducedMotion || !isDesktop || !triggerRef.current) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: triggerRef.current,
+          start: "top top",
+          end: "+=115%",
+          scrub: 0.9,
+          pin: true,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            scrollProgressRef.current = self.progress;
+            setPhase(self.progress > 0.52 ? "arrival" : "gateway");
+          },
+        },
+      });
+
+      // Push subtly into the architectural alpine gateway as user scrolls
+      if (bgLayerRef.current) {
+        tl.to(
+          bgLayerRef.current,
+          {
+            scale: 1.18,
+            yPercent: -4,
+            ease: "none",
+          },
+          0
+        );
+      }
+
+      if (beatOneRef.current) {
+        tl.to(
+          beatOneRef.current,
+          {
+            opacity: 0,
+            y: -48,
+            duration: 0.36,
+            ease: "power2.inOut",
+          },
+          0.26
+        );
+      }
+
+      if (beatTwoRef.current) {
+        tl.fromTo(
+          beatTwoRef.current,
+          { opacity: 0, y: 42 },
+          { opacity: 1, y: 0, duration: 0.36, ease: "power2.out" },
+          0.54
+        );
+      }
+    }, triggerRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section
       id="hero"
-      className="bg-hero-cosmos relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-16 lg:pt-32 lg:pb-20"
+      ref={triggerRef}
+      className="relative flex min-h-[100svh] w-full items-center overflow-hidden bg-[#03050A]"
     >
-      {/* Subtle deep-space grid & atmospheric horizon */}
+      {/* Photorealistic Monumental Alpine Gateway Art Layer (separate Desktop 16:9 & Mobile 9:16) */}
       <div
+        ref={bgLayerRef}
         aria-hidden="true"
-        className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_40%,#000_35%,transparent_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[780px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(121,87,255,0.14),transparent_68%)] blur-3xl"
-      />
+        className="pointer-events-none absolute inset-0 z-0 origin-center will-change-transform"
+      >
+        <Image
+          src="/images/scenes/home-gateway-desktop.jpg"
+          alt="Monumental brushed-titanium and optical glass architectural gateway towering above alpine mountain peaks and twilight clouds"
+          fill
+          priority
+          sizes="100vw"
+          className="hidden object-cover object-center md:block"
+        />
+        <Image
+          src="/images/scenes/home-gateway-mobile.jpg"
+          alt="Monumental brushed-titanium architectural gateway above twilight clouds"
+          fill
+          priority
+          sizes="100vw"
+          className="block object-cover object-bottom md:hidden"
+        />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8">
-        {/* Left Editorial Content */}
-        <div className="lg:col-span-6 xl:col-span-6">
-          <motion.div
-            {...fadeUp(0.05)}
-            className="inline-flex items-center gap-2.5 rounded-full border border-[#F5F7FF]/12 bg-[#0B1224]/80 px-4 py-1.5 backdrop-blur-md"
-          >
-            <span className="h-2 w-2 rounded-full bg-[#00D9FF] shadow-[0_0_12px_#00D9FF]" />
-            <span className="font-mono text-[11px] font-medium tracking-[0.22em] text-[#F5F7FF]/90 uppercase">
+        {/* Editorial Contrast Veil preserving full visual drama on mobile and desktop */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#03050A]/82 via-[#03050A]/38 to-[#03050A] md:bg-gradient-to-r md:from-[#03050A]/92 md:via-[#03050A]/45 md:to-[#03050A]/15" />
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#03050A] to-transparent" />
+      </div>
+
+      {/* Real-Time Scroll-Synchronized Optical Glass & Portal Halo 3D WebGL Layer */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] opacity-90"
+      >
+        <OpticalGlassPortal scrollProgressRef={scrollProgressRef} />
+      </div>
+
+      {/* Precision CAD Frame Corner Crosshairs (Sevensense-inspired) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-6 top-24 bottom-8 z-[2] hidden justify-between lg:flex"
+      >
+        <div className="flex flex-col justify-between font-mono text-[10px] text-[#C5CEE0]/40">
+          <span>+ 00.1 // GATEWAY</span>
+          <span>+ 46.8°N // ELEVATED ARCHITECTURE</span>
+        </div>
+        <div className="flex flex-col items-end justify-between font-mono text-[10px] text-[#C5CEE0]/40">
+          <span>TERANOVA INFOTECH +</span>
+          <span>
+            {phase === "gateway"
+              ? "SCROLL TO ENTER THE STUDIO +"
+              : "DIGITAL WORLD UNLOCKED +"}
+          </span>
+        </div>
+      </div>
+
+      {/* Beat 1: Monumental Gateway Above Mountains & Clouds */}
+      <div
+        ref={beatOneRef}
+        className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-28 pb-20 sm:px-6 lg:px-8"
+      >
+        <div className="max-w-2xl">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-[#F7F8FC]/16 bg-[#060A15]/75 px-4 py-1.5 backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#38D9FF] shadow-[0_0_12px_#38D9FF]" />
+            <span className="font-mono text-[11px] font-medium tracking-[0.24em] text-[#C5CEE0] uppercase">
               Independent Digital Technology Studio
             </span>
-          </motion.div>
+          </div>
 
-          <motion.h1
-            {...fadeUp(0.14)}
-            className="mt-7 font-display text-4xl font-semibold tracking-[-0.03em] text-[#F5F7FF] sm:text-5xl lg:text-[3.75rem] lg:leading-[1.06]"
-          >
-            We Engineer Digital Experiences{" "}
-            <span className="text-gradient-brand">Beyond the Ordinary.</span>
-          </motion.h1>
+          <h1 className="mt-7 font-display text-4xl font-semibold tracking-[-0.03em] text-[#F7F8FC] sm:text-5xl lg:text-[4.15rem] lg:leading-[1.03]">
+            We Engineer Digital Experiences Beyond the{" "}
+            <span className="font-editorial italic font-normal text-gradient-brand">
+              Ordinary.
+            </span>
+          </h1>
 
-          <motion.p
-            {...fadeUp(0.24)}
-            className="mt-6 max-w-xl text-base leading-relaxed text-[#A4AEC4] sm:text-lg lg:text-[1.125rem]"
-          >
-            Premium websites, intelligent software and AI-powered digital
-            solutions designed to help ambitious businesses grow.
-          </motion.p>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-[#C5CEE0]/90 sm:text-lg">
+            Bespoke architectural websites, real-time 3D web experiences,
+            full-stack software and AI-powered systems engineered for ambitious
+            international businesses.
+          </p>
 
-          <motion.div
-            {...fadeUp(0.34)}
-            className="mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center"
-          >
+          <div className="mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center">
             <Link
-              href="/#website-audit"
-              className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#3478F6] via-[#5B63FB] to-[#7957FF] px-6 py-3.5 text-sm font-semibold text-[#F5F7FF] shadow-[0_10px_36px_-8px_rgba(52,120,246,0.65)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_14px_44px_-8px_rgba(0,217,255,0.5)] sm:text-base"
+              href="/audit"
+              className="btn-ivory group inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold sm:text-[15px]"
             >
               Get Your Free Website Audit
               <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
 
             <Link
-              href="/#portfolio"
-              className="group inline-flex items-center justify-center gap-2 rounded-xl border border-[#F5F7FF]/15 bg-[#0B1224]/75 px-6 py-3.5 text-sm font-medium text-[#F5F7FF] backdrop-blur-md transition-all duration-200 hover:border-[#00D9FF]/45 hover:bg-[#0B1224] sm:text-base"
+              href="/portfolio"
+              className="btn-optical group inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium sm:text-[15px]"
             >
               Explore Our Work
-              <ArrowRight className="h-4 w-4 text-[#A4AEC4] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#00D9FF]" />
+              <ArrowRight className="h-4 w-4 text-[#C5CEE0] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#38D9FF]" />
             </Link>
-          </motion.div>
+          </div>
 
-          {/* Subtle Architectural Trust Strip — zero fabricated numbers */}
-          <motion.div
-            {...fadeUp(0.44)}
-            className="mt-11 grid grid-cols-1 gap-3 border-t border-[#F5F7FF]/10 pt-6 sm:grid-cols-3"
-          >
+          {/* Grounded Commercial Credibility Pillars (Zero Fabricated Numbers) */}
+          <div className="mt-12 grid grid-cols-1 gap-4 border-t border-[#F7F8FC]/12 pt-6 sm:grid-cols-3">
             <div className="flex items-start gap-2.5">
-              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#00D9FF]" />
+              <Compass className="mt-0.5 h-4 w-4 shrink-0 text-[#38D9FF]" />
               <div>
-                <div className="font-mono text-[11px] tracking-[0.16em] text-[#F5F7FF] uppercase">
-                  Bespoke 3D &amp; Web
+                <div className="font-mono text-[10px] tracking-[0.18em] text-[#F7F8FC] uppercase">
+                  Bespoke 3D Craft
                 </div>
-                <p className="mt-0.5 text-xs text-[#A4AEC4]">
-                  Custom-engineered architecture
+                <p className="mt-0.5 text-xs text-[#98A4BE]">
+                  Custom-engineered architectures
                 </p>
               </div>
             </div>
             <div className="flex items-start gap-2.5">
-              <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[#7957FF]" />
+              <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[#9B82FF]" />
               <div>
-                <div className="font-mono text-[11px] tracking-[0.16em] text-[#F5F7FF] uppercase">
-                  Transparent Scope
+                <div className="font-mono text-[10px] tracking-[0.18em] text-[#F7F8FC] uppercase">
+                  Defined USD Scope
                 </div>
-                <p className="mt-0.5 text-xs text-[#A4AEC4]">
-                  Clear deliverables from $999+
+                <p className="mt-0.5 text-xs text-[#98A4BE]">
+                  Structured packages from $999+
                 </p>
               </div>
             </div>
             <div className="flex items-start gap-2.5">
-              <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#3478F6]" />
+              <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#2E74FF]" />
               <div>
-                <div className="font-mono text-[11px] tracking-[0.16em] text-[#F5F7FF] uppercase">
-                  Global Delivery
+                <div className="font-mono text-[10px] tracking-[0.18em] text-[#F7F8FC] uppercase">
+                  Global Remote Studio
                 </div>
-                <p className="mt-0.5 text-xs text-[#A4AEC4]">
-                  Async remote engineering
+                <p className="mt-0.5 text-xs text-[#98A4BE]">
+                  Written-first international delivery
                 </p>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Right Interactive 3D Digital Core */}
-        <motion.div
-          {...fadeUp(0.2)}
-          className="relative lg:col-span-6 xl:col-span-6"
-        >
-          <div className="relative mx-auto h-[340px] w-full max-w-[580px] sm:h-[430px] lg:h-[540px]">
-            {/* Ambient volumetric glow behind the 3D sphere */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-6 rounded-full bg-[radial-gradient(circle,rgba(52,120,246,0.22)_0%,rgba(121,87,255,0.14)_42%,transparent_72%)] blur-2xl"
-            />
-
-            <HeroDigitalCore />
-
-            {/* Subtle corner telemetry labels positioned cleanly outside CTA & text */}
-            <div className="glass-panel pointer-events-none absolute top-4 right-2 hidden rounded-xl px-3.5 py-2 sm:block">
-              <div className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#00D9FF]" />
-                <span className="font-mono text-[10px] tracking-[0.2em] text-[#A4AEC4] uppercase">
-                  TeraNova Core // WebGL
-                </span>
-              </div>
-            </div>
-
-            <div className="glass-panel pointer-events-none absolute bottom-4 left-2 hidden rounded-xl px-3.5 py-2 sm:block">
-              <div className="font-mono text-[10px] tracking-[0.18em] text-[#F5F7FF]/90 uppercase">
-                Next.js • Three.js • AI Systems
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
+      </div>
+
+      {/* Beat 2 (Desktop Scroll-Reveal inside pinned gateway): Entering the Digital World */}
+      <div
+        ref={beatTwoRef}
+        aria-hidden={phase !== "arrival"}
+        className="pointer-events-none absolute inset-0 z-10 hidden items-center opacity-0 lg:flex"
+      >
+        <div className="mx-auto w-full max-w-7xl px-8">
+          <div className="optical-card pointer-events-auto max-w-xl rounded-3xl p-8">
+            <span className="font-mono text-[11px] tracking-[0.24em] text-[#38D9FF] uppercase">
+              02 // Entering the TeraNova Digital World
+            </span>
+            <h2 className="mt-4 font-display text-3xl font-semibold leading-tight text-[#F7F8FC] sm:text-4xl">
+              Where Cinematic Craft Meets{" "}
+              <span className="font-editorial italic font-normal text-gradient-brand">
+                Commercial Precision.
+              </span>
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[#C5CEE0]">
+              Step inside ten interconnected digital disciplines — from flagship
+              websites and real-time WebGL product showcases to full-stack
+              applications, AI triage workflows and confidential white-label
+              engineering.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                href="/solutions"
+                className="btn-ivory inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs font-semibold"
+              >
+                Enter Solutions Ecosystem
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/founder"
+                className="btn-optical inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-medium"
+              >
+                Meet Founder Akshay Patel
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Accessible Skip-Cinematic-Intro & Scroll Cue (Never Traps Scroll!) */}
+      <div className="absolute inset-x-0 bottom-6 z-20 flex items-center justify-center px-4">
+        <a
+          href="#tech-marquee"
+          className="inline-flex items-center gap-2 rounded-full border border-[#F7F8FC]/15 bg-[#050811]/75 px-4 py-2 font-mono text-[10px] tracking-[0.2em] text-[#C5CEE0] uppercase backdrop-blur-md transition-colors hover:border-[#38D9FF]/50 hover:text-[#F7F8FC]"
+        >
+          <span>Skip Intro / Explore Studio</span>
+          <ArrowDown className="h-3.5 w-3.5 text-[#38D9FF]" />
+        </a>
       </div>
     </section>
   );

@@ -2,13 +2,16 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { ScrollProgressRail } from "@/components/ui/ScrollProgressRail";
 import { siteConfig } from "@/config/site";
 
 export const viewport: Viewport = {
-  themeColor: "#05070D",
+  themeColor: "#03050A",
   width: "device-width",
   initialScale: 1,
 };
@@ -56,6 +59,11 @@ export default function RootLayout({
     url: siteConfig.url,
     slogan: siteConfig.tagline,
     description: siteConfig.positioning,
+    founder: {
+      "@type": "Person",
+      name: "Akshay Patel",
+      jobTitle: "Founder & Principal Architect",
+    },
     areaServed: siteConfig.targetMarkets,
     ...(siteConfig.contactEmail ? { email: siteConfig.contactEmail } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
@@ -63,10 +71,10 @@ export default function RootLayout({
 
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#05070D] font-sans text-[#F5F7FF] antialiased">
+      <body className="min-h-screen bg-[#03050A] font-sans text-[#F7F8FC] antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-xl focus:bg-[#00D9FF] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#05070D]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-[#F7F8FC] focus:px-5 py-2.5 focus:text-sm focus:font-semibold focus:text-[#05070D]"
         >
           Skip to main content
         </a>
@@ -79,6 +87,7 @@ export default function RootLayout({
         />
 
         <Navbar />
+        <ScrollProgressRail />
         <main id="main-content" className="min-h-screen">
           {children}
         </main>

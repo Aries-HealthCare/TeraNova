@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { TechMarqueeSection } from "@/components/sections/TechMarqueeSection";
+import { FounderSpotlightSection } from "@/components/sections/FounderSpotlightSection";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { ServicesSection } from "@/components/sections/ServicesSection";
 import { IndustriesSection } from "@/components/sections/IndustriesSection";
@@ -30,6 +31,7 @@ export default function HomePage() {
     <>
       <HeroSection />
       <TechMarqueeSection />
+      <FounderSpotlightSection />
       <AboutSection />
       <ServicesSection />
       <IndustriesSection />

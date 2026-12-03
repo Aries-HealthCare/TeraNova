@@ -122,10 +122,26 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5">
               <li>
                 <Link
-                  href="/#about"
+                  href="/founder"
+                  className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
+                >
+                  Founder (Akshay Patel)
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/about"
                   className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
                 >
                   About TeraNova
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/solutions"
+                  className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
+                >
+                  Solutions Ecosystem
                 </Link>
               </li>
               <li>
@@ -138,18 +154,10 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/#pricing"
+                  href="/pricing"
                   className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
                 >
                   Pricing Packages
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#roi-calculator"
-                  className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
-                >
-                  ROI Calculator
                 </Link>
               </li>
               <li>
@@ -162,7 +170,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/#website-audit"
+                  href="/audit"
                   className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
                 >
                   Free Website Audit
@@ -173,7 +181,7 @@ export function Footer() {
                   href="/contact"
                   className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
                 >
-                  Contact & Enquiry
+                  Contact &amp; Enquiry
                 </Link>
               </li>
             </ul>

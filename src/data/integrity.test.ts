@@ -40,4 +40,31 @@ describe("studio data integrity", () => {
     expect(pricingTiers[1].startingAmount).toBe(2499);
     expect(pricingTiers[2].startingAmount).toBe(4999);
   });
+
+  it("includes approved founder portrait and desktop + mobile cinematic scene plates", () => {
+    const requiredAssets = [
+      "/images/founder/akshay-patel.jpg",
+      "/images/scenes/home-gateway-desktop.jpg",
+      "/images/scenes/home-gateway-mobile.jpg",
+      "/images/scenes/about-pavilion.jpg",
+      "/images/scenes/mobile/about-pavilion.jpg",
+      "/images/scenes/solutions-ecosystem.jpg",
+      "/images/scenes/mobile/solutions-ecosystem.jpg",
+      "/images/scenes/industries-universe.jpg",
+      "/images/scenes/mobile/industries-universe.jpg",
+      "/images/scenes/portfolio-gallery.jpg",
+      "/images/scenes/mobile/portfolio-gallery.jpg",
+      "/images/scenes/pricing-platforms.jpg",
+      "/images/scenes/mobile/pricing-platforms.jpg",
+      "/images/scenes/partnerships-bridge.jpg",
+      "/images/scenes/mobile/partnerships-bridge.jpg",
+      "/images/scenes/audit-diagnostic.jpg",
+      "/images/scenes/mobile/audit-diagnostic.jpg",
+      "/images/scenes/contact-studio.jpg",
+      "/images/scenes/mobile/contact-studio.jpg",
+    ];
+    for (const rel of requiredAssets) {
+      expect(existsSync(path.join(process.cwd(), "public", rel))).toBe(true);
+    }
+  });
 });

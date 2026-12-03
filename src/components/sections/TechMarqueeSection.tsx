@@ -6,8 +6,9 @@ export function TechMarqueeSection() {
 
   return (
     <section
+      id="tech-marquee"
       aria-label="Technologies Supported"
-      className="relative border-y border-[#F5F7FF]/8 bg-[#070B16] py-9"
+      className="relative border-y border-[#F7F8FC]/10 bg-[#050812] py-9"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">

@@ -73,12 +73,12 @@ export function WhiteLabelSection() {
                 <div className="mt-8 flex flex-wrap items-center gap-4">
                   <Link
                     href="/partnerships"
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#3478F6] via-[#5B63FB] to-[#7957FF] px-6 py-3.5 text-sm font-semibold text-[#F5F7FF] shadow-[0_12px_32px_-8px_rgba(121,87,255,0.55)] transition-all hover:brightness-110"
+                    className="btn-ivory inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold"
                   >
                     Become a Development Partner
                     <ArrowUpRight className="h-4 w-4" />
                   </Link>
-                  <span className="font-mono text-[11px] tracking-[0.14em] text-[#A4AEC4] uppercase">
+                  <span className="font-mono text-[11px] tracking-[0.14em] text-[#98A4BE] uppercase">
                     NDA-Ready • Written Collaboration
                   </span>
                 </div>
