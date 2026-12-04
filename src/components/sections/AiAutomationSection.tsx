@@ -7,13 +7,20 @@ import {
   Bot,
   CalendarClock,
   Database,
+  Footprints,
+  Hand,
   Info,
   MailCheck,
   MessageSquareText,
   RefreshCw,
+  Zap,
 } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/MotionPrimitives";
+import {
+  TeraNovaRobot3D,
+  type RobotAnimationClip,
+} from "@/components/three/SceneWrappers";
 import { automationWorkflowNodes } from "@/data/site-content";
 import { cn } from "@/lib/utils";
 
@@ -27,8 +34,19 @@ const nodeIconMap: Record<string, React.ComponentType<{ className?: string }>> =
   dashboard: BarChart3,
 };
 
+const robotClipOptions: {
+  id: RobotAnimationClip;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: "Wave_One_Hand", label: "Wave", icon: Hand },
+  { id: "Walking", label: "Walk", icon: Footprints },
+  { id: "Running", label: "Sprint", icon: Zap },
+];
+
 export function AiAutomationSection() {
   const [activeId, setActiveId] = useState(automationWorkflowNodes[0].id);
+  const [robotClip, setRobotClip] = useState<RobotAnimationClip>("Wave_One_Hand");
   const reducedMotion = useReducedMotion();
 
   const activeNode =
@@ -38,16 +56,16 @@ export function AiAutomationSection() {
   return (
     <section
       id="ai-automation"
-      className="relative overflow-hidden border-t border-[#F5F7FF]/8 bg-[#05070D] py-24 sm:py-28 lg:py-32"
+      className="relative overflow-hidden border-t border-[#D4AF37]/20 bg-[#05070D] py-24 sm:py-28 lg:py-32"
     >
-      {/* Subtle neural circuit grid */}
+      {/* Subtle architectural gold & sapphire grid */}
       <div
         aria-hidden="true"
-        className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_50%,#000_35%,transparent_100%)]"
+        className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_50%,#000_35%,transparent_100%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 h-[420px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(121,87,255,0.14),rgba(0,217,255,0.06)_50%,transparent_72%)] blur-3xl"
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[440px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.12),rgba(135,88,245,0.1)_48%,transparent_72%)] blur-3xl"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -58,17 +76,17 @@ export function AiAutomationSection() {
               title={
                 <>
                   Connected Systems That Turn{" "}
-                  <span className="text-gradient-brand">
+                  <span className="text-gradient-signature">
                     Enquiries Into Orchestrated Workflows.
                   </span>
                 </>
               }
-              description="Explore an example end-to-end automation architecture connecting website enquiries, CRM pipelines, AI-assisted analysis, scheduling, follow-ups and executive dashboards."
+              description="Interact with our rigged 3D AI companion and explore an end-to-end automation architecture connecting website enquiries, CRM pipelines, AI-assisted analysis, scheduling, follow-ups and executive dashboards."
             />
           </Reveal>
 
-          <div className="inline-flex items-start gap-2 rounded-xl border border-[#7957FF]/30 bg-[#0B1224]/85 px-4 py-2.5 text-xs text-[#A4AEC4]">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#7957FF]" />
+          <div className="inline-flex items-start gap-2 rounded-xl border border-[#D4AF37]/30 bg-[#081326]/85 px-4 py-2.5 text-xs text-[#D8DEE8]/85">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FFD36A]" />
             <span>
               <strong className="font-medium text-[#F5F7FF]">
                 Demonstration Workflow:
@@ -79,22 +97,81 @@ export function AiAutomationSection() {
           </div>
         </div>
 
-        {/* Connected Pipeline Visualization */}
+        {/* Rigged 3D TeraNova Robot Companion + Selected Stage Telemetry */}
         <div className="mt-12 grid gap-8 lg:grid-cols-12">
-          {/* Interactive Node Graph */}
-          <div className="lg:col-span-8">
-            <div className="glass-panel-elevated relative overflow-hidden rounded-3xl p-5 sm:p-7">
-              <div className="mb-5 flex items-center justify-between border-b border-[#F5F7FF]/10 pb-3.5">
-                <span className="font-mono text-[10px] tracking-[0.22em] text-[#00D9FF] uppercase">
+          {/* Interactive Rigged 3D Robot Companion Stage */}
+          <div className="lg:col-span-5">
+            <div className="gold-hero-panel relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/20 pb-3.5">
+                <span className="font-mono text-[10px] tracking-[0.22em] text-[#FFD36A] uppercase">
+                  Rigged 3D AI Companion // Drag to Orbit
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#00D9FF]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#00D9FF] shadow-[0_0_8px_#00D9FF]" />
+                  Live Skeletal Rig
+                </span>
+              </div>
+
+              <div className="relative my-2 h-[390px] w-full sm:h-[440px]">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-6 rounded-full bg-[radial-gradient(circle,rgba(255,211,106,0.22)_0%,rgba(0,217,255,0.14)_46%,transparent_75%)] blur-2xl"
+                />
+                <TeraNovaRobot3D clipName={robotClip} />
+              </div>
+
+              {/* Animation Mode Switcher */}
+              <div className="border-t border-[#D4AF37]/20 pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="font-mono text-[10px] tracking-[0.2em] text-[#D8DEE8]/75 uppercase">
+                    Motion State
+                  </span>
+                  <div
+                    role="group"
+                    aria-label="3D Robot animation state"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/30 bg-[#05070D]/80 p-1"
+                  >
+                    {robotClipOptions.map((opt) => {
+                      const Icon = opt.icon;
+                      const active = robotClip === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setRobotClip(opt.id)}
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all",
+                            active
+                              ? "btn-teranova-gradient text-[#F5F7FF]"
+                              : "text-[#D8DEE8]/80 hover:text-[#FFD36A]"
+                          )}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: 7-Stage Pipeline + Selected Stage Telemetry */}
+          <div className="flex flex-col gap-6 lg:col-span-7">
+            <div className="gold-glass-card relative overflow-hidden rounded-3xl p-5 sm:p-6">
+              <div className="mb-4 flex items-center justify-between border-b border-[#D4AF37]/20 pb-3">
+                <span className="font-mono text-[10px] tracking-[0.22em] text-[#F5D58A] uppercase">
                   Illustrative System Topology • Select Any Node
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#A4AEC4]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#00D9FF]" />
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#D8DEE8]/80">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FFD36A]" />
                   7 Connected Stages
                 </span>
               </div>
 
-              <div className="relative grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="relative grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {automationWorkflowNodes.map((node, idx) => {
                   const Icon = nodeIconMap[node.id] ?? Bot;
                   const selected = node.id === activeNode.id;
@@ -103,38 +180,39 @@ export function AiAutomationSection() {
                     <button
                       key={node.id}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setActiveId(node.id)}
                       className={cn(
-                        "group relative flex flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-200",
+                        "group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200",
                         idx === 6 && "sm:col-span-2 lg:col-span-3",
                         selected
-                          ? "border-[#00D9FF]/60 bg-gradient-to-br from-[#3478F6]/22 via-[#7957FF]/16 to-[#080E1E] shadow-[0_0_32px_-12px_rgba(0,217,255,0.65)]"
-                          : "border-[#F5F7FF]/10 bg-[#05070D]/75 hover:border-[#F5F7FF]/25"
+                          ? "border-[#FFD36A]/75 bg-gradient-to-br from-[#D4AF37]/22 via-[#8758F5]/16 to-[#081326] shadow-[0_0_28px_-10px_rgba(255,211,106,0.55)]"
+                          : "border-[#D4AF37]/22 bg-[#05070D]/75 hover:border-[#FFD36A]/50"
                       )}
                     >
                       <div className="flex items-center justify-between">
-                        <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#F5F7FF]/12 bg-[#0B1224] text-[#00D9FF]">
+                        <div className="gold-icon-tile inline-flex h-8 w-8 items-center justify-center rounded-xl text-[#FFD36A]">
                           <Icon className="h-4 w-4" />
                         </div>
-                        <span className="font-mono text-[10px] tracking-[0.18em] text-[#A4AEC4]">
+                        <span className="font-mono text-[10px] tracking-[0.16em] text-[#D8DEE8]/75">
                           {node.step} / {node.category}
                         </span>
                       </div>
 
-                      <div className="mt-3.5">
+                      <div className="mt-3">
                         <div className="font-display text-sm font-semibold text-[#F5F7FF]">
                           {node.title}
                         </div>
-                        <div className="mt-0.5 text-xs text-[#A4AEC4]">
+                        <div className="mt-0.5 text-xs text-[#D8DEE8]/75">
                           {node.subtitle}
                         </div>
                       </div>
 
                       {/* Subtle animated signal pulse bar */}
-                      <div className="mt-3.5 h-0.5 w-full overflow-hidden rounded-full bg-[#F5F7FF]/8">
+                      <div className="mt-3 h-0.5 w-full overflow-hidden rounded-full bg-[#F5F7FF]/10">
                         {!reducedMotion && (
                           <motion.div
-                            className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-[#00D9FF] to-[#7957FF]"
+                            className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-[#FFD36A] to-[#00D9FF]"
                             animate={{ x: ["-100%", "340%"] }}
                             transition={{
                               duration: 2.8,
@@ -150,51 +228,36 @@ export function AiAutomationSection() {
                 })}
               </div>
             </div>
-          </div>
 
-          {/* Right Node Telemetry Inspector */}
-          <div className="lg:col-span-4">
-            <div className="glass-panel flex h-full flex-col justify-between rounded-3xl p-6 sm:p-7">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full border border-[#00D9FF]/30 bg-[#00D9FF]/10 px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-[#00D9FF] uppercase">
-                    Stage {activeNode.step} • {activeNode.category}
-                  </span>
-                </div>
-
-                <h3 className="mt-5 font-display text-2xl font-semibold text-[#F5F7FF]">
-                  {activeNode.title}
-                </h3>
-                <p className="mt-1 text-sm font-medium text-[#7957FF]">
+            {/* Selected Node Telemetry Inspector */}
+            <div className="gold-glass-card flex flex-col justify-between rounded-3xl p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/12 px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-[#FFD36A] uppercase">
+                  Stage {activeNode.step} • {activeNode.category}
+                </span>
+                <span className="text-xs font-medium text-[#00D9FF]">
                   {activeNode.subtitle}
-                </p>
-
-                <p className="mt-4 text-sm leading-relaxed text-[#A4AEC4]">
-                  {activeNode.description}
-                </p>
-
-                <div className="mt-6">
-                  <div className="font-mono text-[10px] tracking-[0.2em] text-[#A4AEC4] uppercase">
-                    Structured Stage Outputs
-                  </div>
-                  <div className="mt-3 space-y-2">
-                    {activeNode.outputs.map((out) => (
-                      <div
-                        key={out}
-                        className="flex items-center gap-2.5 rounded-xl border border-[#F5F7FF]/10 bg-[#05070D]/70 px-3.5 py-2.5 font-mono text-xs text-[#F5F7FF]/90"
-                      >
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#00D9FF]" />
-                        {out}
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                </span>
               </div>
 
-              <div className="mt-8 rounded-2xl border border-[#F5F7FF]/10 bg-[#05070D]/70 p-4 text-xs leading-relaxed text-[#A4AEC4]">
-                Every automation workflow is engineered with explicit validation,
-                error logging and human-in-the-loop controls rather than opaque
-                black-box scripts.
+              <h3 className="mt-3.5 font-display text-xl font-semibold text-[#F5F7FF] sm:text-2xl">
+                {activeNode.title}
+              </h3>
+
+              <p className="mt-2 text-sm leading-relaxed text-[#D8DEE8]/84">
+                {activeNode.description}
+              </p>
+
+              <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                {activeNode.outputs.map((out) => (
+                  <div
+                    key={out}
+                    className="flex items-center gap-2 rounded-xl border border-[#D4AF37]/20 bg-[#05070D]/75 px-3 py-2 font-mono text-[11px] text-[#F5F7FF]/90"
+                  >
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#00D9FF]" />
+                    <span className="truncate">{out}</span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

@@ -24,6 +24,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# raw uncompressed UHD 3D masters (optimized production GLBs live in /public/models/)
+/public/3D Assets/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

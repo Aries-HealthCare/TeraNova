@@ -16,40 +16,40 @@ export function GlobalCoverageSection() {
   return (
     <section
       id="global-coverage"
-      className="relative overflow-hidden border-t border-[#F5F7FF]/8 bg-[#070D1D] py-24 sm:py-28 lg:py-32"
+      className="relative overflow-hidden border-t border-[#D4AF37]/20 bg-[#05070D] py-24 sm:py-28 lg:py-32"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_55%_at_30%_50%,rgba(52,120,246,0.14),transparent_68%),radial-gradient(ellipse_48%_42%_at_80%_30%,rgba(121,87,255,0.12),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_55%_at_28%_50%,rgba(22,140,255,0.14),transparent_68%),radial-gradient(ellipse_48%_42%_at_80%_30%,rgba(212,175,55,0.1),transparent_70%)]"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-12">
-          {/* Left: Interactive 3D Globe */}
+          {/* Left: Interactive Photorealistic 3D Planet Earth */}
           <div className="lg:col-span-6">
             <Reveal>
-              <div className="glass-panel-elevated relative overflow-hidden rounded-3xl p-4 sm:p-5">
-                <div className="flex items-center justify-between border-b border-[#F5F7FF]/10 px-2 pb-3">
-                  <span className="font-mono text-[10px] tracking-[0.22em] text-[#00D9FF] uppercase">
-                    Remote Delivery Network // Drag to Rotate
+              <div className="gold-hero-panel relative overflow-hidden rounded-3xl p-4 sm:p-5">
+                <div className="flex items-center justify-between border-b border-[#D4AF37]/20 px-2 pb-3">
+                  <span className="font-mono text-[10px] tracking-[0.22em] text-[#FFD36A] uppercase">
+                    Photorealistic 3D Earth // Drag to Rotate
                   </span>
-                  <span className="font-mono text-[10px] text-[#A4AEC4]">
+                  <span className="font-mono text-[10px] text-[#00D9FF]">
                     7 Target Markets
                   </span>
                 </div>
 
-                <div className="h-[320px] w-full sm:h-[400px]">
+                <div className="h-[340px] w-full sm:h-[420px]">
                   <GlobalCoverageGlobe
                     activeMarketId={activeMarketId}
                     onSelectMarket={setActiveMarketId}
                   />
                 </div>
 
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#F5F7FF]/10 px-2 pt-3 text-xs text-[#A4AEC4]">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#D4AF37]/20 px-2 pt-3 text-xs text-[#D8DEE8]/85">
                   <span className="font-medium text-[#F5F7FF]">
                     Highlighted Market: {activeMarket.name}
                   </span>
-                  <span className="font-mono text-[10px] text-[#00D9FF]">
+                  <span className="font-mono text-[10px] text-[#FFD36A]">
                     {activeMarket.timezone}
                   </span>
                 </div>
@@ -65,7 +65,7 @@ export function GlobalCoverageSection() {
                 title={
                   <>
                     Engineered Remotely for{" "}
-                    <span className="text-gradient-brand">
+                    <span className="text-gradient-signature">
                       International Markets.
                     </span>
                   </>
@@ -74,8 +74,8 @@ export function GlobalCoverageSection() {
               />
             </Reveal>
 
-            <div className="mt-5 inline-flex items-start gap-2 rounded-xl border border-[#F5F7FF]/10 bg-[#05070D]/70 px-3.5 py-2.5 text-xs text-[#A4AEC4]">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#00D9FF]" />
+            <div className="mt-5 inline-flex items-start gap-2 rounded-xl border border-[#D4AF37]/25 bg-[#081326]/75 px-3.5 py-2.5 text-xs text-[#D8DEE8]/84">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FFD36A]" />
               <span>
                 Regions below represent markets served remotely or targeted by
                 TeraNova Infotech — not physical branch office locations.
@@ -89,24 +89,27 @@ export function GlobalCoverageSection() {
                   <button
                     key={market.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setActiveMarketId(market.id)}
                     className={cn(
                       "rounded-xl border px-3.5 py-3 text-left transition-all duration-200",
                       isSelected
-                        ? "border-[#00D9FF]/55 bg-gradient-to-br from-[#3478F6]/20 to-[#0B1224] text-[#F5F7FF]"
-                        : "border-[#F5F7FF]/10 bg-[#05070D]/65 text-[#A4AEC4] hover:border-[#F5F7FF]/25 hover:text-[#F5F7FF]"
+                        ? "border-[#FFD36A]/75 bg-gradient-to-br from-[#D4AF37]/22 via-[#8758F5]/16 to-[#081326] text-[#F5F7FF] shadow-[0_0_24px_-10px_rgba(255,211,106,0.55)]"
+                        : "border-[#D4AF37]/20 bg-[#081326]/60 text-[#D8DEE8]/80 hover:border-[#FFD36A]/48 hover:text-[#F5F7FF]"
                     )}
                   >
                     <div className="flex items-center gap-2">
                       <span
                         className={cn(
                           "h-2 w-2 rounded-full",
-                          isSelected ? "bg-[#00D9FF]" : "bg-[#7957FF]/70"
+                          isSelected
+                            ? "bg-[#00D9FF] shadow-[0_0_8px_#00D9FF]"
+                            : "bg-[#FFD36A]/75"
                         )}
                       />
                       <span className="text-sm font-medium">{market.name}</span>
                     </div>
-                    <div className="mt-1 font-mono text-[10px] text-[#A4AEC4]/80">
+                    <div className="mt-1 font-mono text-[10px] text-[#D8DEE8]/70">
                       {market.region}
                     </div>
                   </button>
@@ -115,18 +118,18 @@ export function GlobalCoverageSection() {
             </div>
 
             {/* Active Market Focus Detail */}
-            <div className="glass-panel mt-5 rounded-2xl p-5">
+            <div className="gold-glass-card mt-5 rounded-2xl p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FF]">
-                  <Globe2 className="h-4 w-4 text-[#00D9FF]" />
+                  <Globe2 className="h-4 w-4 text-[#FFD36A]" />
                   {activeMarket.name} — {activeMarket.region}
                 </div>
-                <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#A4AEC4]">
-                  <Clock className="h-3.5 w-3.5 text-[#7957FF]" />
+                <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#00D9FF]">
+                  <Clock className="h-3.5 w-3.5 text-[#FFD36A]" />
                   {activeMarket.timezone}
                 </div>
               </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#A4AEC4]">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#D8DEE8]/84">
                 {activeMarket.focus}
               </p>
             </div>

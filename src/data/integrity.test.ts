@@ -82,6 +82,12 @@ describe("studio data integrity", () => {
       "/images/solutions/ai-solutions.jpg",
       "/images/solutions/business-automation.jpg",
       "/images/solutions/ui-ux-design.jpg",
+      "/models/teranova-robot.glb",
+      "/models/realistic-earth.glb",
+      "/models/portal-gateway.glb",
+      "/models/neural-cube-pedestal.glb",
+      "/models/optical-crystal.glb",
+      "/models/circular-podium.glb",
       ...industriesData.map((i) => `/images/industries/${i.slug}.jpg`),
     ];
     for (const rel of requiredAssets) {

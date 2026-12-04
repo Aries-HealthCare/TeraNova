@@ -50,6 +50,35 @@ const Ambient3DParticlesCanvas = dynamic(
   { ssr: false }
 );
 
+const TeraNovaRobotCanvas = dynamic(
+  () => import("@/components/three/TeraNovaRobotCanvas"),
+  { ssr: false }
+);
+
+export type RobotAnimationClip = "Wave_One_Hand" | "Walking" | "Running";
+
+function RobotStaticFallback() {
+  return (
+    <div
+      aria-label="TeraNova AI Robotic Assistant"
+      className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center"
+    >
+      <div className="relative flex h-44 w-44 items-center justify-center">
+        <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(245,199,107,0.3),rgba(135,88,245,0.22)_58%,transparent_75%)] blur-2xl" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/brand/tn-shield-mark.png"
+          alt="TeraNova Infotech AI Assistant emblem"
+          className="relative h-28 w-28 object-contain drop-shadow-[0_0_24px_rgba(255,211,106,0.6)]"
+        />
+      </div>
+      <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#F5D58A]">
+        TeraNova AI Companion
+      </p>
+    </div>
+  );
+}
+
 function GoldCubeStaticFallback() {
   return (
     <div
@@ -343,6 +372,28 @@ export function GlobalCoverageGlobe({
         </SceneErrorBoundary>
       ) : (
         <GlobeStaticFallback activeMarketId={activeMarketId} />
+      )}
+    </div>
+  );
+}
+
+export function TeraNovaRobot3D({
+  clipName = "Wave_One_Hand",
+}: {
+  clipName?: RobotAnimationClip;
+}) {
+  const { containerRef, canRender3D, isVisible } = useSceneEligibility({
+    allowOnTablet: true,
+  });
+
+  return (
+    <div ref={containerRef} className="relative h-full w-full">
+      {canRender3D ? (
+        <SceneErrorBoundary fallback={<RobotStaticFallback />}>
+          <TeraNovaRobotCanvas isVisible={isVisible} clipName={clipName} />
+        </SceneErrorBoundary>
+      ) : (
+        <RobotStaticFallback />
       )}
     </div>
   );

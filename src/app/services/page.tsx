@@ -3,7 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Cpu } from "lucide-react";
 import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
-import { Ambient3DParticles } from "@/components/three/SceneWrappers";
+import {
+  Ambient3DParticles,
+  PrecisionHardwareVisual,
+} from "@/components/three/SceneWrappers";
 import { servicesData } from "@/data/services";
 import { siteConfig } from "@/config/site";
 
@@ -63,46 +66,66 @@ export default function ServicesIndexPage() {
         </div>
 
         <div className="relative z-10 mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
-          <div className="max-w-xl">
-            <div className="inline-flex items-center gap-3">
-              <span className="gold-icon-tile inline-flex h-7 w-7 items-center justify-center rounded-lg">
-                <Cpu className="h-3.5 w-3.5 text-[#FFD36A]" />
-              </span>
-              <span className="font-mono text-xs font-semibold tracking-[0.26em] text-[#F5D58A] uppercase">
-                What We Develop · 10 Disciplines
-              </span>
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="max-w-xl lg:col-span-6">
+              <div className="inline-flex items-center gap-3">
+                <span className="gold-icon-tile inline-flex h-7 w-7 items-center justify-center rounded-lg">
+                  <Cpu className="h-3.5 w-3.5 text-[#FFD36A]" />
+                </span>
+                <span className="font-mono text-xs font-semibold tracking-[0.26em] text-[#F5D58A] uppercase">
+                  What We Develop · 10 Disciplines
+                </span>
+              </div>
+
+              <h1 className="mt-4 font-display text-4xl font-bold tracking-[-0.03em] text-[#F5F7FF] sm:text-5xl lg:text-[3.55rem] lg:leading-[1.05]">
+                Digital Engineering Built for{" "}
+                <span className="text-gradient-signature block">
+                  Long-Term Value.
+                </span>
+              </h1>
+
+              <p className="mt-4 text-sm leading-relaxed text-[#D8DEE8]/92 sm:text-base">
+                Every service below represents a dedicated engineering discipline
+                delivered with clean TypeScript architecture, photorealistic craft
+                and clear written scope. Looking for business-outcome ecosystems?{" "}
+                <Link href="/solutions" className="text-[#FFD36A] underline">
+                  Explore Solutions →
+                </Link>
+              </p>
+
+              <div className="mt-7 flex flex-wrap gap-3.5">
+                <a
+                  href="#service-directory"
+                  className="btn-teranova-gradient gold-light-sweep inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold"
+                >
+                  Explore All 10 Services
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+                <Link
+                  href="/contact"
+                  className="btn-gold-glass inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium"
+                >
+                  Request Fixed Scope
+                </Link>
+              </div>
             </div>
 
-            <h1 className="mt-4 font-display text-4xl font-bold tracking-[-0.03em] text-[#F5F7FF] sm:text-5xl lg:text-[3.55rem] lg:leading-[1.05]">
-              Digital Engineering Built for{" "}
-              <span className="text-gradient-signature block">
-                Long-Term Value.
-              </span>
-            </h1>
-
-            <p className="mt-4 text-sm leading-relaxed text-[#D8DEE8]/92 sm:text-base">
-              Every service below represents a dedicated engineering discipline
-              delivered with clean TypeScript architecture, photorealistic craft
-              and clear written scope. Looking for business-outcome ecosystems?{" "}
-              <Link href="/solutions" className="text-[#FFD36A] underline">
-                Explore Solutions →
-              </Link>
-            </p>
-
-            <div className="mt-7 flex flex-wrap gap-3.5">
-              <a
-                href="#service-directory"
-                className="btn-teranova-gradient gold-light-sweep inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold"
-              >
-                Explore All 10 Services
-                <ArrowRight className="h-4 w-4" />
-              </a>
-              <Link
-                href="/contact"
-                className="btn-gold-glass inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium"
-              >
-                Request Fixed Scope
-              </Link>
+            {/* Interactive 3D Exhibition Stage (circular-podium.glb + optical-crystal.glb) */}
+            <div className="lg:col-span-6">
+              <div className="gold-hero-panel relative overflow-hidden rounded-3xl p-4 sm:p-5">
+                <div className="flex items-center justify-between border-b border-[#D4AF37]/20 px-2 pb-3">
+                  <span className="font-mono text-[10px] tracking-[0.22em] text-[#FFD36A] uppercase">
+                    3D Architectural Podium &amp; Crystal // Drag to Orbit
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#00D9FF]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#00D9FF] shadow-[0_0_8px_#00D9FF]" />
+                    Real-Time PBR
+                  </span>
+                </div>
+                <div className="h-[320px] w-full sm:h-[380px]">
+                  <PrecisionHardwareVisual />
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -229,28 +229,27 @@ export default function SolutionsPage() {
               })}
             </div>
 
-            {/* Centerpiece Live High-Bloom Three.js Holographic Crystal Cube with Official TN Shield Core */}
-            <div className="relative mx-auto h-[350px] w-full max-w-[460px] sm:h-[420px] lg:col-span-4">
+            {/* Centerpiece Photorealistic 3D Neural Cube Pedestal (neural-cube-pedestal.glb) */}
+            <div className="relative mx-auto h-[370px] w-full max-w-[460px] sm:h-[440px] lg:col-span-4">
               <div
                 aria-hidden="true"
-                className="animate-hdr-pulse pointer-events-none absolute inset-2 rounded-full bg-[radial-gradient(circle,rgba(255,211,106,0.34)_0%,rgba(0,217,255,0.26)_42%,rgba(135,88,245,0.28)_64%,transparent_80%)] blur-2xl"
+                className="animate-hdr-pulse pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(255,211,106,0.28)_0%,rgba(0,217,255,0.2)_44%,rgba(135,88,245,0.22)_66%,transparent_80%)] blur-2xl"
               />
               <SolutionsCube3D />
-              {/* Razor-Sharp Official TN Shield Holographic Medallion Floating at Cube Heart */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center pb-14"
-              >
-                <div className="relative h-28 w-28 sm:h-32 sm:w-32">
-                  <div className="absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgba(255,211,106,0.45),rgba(135,88,245,0.25)_55%,transparent_75%)] blur-lg" />
+              {/* Subtle Floating Gold Stage Indicator below the 3D Pedestal */}
+              <div className="pointer-events-none absolute inset-x-0 bottom-1 z-10 flex justify-center">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/45 bg-[#05070D]/80 px-3.5 py-1.5 backdrop-blur-md">
                   <Image
                     src="/images/brand/tn-shield-mark.png"
                     alt=""
-                    fill
+                    width={18}
+                    height={18}
                     unoptimized
-                    sizes="128px"
-                    className="relative object-contain drop-shadow-[0_0_24px_rgba(255,211,106,0.85)]"
+                    className="h-4 w-4 object-contain"
                   />
+                  <span className="font-mono text-[10px] tracking-[0.18em] text-[#F5D58A] uppercase">
+                    3D Neural Core · Drag to Orbit
+                  </span>
                 </div>
               </div>
             </div>
