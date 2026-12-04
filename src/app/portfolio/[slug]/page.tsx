@@ -119,12 +119,18 @@ export default async function PortfolioDetailPage({
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a
-                href="#commission-this-style"
+              <Link
+                href={`/portfolio/${project.slug}/live`}
                 className="btn-teranova-gradient gold-light-sweep inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
               >
-                Build a Website Like This
+                Launch Live Interactive Website
                 <ArrowUpRight className="h-4 w-4" />
+              </Link>
+              <a
+                href="#commission-this-style"
+                className="btn-gold-glass inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-medium text-[#FFF1C6] sm:text-sm"
+              >
+                Build a Website Like This
               </a>
               <a
                 href={whatsappHref}
@@ -135,12 +141,6 @@ export default async function PortfolioDetailPage({
                 <MessageCircle className="h-4 w-4" />
                 WhatsApp {siteConfig.whatsappNumber}
               </a>
-              <Link
-                href={`/industries/${project.industrySlug}`}
-                className="btn-gold-glass inline-flex items-center rounded-full px-5 py-3 text-xs font-medium text-[#FFF1C6] sm:text-sm"
-              >
-                Industry Strategy →
-              </Link>
             </div>
           </div>
 

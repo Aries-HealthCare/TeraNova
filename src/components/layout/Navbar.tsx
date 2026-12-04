@@ -175,6 +175,10 @@ export function Navbar() {
     />
   );
 
+  if (pathname?.endsWith("/live")) {
+    return null;
+  }
+
   return (
     <>
       <header ref={navRef} className="fixed inset-x-0 top-0 z-50">

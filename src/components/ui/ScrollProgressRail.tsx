@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 /**
  * Minimalist vertical scroll-progress telemetry rail inspired by editorial luxury
  * 3D web experiences. Hidden on compact viewports so mobile reading stays uncluttered.
  */
 export function ScrollProgressRail() {
+  const pathname = usePathname();
   const [percent, setPercent] = useState(0);
 
   useEffect(() => {
@@ -36,6 +38,10 @@ export function ScrollProgressRail() {
       window.removeEventListener("resize", onScroll);
     };
   }, []);
+
+  if (pathname?.endsWith("/live")) {
+    return null;
+  }
 
   const activeSegments = Math.round((percent / 100) * 8);
 

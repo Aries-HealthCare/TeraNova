@@ -307,19 +307,25 @@ export function PortfolioShowcaseHub() {
               {/* Dual High-Conversion CTAs */}
               <div className="mt-6 flex flex-wrap items-center gap-2.5">
                 <Link
-                  href={`/portfolio/${featuredProject.slug}`}
+                  href={`/portfolio/${featuredProject.slug}/live`}
                   className="btn-teranova-gradient gold-light-sweep inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold sm:text-sm"
                 >
-                  Inspect Full Work Study
+                  Launch Live Website
                   <ArrowUpRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href={`/portfolio/${featuredProject.slug}`}
+                  className="btn-gold-glass inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-medium text-[#FFF1C6]"
+                >
+                  Work Study
                 </Link>
                 <Link
                   href={`/contact?package=${encodeURIComponent(
                     `Custom website like ${featuredProject.name} (${featuredProject.startingPackage})`
                   )}`}
-                  className="btn-gold-glass inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-medium text-[#FFF1C6]"
+                  className="rounded-full border border-[#F5F7FF]/20 bg-[#060A18]/85 px-4 py-2.5 text-xs font-medium text-[#E2E8F8] hover:border-[#00D9FF] hover:text-white"
                 >
-                  Build Similar Site
+                  Build Similar
                 </Link>
                 <a
                   href={getWhatsAppUrl(
@@ -394,20 +400,28 @@ export function PortfolioShowcaseHub() {
               </div>
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#D4AF37]/20 pt-4">
-                <Link
-                  href={`/portfolio/${project.slug}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FFD36A] transition-colors hover:text-[#00D9FF]"
-                >
-                  Inspect Full Work Study
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/portfolio/${project.slug}/live`}
+                    className="btn-teranova-gradient inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
+                  >
+                    Launch Live Website
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                  <Link
+                    href={`/portfolio/${project.slug}`}
+                    className="rounded-full border border-[#D4AF37]/35 bg-[#060A18]/90 px-3.5 py-2 text-xs font-medium text-[#FFF1C6] transition-colors hover:border-[#FFD36A] hover:text-white"
+                  >
+                    Work Study
+                  </Link>
+                </div>
 
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/contact?package=${encodeURIComponent(
                       `Custom website like ${project.name}`
                     )}`}
-                    className="rounded-full border border-[#D4AF37]/35 bg-[#060A18]/90 px-3.5 py-1.5 text-xs font-medium text-[#FFF1C6] transition-colors hover:border-[#FFD36A] hover:text-white"
+                    className="text-xs font-medium text-[#00D9FF] hover:underline"
                   >
                     Build Similar →
                   </Link>

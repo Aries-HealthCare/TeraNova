@@ -98,12 +98,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  const portfolioRoutes: MetadataRoute.Sitemap = portfolioProjects.map((project) => ({
-    url: `${baseUrl}/portfolio/${project.slug}`,
-    lastModified: now,
-    changeFrequency: "monthly",
-    priority: 0.8,
-  }));
+  const portfolioRoutes: MetadataRoute.Sitemap = portfolioProjects.flatMap(
+    (project) => [
+      {
+        url: `${baseUrl}/portfolio/${project.slug}`,
+        lastModified: now,
+        changeFrequency: "monthly",
+        priority: 0.82,
+      },
+      {
+        url: `${baseUrl}/portfolio/${project.slug}/live`,
+        lastModified: now,
+        changeFrequency: "monthly",
+        priority: 0.8,
+      },
+    ]
+  );
 
   const marketRoutes: MetadataRoute.Sitemap = globalMarkets.map((market) => ({
     url: `${baseUrl}/markets/${market.slug}`,

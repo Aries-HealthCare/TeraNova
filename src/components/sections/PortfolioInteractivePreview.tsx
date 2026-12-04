@@ -2,9 +2,11 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
+  ArrowUpRight,
   CheckCircle2,
   Layers,
   Monitor,
@@ -67,39 +69,49 @@ export function PortfolioInteractivePreview({
           })}
         </div>
 
-        {/* Viewport Toggle */}
-        <div
-          role="group"
-          aria-label="Switch live preview device size"
-          className="inline-flex items-center gap-1 rounded-xl border border-[#F5F7FF]/12 bg-[#050814]/90 p-1"
-        >
-          {(
-            [
-              { id: "desktop", label: "Desktop", icon: Monitor },
-              { id: "tablet", label: "Tablet", icon: Tablet },
-              { id: "mobile", label: "Mobile", icon: Smartphone },
-            ] as const
-          ).map((dev) => {
-            const Icon = dev.icon;
-            const active = viewport === dev.id;
-            return (
-              <button
-                key={dev.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setViewport(dev.id)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all",
-                  active
-                    ? "bg-[#FFD36A] font-semibold text-[#05070D]"
-                    : "text-[#A4AEC4] hover:text-white"
-                )}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{dev.label}</span>
-              </button>
-            );
-          })}
+        {/* Viewport Toggle + Full Live Website Link */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label="Switch live preview device size"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#F5F7FF]/12 bg-[#050814]/90 p-1"
+          >
+            {(
+              [
+                { id: "desktop", label: "Desktop", icon: Monitor },
+                { id: "tablet", label: "Tablet", icon: Tablet },
+                { id: "mobile", label: "Mobile", icon: Smartphone },
+              ] as const
+            ).map((dev) => {
+              const Icon = dev.icon;
+              const active = viewport === dev.id;
+              return (
+                <button
+                  key={dev.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setViewport(dev.id)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all",
+                    active
+                      ? "bg-[#FFD36A] font-semibold text-[#05070D]"
+                      : "text-[#A4AEC4] hover:text-white"
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">{dev.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <Link
+            href={`/portfolio/${project.slug}/live`}
+            className="inline-flex items-center gap-1 rounded-xl border border-[#00D9FF]/45 bg-[#00D9FF]/12 px-3 py-2 text-xs font-semibold text-[#00D9FF] transition-colors hover:bg-[#00D9FF]/22 hover:text-white"
+          >
+            Open Full Live Site
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
       </div>
 
