@@ -16,6 +16,16 @@ export interface PortfolioProject {
   previewSubheadline: string;
   previewCta: string;
   previewHighlights: string[];
+  timeline: string;
+  startingPackage: string;
+  targetMarkets: string;
+  engineeringBenchmarks: [string, string, string];
+  conversionBlueprint: {
+    step: string;
+    title: string;
+    detail: string;
+  }[];
+  pagesDesigned: string[];
   designObjectives: string[];
   proposedFunctionality: string[];
   visualDirection: string;
@@ -48,6 +58,34 @@ export const portfolioProjects: PortfolioProject[] = [
       "Condition-led treatment selector",
       "Real-time practitioner availability UX",
       "Mobile-first patient intake flow",
+    ],
+    timeline: "2 – 3 Weeks",
+    startingPackage: "Business Accelerator ($2,499 USD)",
+    targetMarkets: "UK · USA · Canada · Australia",
+    engineeringBenchmarks: ["< 1.0s Mobile LCP", "3-Click Booking UX", "WCAG 2.1 AA Ready"],
+    conversionBlueprint: [
+      {
+        step: "01 · Instant Clarity",
+        title: "Symptom-First Entry Navigation",
+        detail: "Visitors pick their exact injury or pain area directly above the fold instead of hunting through dense clinical menus.",
+      },
+      {
+        step: "02 · Clinical Trust",
+        title: "Serene Architectural Credibility",
+        detail: "Warm studio photography and structured practitioner credentials remove hospital anxiety and elevate private-clinic value.",
+      },
+      {
+        step: "03 · Fast Capture",
+        title: "3-Step Assessment & WhatsApp Triage",
+        detail: "Separates new assessments from follow-ups, routing structured patient briefs straight to reception with zero friction.",
+      },
+    ],
+    pagesDesigned: [
+      "Flagship Clinic Home",
+      "Condition & Injury Directory",
+      "Treatment Detail Pages",
+      "Practitioner Bios & Credentials",
+      "3-Step Booking & Intake Drawer",
     ],
     designObjectives: [
       "Replace sterile, intimidating medical templates with a serene, architectural hospitality tone.",
@@ -100,6 +138,34 @@ export const portfolioProjects: PortfolioProject[] = [
       "Structured treatment & finance clarity",
       "Private smile-assessment enquiry form",
     ],
+    timeline: "2 – 3 Weeks",
+    startingPackage: "Business Accelerator ($2,499 USD)",
+    targetMarkets: "UK · USA · Canada · UAE",
+    engineeringBenchmarks: ["Hospitality-Grade UI", "Private Intake Flow", "Local Dental SEO"],
+    conversionBlueprint: [
+      {
+        step: "01 · Luxury Positioning",
+        title: "Zero-Anxiety Boutique First Impression",
+        detail: "Alabaster & warm-gold art direction immediately signals high-trust cosmetic artistry worthy of veneers, implants and aligners.",
+      },
+      {
+        step: "02 · Treatment Transparency",
+        title: "Guided Procedure & Finance Journeys",
+        detail: "Each high-ticket cosmetic service explains visit steps, comfort care and flexible payment clarity before asking for contact details.",
+      },
+      {
+        step: "03 · High-Intent Leads",
+        title: "Confidential Smile-Consultation Desk",
+        detail: "Captures treatment interest, urgency and preferred reply channel (WhatsApp, phone or email) for front-desk follow-up.",
+      },
+    ],
+    pagesDesigned: [
+      "Boutique Studio Home",
+      "Cosmetic & Implant Pathways",
+      "Smile Gallery Framework",
+      "Patient Comfort & Finance Guide",
+      "Private Consultation Intake",
+    ],
     designObjectives: [
       "Communicate boutique luxury and clinical meticulousness from the initial viewport.",
       "Demystify cosmetic procedures with step-by-step visit expectations and transparent FAQs.",
@@ -150,6 +216,34 @@ export const portfolioProjects: PortfolioProject[] = [
       "Guided inspection & quote scope flow",
       "Material & system comparison cards",
       "Residential & commercial split journeys",
+    ],
+    timeline: "2 – 3 Weeks",
+    startingPackage: "Business Accelerator ($2,499 USD)",
+    targetMarkets: "USA · Canada · UK · Australia",
+    engineeringBenchmarks: ["Guided Quote Capture", "CRM Webhook Ready", "Storm-Mobile Speed"],
+    conversionBlueprint: [
+      {
+        step: "01 · Authority Shift",
+        title: "Architectural Standing Over Local Templates",
+        detail: "Twilight standing-seam visuals and disciplined engineering typography justify premium project quotes on sight.",
+      },
+      {
+        step: "02 · Smart Qualification",
+        title: "Urgent Repair vs. Replacement Split",
+        detail: "Routes emergency storm leaks separately from high-margin architectural metal and commercial roof replacements.",
+      },
+      {
+        step: "03 · Estimator Briefs",
+        title: "Pre-Qualified Inspection Requests",
+        detail: "Collects property type, material interest and postcode/ZIP upfront so sales teams arrive ready to close.",
+      },
+    ],
+    pagesDesigned: [
+      "Architectural Roofing Home",
+      "Standing-Seam & Slate Guides",
+      "Commercial Roofing Hub",
+      "Guided Roof Inspection Estimator",
+      "Service-Area Local SEO Pages",
     ],
     designObjectives: [
       "Differentiate immediately from crowded, low-trust local contractor templates.",
@@ -202,6 +296,34 @@ export const portfolioProjects: PortfolioProject[] = [
       "Interactive system-scope intake",
       "Annual maintenance plan showcase",
     ],
+    timeline: "3 – 4 Weeks",
+    startingPackage: "Digital Transformation ($4,999 USD)",
+    targetMarkets: "USA · Canada · UK · Australia",
+    engineeringBenchmarks: ["Dual-Intent Funnel", "Automated Dispatch", "Sub-Second Mobile"],
+    conversionBlueprint: [
+      {
+        step: "01 · Dual-Path Hero",
+        title: "Instant Triage for Repairs & Upgrades",
+        detail: "Homeowners with a broken unit book urgent dispatch in seconds while renovation buyers explore quiet heat-pump systems.",
+      },
+      {
+        step: "02 · Recurring Revenue",
+        title: "Structured Annual Care Plan Showcase",
+        detail: "Turns one-off seasonal callouts into predictable recurring maintenance memberships with clear checklist transparency.",
+      },
+      {
+        step: "03 · Zero Missed Calls",
+        title: "Automated CRM & WhatsApp Dispatch",
+        detail: "Captures zone count, property size and urgency online and triggers instant team alerts with zero manual back-and-forth.",
+      },
+    ],
+    pagesDesigned: [
+      "Smart Climate Flagship Home",
+      "Heat-Pump & Ducted Systems",
+      "Emergency Dispatch Intake",
+      "Annual Care Plan Comparison",
+      "Commercial HVAC Engineering",
+    ],
     designObjectives: [
       "Present HVAC engineering as a refined architectural comfort discipline.",
       "Make urgent service requests immediate while giving upgrade buyers deep technical clarity.",
@@ -252,6 +374,34 @@ export const portfolioProjects: PortfolioProject[] = [
       "Full-bleed editorial residence lookbooks",
       "Material & architectural brief storytelling",
       "Private commissioning enquiry flow",
+    ],
+    timeline: "3 – 4 Weeks",
+    startingPackage: "Digital Transformation ($4,999 USD)",
+    targetMarkets: "UK · USA · UAE · Canada",
+    engineeringBenchmarks: ["Gallery-Grade AVIF/WebP", "Cinematic Motion", "Private Brief Desk"],
+    conversionBlueprint: [
+      {
+        step: "01 · Gallery Immersion",
+        title: "Architectural Monograph Presentation",
+        detail: "Generous negative space, warm bronze lighting and restrained serif cadence position the studio for seven-figure commissions.",
+      },
+      {
+        step: "02 · Spatial Storytelling",
+        title: "Filterable Residence & Hospitality Lookbooks",
+        detail: "Showcases material boards, floor-plan philosophy and lighting detail so discerning clients feel the studio's discipline.",
+      },
+      {
+        step: "03 · Aligned Briefs",
+        title: "Curated Private Commissioning Form",
+        detail: "Filters for location, architectural stage, scope and target timeline so principals spend time only on serious enquiries.",
+      },
+    ],
+    pagesDesigned: [
+      "Editorial Studio Flagship",
+      "Filterable Project Lookbook",
+      "Single Residence Monograph",
+      "Studio Methodology & Materiality",
+      "Private Commission Brief",
     ],
     designObjectives: [
       "Let architectural photography breathe through disciplined grids and generous negative space.",
