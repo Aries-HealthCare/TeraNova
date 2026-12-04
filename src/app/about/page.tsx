@@ -130,12 +130,11 @@ export default function AboutPage() {
           className="pointer-events-none absolute inset-0 z-0"
         >
           <Image
-            src="/images/uploaded/about-cliff-studio.jpg"
+            src="/images/uploaded/about-cliff-studio.webp"
             alt="Aspirational futuristic cliffside architectural glass pavilion with golden illumination, waterfalls and luminous global connectivity sphere"
             fill
             priority
             fetchPriority="high"
-            unoptimized
             sizes="100vw"
             className="object-cover object-right contrast-[1.06] saturate-[1.14]"
           />
@@ -263,10 +262,9 @@ export default function AboutPage() {
           className="pointer-events-none absolute inset-0 z-0"
         >
           <Image
-            src="/images/uploaded/founder-office-backdrop.jpg"
+            src="/images/uploaded/founder-office-backdrop.webp"
             alt="Executive penthouse studio with backlit bookshelf, glowing crystal pyramid, illuminated earth globe and twilight skyline"
             fill
-            unoptimized
             sizes="100vw"
             className="object-cover object-center contrast-[1.06] saturate-[1.12]"
           />

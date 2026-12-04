@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Clock, Globe2, Info } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/MotionPrimitives";
@@ -9,13 +11,33 @@ import { globalMarkets } from "@/data/site-content";
 import { cn } from "@/lib/utils";
 
 export function GlobalCoverageSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const scrollProgressRef = useRef<number>(0);
   const [activeMarketId, setActiveMarketId] = useState<string>(globalMarkets[0].id);
   const activeMarket =
     globalMarkets.find((m) => m.id === activeMarketId) ?? globalMarkets[0];
 
+  useEffect(() => {
+    if (!sectionRef.current || typeof window === "undefined") return;
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: true,
+        onUpdate: (self) => {
+          scrollProgressRef.current = self.progress;
+        },
+      });
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
       id="global-coverage"
+      ref={sectionRef}
       className="relative overflow-hidden border-t border-[#D4AF37]/20 bg-[#05070D] py-24 sm:py-28 lg:py-32"
     >
       <div
@@ -42,6 +64,7 @@ export function GlobalCoverageSection() {
                   <GlobalCoverageGlobe
                     activeMarketId={activeMarketId}
                     onSelectMarket={setActiveMarketId}
+                    scrollProgressRef={scrollProgressRef}
                   />
                 </div>
 

@@ -67,11 +67,10 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
         className="pointer-events-none absolute inset-0 z-0"
       >
         <Image
-          src="/images/uploaded/contact-office-backdrop.jpg"
+          src="/images/uploaded/contact-office-backdrop.webp"
           alt="Executive twilight glass studio overlooking luminous city skyline, holographic world globe and TeraNova laptop desk"
           fill
           priority
-          unoptimized
           sizes="100vw"
           className="object-cover object-center contrast-[1.08] saturate-[1.15]"
         />

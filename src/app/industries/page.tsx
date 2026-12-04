@@ -91,11 +91,10 @@ export default function IndustriesIndexPage() {
         className="pointer-events-none absolute inset-0 z-0"
       >
         <Image
-          src="/images/uploaded/industries-globe-backdrop.jpg"
+          src="/images/uploaded/industries-globe-backdrop.webp"
           alt="Illuminated Earth globe with golden and violet global network arcs above a reflective obsidian stage floor"
           fill
           priority
-          unoptimized
           sizes="100vw"
           className="object-cover object-center contrast-[1.08] saturate-[1.16]"
         />

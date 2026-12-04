@@ -17,7 +17,7 @@ import {
   Sparkles,
   TrendingUp,
 } from "lucide-react";
-import { PortalEnergyOverlay } from "@/components/three/SceneWrappers";
+import { HomePortalScene } from "@/components/three/SceneWrappers";
 import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
 
 const rightCapabilities = [
@@ -67,69 +67,134 @@ const bottomPillars = [
 ];
 
 const scrollChapters = [
-  "01 · The Digital Frontier",
-  "02 · Approach the Gateway",
-  "03 · Golden Activation",
-  "04 · Digital World",
-  "05 · Capabilities",
+  { range: "0–15%", label: "01 · Establish Frontier" },
+  { range: "15–35%", label: "02 · Golden Activation" },
+  { range: "35–55%", label: "03 · Approach Gateway" },
+  { range: "55–75%", label: "04 · Portal Transit" },
+  { range: "75–100%", label: "05 · Digital Engineering" },
 ];
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const auraRef = useRef<HTMLDivElement>(null);
+  const leftCopyRef = useRef<HTMLDivElement>(null);
+  const rightStackRef = useRef<HTMLDivElement>(null);
+  const revealCardRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef<number>(0);
   const [activeChapter, setActiveChapter] = useState(0);
+  const [progressPct, setProgressPct] = useState(0);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (prefersReducedMotion || !sectionRef.current || !bgRef.current) return;
+    if (!sectionRef.current || typeof window === "undefined") return;
 
     gsap.registerPlugin(ScrollTrigger);
 
-    const ctx = gsap.context(() => {
-      gsap.to(bgRef.current, {
-        scale: 1.15,
-        yPercent: -4,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.75,
-          onUpdate: (self) => {
-            scrollProgressRef.current = self.progress;
-            const idx = Math.min(
-              scrollChapters.length - 1,
-              Math.floor(self.progress * scrollChapters.length)
-            );
-            setActiveChapter(idx);
-          },
-        },
-      });
+    const mm = gsap.matchMedia();
 
-      if (auraRef.current) {
-        gsap.fromTo(
-          auraRef.current,
-          { opacity: 0.25, scale: 0.94 },
-          {
-            opacity: 0.85,
-            scale: 1.12,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: 0.75,
+    mm.add(
+      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "+=230%",
+            pin: true,
+            scrub: 0.75,
+            anticipatePin: 1,
+            onUpdate: (self) => {
+              const p = self.progress;
+              scrollProgressRef.current = p;
+              setProgressPct(Math.round(p * 100));
+              const idx =
+                p < 0.15
+                  ? 0
+                  : p < 0.35
+                    ? 1
+                    : p < 0.55
+                      ? 2
+                      : p < 0.75
+                        ? 3
+                        : 4;
+              setActiveChapter(idx);
             },
-          }
-        );
-      }
-    }, sectionRef);
+          },
+        });
 
-    return () => ctx.revert();
+        // Background landscape zooms softly then dims behind the 3D digital world inside the portal
+        if (bgRef.current) {
+          tl.to(
+            bgRef.current,
+            {
+              scale: 1.12,
+              opacity: 0.18,
+              ease: "power1.inOut",
+              duration: 0.72,
+            },
+            0.22
+          );
+        }
+
+        // Golden portal energy flare swells during chapters 2–3, recedes after transit
+        if (auraRef.current) {
+          tl.fromTo(
+            auraRef.current,
+            { opacity: 0.25, scale: 0.9 },
+            { opacity: 0.9, scale: 1.15, ease: "sine.inOut", duration: 0.35 },
+            0.15
+          ).to(
+            auraRef.current,
+            { opacity: 0.18, scale: 1.35, ease: "power1.out", duration: 0.3 },
+            0.55
+          );
+        }
+
+        // Headline & right capability stack fade completely cleanly before Portal Transit (40%–65%)
+        if (leftCopyRef.current) {
+          tl.to(
+            leftCopyRef.current,
+            {
+              x: -44,
+              opacity: 0,
+              ease: "power2.inOut",
+              duration: 0.24,
+            },
+            0.36
+          );
+        }
+        if (rightStackRef.current) {
+          tl.to(
+            rightStackRef.current,
+            {
+              x: 44,
+              opacity: 0,
+              ease: "power2.inOut",
+              duration: 0.24,
+            },
+            0.36
+          );
+        }
+
+        // Digital Engineering Sanctuary reveal callout enters cleanly at 75%–100%
+        if (revealCardRef.current) {
+          tl.fromTo(
+            revealCardRef.current,
+            { opacity: 0, y: 24, pointerEvents: "none" },
+            {
+              opacity: 1,
+              y: 0,
+              pointerEvents: "auto",
+              ease: "power2.out",
+              duration: 0.24,
+            },
+            0.72
+          );
+        }
+      }
+    );
+
+    return () => mm.revert();
   }, []);
 
   return (
@@ -138,54 +203,62 @@ export function HeroSection() {
       ref={sectionRef}
       className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#05070D] pt-24 pb-8 lg:pt-28"
     >
-      {/* Layer 1 & 2: Monumental Gold-and-Violet Portal Backdrop (LCP fetchPriority="high") */}
+      {/* Layer 1: Portal-Free Alpine Mountain Valley Plate (ZERO duplicate baked-in portal) */}
       <div
         ref={bgRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 origin-center will-change-transform"
       >
         <Image
-          src="/images/uploaded/home-portal-backdrop.jpg"
-          alt="Monumental brushed-gold and titanium circular portal ring suspended above alpine mountains and luminous twilight clouds"
+          src="/images/scenes/home-landscape-no-portal.webp"
+          alt="Twilight alpine mountain peaks and luminous sea of clouds behind the 3D TeraNova architectural gateway"
           fill
           priority
           fetchPriority="high"
-          unoptimized
           sizes="100vw"
-          className="object-cover object-center contrast-[1.06] saturate-[1.12]"
+          className="hidden object-cover object-center contrast-[1.06] saturate-[1.1] md:block"
         />
-        <div className="absolute inset-0 bg-[#05070D]/42 md:bg-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#05070D]/82 via-[#05070D]/18 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#05070D]/92 via-[#05070D]/35 to-transparent" />
+        <Image
+          src="/images/scenes/mobile/home-landscape-no-portal.webp"
+          alt="Twilight alpine mountain valley and luminous horizon clouds"
+          fill
+          priority
+          fetchPriority="high"
+          sizes="100vw"
+          className="object-cover object-center contrast-[1.06] saturate-[1.1] md:hidden"
+        />
+        <div className="absolute inset-0 bg-[#05070D]/38 md:bg-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#05070D]/86 via-[#05070D]/26 to-[#05070D]/20" />
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#05070D] via-[#05070D]/42 to-transparent" />
       </div>
 
-      {/* Layer 3: Scroll-Activated Golden Portal Energy Pulse */}
+      {/* Layer 2: Golden Portal Rim Activation Glow */}
       <div
         ref={auraRef}
         aria-hidden="true"
-        className="pointer-events-none absolute top-[14%] left-[44%] z-[1] h-[440px] w-[440px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,211,106,0.34)_0%,rgba(135,88,245,0.22)_46%,transparent_72%)] opacity-25 blur-3xl will-change-transform"
+        className="pointer-events-none absolute top-[18%] left-[52%] z-[1] h-[440px] w-[440px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,211,106,0.34)_0%,rgba(135,88,245,0.22)_46%,transparent_72%)] opacity-25 blur-3xl will-change-transform"
       />
 
-      {/* Layer 4 & 5: Real-Time Interactive 3D Diamond Crystals & Atmospheric Particles */}
+      {/* Layer 3: Real-Time 3D Monumental Portal Gateway + Behind-Portal Engineering Exhibition */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[2]"
       >
-        <PortalEnergyOverlay scrollProgressRef={scrollProgressRef} />
+        <HomePortalScene scrollProgressRef={scrollProgressRef} />
       </div>
 
-      {/* Layer 6 & 7: Main Split Editorial & Interactive Capabilities Stage */}
+      {/* Layer 4: Foreground Split Editorial Copy & Capabilities Stage */}
       <div className="relative z-10 mx-auto my-auto grid w-full max-w-[1400px] items-center gap-10 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:px-8">
-        {/* Left Hero Editorial Copy */}
-        <div className="lg:col-span-6 xl:col-span-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/55 bg-[#081326]/82 px-4 py-1.5 shadow-[0_0_24px_-6px_rgba(255,211,106,0.48)] backdrop-blur-md">
+        {/* Left Hero Editorial Copy (Immediately Accessible from 0%) */}
+        <div ref={leftCopyRef} className="lg:col-span-5 xl:col-span-5 will-change-transform">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/55 bg-[#081326]/86 px-4 py-1.5 shadow-[0_0_24px_-6px_rgba(255,211,106,0.48)] backdrop-blur-md">
             <Sparkles className="h-3.5 w-3.5 text-[#FFD36A]" />
             <span className="text-xs font-medium tracking-wide text-[#F5D58A]">
               A Premium Digital Studio
             </span>
             <span className="hidden h-3 w-px bg-[#D4AF37]/40 sm:inline-block" />
             <span className="hidden font-mono text-[10px] tracking-[0.12em] text-[#00D9FF] sm:inline-block">
-              {scrollChapters[activeChapter]}
+              {scrollChapters[activeChapter].label}
             </span>
           </div>
 
@@ -196,7 +269,6 @@ export function HeroSection() {
             </span>
           </h1>
 
-          {/* Signature Golden Calligraphic Underline Swoosh */}
           <svg
             aria-hidden="true"
             viewBox="0 0 320 18"
@@ -218,7 +290,7 @@ export function HeroSection() {
             </defs>
           </svg>
 
-          <p className="mt-5 max-w-lg text-base leading-relaxed text-[#D8DEE8]/92 sm:text-[1.06rem]">
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-[#D8DEE8]/94 sm:text-[1.06rem]">
             We craft next-generation digital products, interactive 3D websites,
             full-stack platforms and AI-powered business solutions engineered
             for ambitious international brands.
@@ -243,11 +315,14 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Center Spacer letting the Portal & 3D Halo breathe */}
-        <div className="hidden lg:col-span-3 xl:col-span-4 lg:block" />
+        {/* Center Spacer framing the 3D Portal Gateway */}
+        <div className="hidden lg:col-span-4 lg:block" />
 
-        {/* Right 4 Floating Gold-Rimmed Glass Capability Pills with 3D Hover Tilt & Gold Light Sweep */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-1">
+        {/* Right 4 Floating Gold-Rimmed Capability Pills */}
+        <div
+          ref={rightStackRef}
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-1 will-change-transform"
+        >
           {rightCapabilities.map((item) => {
             const Icon = item.icon;
             return (
@@ -272,7 +347,40 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Bottom Gold-Rimmed Studio Pillar Bar (honest verified capabilities, zero fake stats) */}
+      {/* Chapter 5 (75–100%): Revealed inside the Portal Sanctuary beside the Hinged Hardware Podium */}
+      <div
+        ref={revealCardRef}
+        className="pointer-events-none absolute top-[18%] left-6 z-20 hidden max-w-md rounded-3xl border border-[#D4AF37]/50 bg-[#05070D]/82 p-6 opacity-0 shadow-[0_20px_70px_-15px_rgba(212,175,55,0.45)] backdrop-blur-xl md:block xl:left-14"
+      >
+        <div className="font-mono text-[10px] font-semibold tracking-[0.22em] text-[#FFD36A] uppercase">
+          Inside the Engineering Sanctuary
+        </div>
+        <h2 className="mt-2 font-display text-2xl font-bold text-[#F5F7FF]">
+          Multi-Device 3D Precision
+        </h2>
+        <p className="mt-2 text-xs leading-relaxed text-[#D8DEE8]/90">
+          Beyond the gateway lies every flagship discipline: responsive desktop,
+          tablet, and mobile architectures engineered for speed, visual authority,
+          and measurable conversion.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          <Link
+            href="/services"
+            className="btn-teranova-gradient inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
+          >
+            Explore Services
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link
+            href="/contact"
+            className="btn-gold-glass inline-flex items-center rounded-full px-4 py-2 text-xs font-medium"
+          >
+            Start Project
+          </Link>
+        </div>
+      </div>
+
+      {/* Bottom Studio Pillar Bar + Subtle Scroll Timeline Indicator */}
       <div className="relative z-10 mx-auto mt-6 w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <div className="gold-glass-bar grid gap-4 rounded-2xl px-5 py-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-center lg:divide-x lg:divide-[#D4AF37]/28">
           {bottomPillars.map((pillar) => {
@@ -295,10 +403,15 @@ export function HeroSection() {
             );
           })}
 
-          <div className="flex items-center gap-2.5 lg:justify-end lg:pl-4">
-            <Award className="h-5 w-5 shrink-0 text-[#FFD36A]" />
-            <span className="font-editorial text-base italic text-[#F5D58A]">
-              A Trusted Studio for Digital Innovation
+          <div className="flex items-center justify-between gap-2.5 lg:justify-end lg:pl-4">
+            <div className="flex items-center gap-2">
+              <Award className="h-5 w-5 shrink-0 text-[#FFD36A]" />
+              <span className="font-editorial text-base italic text-[#F5D58A]">
+                A Trusted Studio
+              </span>
+            </div>
+            <span className="hidden font-mono text-[10px] text-[#00D9FF] lg:inline">
+              {progressPct}%
             </span>
           </div>
         </div>

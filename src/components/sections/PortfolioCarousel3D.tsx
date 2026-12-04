@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -9,11 +8,13 @@ import {
   ChevronRight,
   Info,
   Monitor,
-  Smartphone,
   Sparkles,
   Tablet,
+  Smartphone,
 } from "lucide-react";
 import { portfolioProjects } from "@/data/portfolio";
+import { PortfolioDeviceStage3D } from "@/components/three/SceneWrappers";
+import type { DeviceFormFactor } from "@/lib/three/device-screen-textures";
 import { cn } from "@/lib/utils";
 
 const CATEGORIES = [
@@ -25,17 +26,16 @@ const CATEGORIES = [
   { key: "interior-design", label: "Interior Design" },
 ];
 
-type DeviceMode = "desktop" | "tablet" | "mobile";
-
 /**
- * Interactive 3D perspective 5-card floating exhibition stage with
- * Desktop / Tablet / Mobile viewport preview switching, blazing gold-bezel
- * frames, multi-tier brushed-gold pedestal, and explicit Original Concept badges.
+ * Interactive 3D Multi-Device Portfolio Exhibition:
+ * - Real 3D Desktop Monitor + Tablet + Smartphone standing on a metallic exhibition podium
+ * - Responsive native-aspect screen textures rendered per form factor
+ * - Accessible category filters, project selector strip, prev/next buttons & explicit Original Concept badges
  */
 export function PortfolioCarousel3D() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [activeIndex, setActiveIndex] = useState(0);
-  const [deviceMode, setDeviceMode] = useState<DeviceMode>("desktop");
+  const [deviceMode, setDeviceMode] = useState<DeviceFormFactor>("desktop");
 
   const visibleProjects = useMemo(() => {
     if (selectedCategory === "all") return portfolioProjects;
@@ -57,7 +57,7 @@ export function PortfolioCarousel3D() {
 
   return (
     <div className="relative">
-      {/* Controls Row: Category Filter Bar + Device Preview Switcher */}
+      {/* Controls Row: Category Filter Bar + Interactive 3D Device Camera Switcher */}
       <div className="flex flex-col items-center justify-center gap-3 md:flex-row">
         <div className="gold-glass-card inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full p-1.5">
           {CATEGORIES.map((cat) => {
@@ -84,10 +84,9 @@ export function PortfolioCarousel3D() {
           })}
         </div>
 
-        {/* Interactive Desktop / Tablet / Mobile Device Preview Switcher (Section 18) */}
         <div
           role="group"
-          aria-label="Preview device form factor"
+          aria-label="Inspect 3D device form factor"
           className="gold-glass-card inline-flex items-center gap-1 rounded-full p-1"
         >
           {(
@@ -120,174 +119,114 @@ export function PortfolioCarousel3D() {
         </div>
       </div>
 
-      {/* 3D Perspective Floating Gold-Bezel Display Stage */}
+      {/* Real WebGL 3D Multi-Device Exhibition Stage + Concept Inspector */}
       <div className="relative mx-auto mt-6 max-w-6xl">
-        {visibleProjects.length > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={handlePrev}
-              aria-label="Previous concept project"
-              className="absolute top-[44%] left-0 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#D4AF37]/85 bg-[#081326]/92 text-[#FFD36A] shadow-[0_0_28px_rgba(212,175,55,0.58)] backdrop-blur-md transition-all hover:scale-110 hover:border-[#F5D58A] hover:text-white sm:left-1"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={handleNext}
-              aria-label="Next concept project"
-              className="absolute top-[44%] right-0 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#D4AF37]/85 bg-[#081326]/92 text-[#FFD36A] shadow-[0_0_28px_rgba(212,175,55,0.58)] backdrop-blur-md transition-all hover:scale-110 hover:border-[#F5D58A] hover:text-white sm:right-1"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </>
-        )}
+        <div className="gold-hero-panel relative overflow-hidden rounded-3xl p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/20 pb-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-2 w-2 rounded-full bg-[#FFD36A]" />
+              <span className="font-display text-sm font-bold text-[#F5F7FF]">
+                {current.name}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#00D9FF]/55 bg-[#00D9FF]/15 px-2.5 py-0.5 font-mono text-[9px] font-semibold tracking-[0.12em] text-[#00D9FF] uppercase">
+                <Sparkles aria-hidden="true" className="h-2.5 w-2.5" />
+                {current.conceptBadge}
+              </span>
+            </div>
+            <span className="font-mono text-[10px] tracking-[0.18em] text-[#F5D58A] uppercase">
+              3D Multi-Device Exhibition · Drag to Orbit
+            </span>
+          </div>
 
-        {/* 3D Angled 5-Monitor Fan */}
-        <div
-          className="relative flex min-h-[385px] items-center justify-center overflow-visible px-4 py-4 sm:min-h-[430px]"
-          style={{ perspective: "1450px" }}
-        >
-          {visibleProjects.map((proj, idx) => {
-            const total = visibleProjects.length;
-            let offset = idx - safeIndex;
-            if (total > 2) {
-              if (offset > total / 2) offset -= total;
-              if (offset < -total / 2) offset += total;
-            }
-            const absOffset = Math.abs(offset);
-            const isCenter = offset === 0;
-            const hidden = absOffset > 2;
-
-            if (hidden) return null;
-
-            const translateX = offset * 255;
-            const rotateY = offset * -22;
-            const scale = isCenter ? 1 : absOffset === 1 ? 0.83 : 0.68;
-            const zIndex = 24 - absOffset * 5;
-            const opacity = isCenter ? 1 : absOffset === 1 ? 0.92 : 0.72;
-
-            const centerWidthClass =
-              isCenter && deviceMode === "mobile"
-                ? "w-[250px] sm:w-[270px]"
-                : isCenter && deviceMode === "tablet"
-                  ? "w-[82vw] max-w-[400px]"
-                  : "w-[86vw] max-w-[540px]";
-
-            const aspectClass =
-              isCenter && deviceMode === "mobile"
-                ? "aspect-[9/13]"
-                : isCenter && deviceMode === "tablet"
-                  ? "aspect-[4/3]"
-                  : "aspect-[16/9]";
-
-            return (
-              <div
-                key={proj.slug}
-                onClick={() => !isCenter && setActiveIndex(idx)}
-                style={{
-                  transform: `translateX(${translateX}px) scale(${scale}) rotateY(${rotateY}deg)`,
-                  zIndex,
-                  opacity,
-                  transition: "all 480ms cubic-bezier(0.22, 1, 0.36, 1)",
-                }}
-                className={cn(
-                  "absolute overflow-hidden rounded-3xl",
-                  centerWidthClass,
-                  isCenter
-                    ? "gold-hero-panel gold-star-flare cursor-default shadow-[0_26px_80px_-10px_rgba(255,211,106,0.55),0_0_48px_-8px_rgba(0,217,255,0.45)]"
-                    : "cursor-pointer border-[1.5px] border-[#D4AF37]/65 bg-[#081326] shadow-[0_18px_48px_-12px_rgba(212,175,55,0.36)] hover:border-[#FFD36A]"
-                )}
-              >
-                {/* Device / Browser Chrome Bar */}
-                <div className="flex items-center justify-between border-b border-[#D4AF37]/25 bg-[#05070D]/95 px-4 py-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="flex h-2 w-2 shrink-0 rounded-full bg-[#FFD36A]" />
-                    <span className="truncate font-display text-xs font-bold text-[#F5F7FF]">
-                      {proj.name}
-                    </span>
-                  </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#00D9FF]/55 bg-[#00D9FF]/15 px-2 py-0.5 font-mono text-[9px] font-semibold tracking-[0.12em] text-[#00D9FF] uppercase">
-                    <Sparkles aria-hidden="true" className="h-2.5 w-2.5" />
-                    {deviceMode === "mobile" && isCenter
-                      ? "Concept"
-                      : proj.conceptBadge}
-                  </span>
-                </div>
-
-                {/* Vivid Un-dimmed Concept Preview */}
-                <div
-                  className={cn(
-                    "relative w-full overflow-hidden bg-[#05070D]",
-                    aspectClass
-                  )}
+          <div className="relative grid items-center gap-6 pt-4 lg:grid-cols-12">
+            {/* Prev / Next Navigation Buttons */}
+            {visibleProjects.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="Previous concept project"
+                  className="absolute top-[42%] left-2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#D4AF37]/80 bg-[#081326]/92 text-[#FFD36A] shadow-[0_0_24px_rgba(212,175,55,0.45)] backdrop-blur-md transition-all hover:scale-105 hover:text-white"
                 >
-                  <Image
-                    src={proj.image}
-                    alt={proj.imageAlt}
-                    fill
-                    unoptimized
-                    fetchPriority={isCenter ? "high" : "low"}
-                    sizes="(max-width: 768px) 86vw, 540px"
-                    className="object-cover brightness-[1.08] contrast-[1.08] saturate-[1.14]"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#05070D]/94 via-[#05070D]/36 to-transparent" />
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Next concept project"
+                  className="absolute top-[42%] right-2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#D4AF37]/80 bg-[#081326]/92 text-[#FFD36A] shadow-[0_0_24px_rgba(212,175,55,0.45)] backdrop-blur-md transition-all hover:scale-105 hover:text-white lg:right-[34%]"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </>
+            )}
 
-                  <div className="absolute inset-x-4 bottom-4 sm:inset-x-5">
-                    <h3
-                      className={cn(
-                        "font-display font-bold leading-tight text-[#F5F7FF] drop-shadow-[0_2px_12px_rgba(0,0,0,0.92)]",
-                        isCenter && deviceMode === "mobile"
-                          ? "text-base"
-                          : "text-lg sm:text-[1.35rem]"
-                      )}
-                    >
-                      {proj.previewHeadline}
-                    </h3>
-                    <p className="mt-1 line-clamp-1 text-xs text-[#D8DEE8]/92">
-                      {proj.previewSubheadline}
-                    </p>
-                    {isCenter && (
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <Link
-                          href={`/portfolio/${proj.slug}`}
-                          className="btn-teranova-gradient inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold"
-                        >
-                          Inspect Case Study
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </Link>
-                        {deviceMode !== "mobile" && (
-                          <Link
-                            href={`/contact?package=${encodeURIComponent(
-                              `Custom website inspired by ${proj.name}`
-                            )}`}
-                            className="btn-gold-glass inline-flex items-center rounded-full px-4 py-1.5 text-xs font-medium"
-                          >
-                            Request Similar Build
-                          </Link>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
+            {/* Live 3D Hardware Devices Exhibition */}
+            <div className="h-[340px] w-full sm:h-[400px] lg:col-span-8">
+              <PortfolioDeviceStage3D
+                spec={{
+                  projectName: current.name,
+                  headline: current.previewHeadline,
+                  subheadline: current.previewSubheadline,
+                  accentColor: "#FFD36A",
+                  imageUrl: current.image,
+                  industry: current.industry,
+                }}
+                deviceMode={deviceMode}
+              />
+            </div>
+
+            {/* Concept Metadata & Actions */}
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#D4AF37]/22 bg-[#05070D]/80 p-5 lg:col-span-4">
+              <div>
+                <span className="font-mono text-[10px] tracking-[0.2em] text-[#FFD36A] uppercase">
+                  {current.industry} • Concept 0{safeIndex + 1}
+                </span>
+                <h2 className="mt-2 font-display text-xl font-bold text-[#F5F7FF] sm:text-2xl">
+                  {current.previewHeadline}
+                </h2>
+                <p className="mt-2 text-xs leading-relaxed text-[#D8DEE8]/88">
+                  {current.previewSubheadline}
+                </p>
               </div>
-            );
-          })}
-        </div>
 
-        {/* Multi-Tier Blazing Brushed-Gold Circular Stage Pedestal */}
-        <div className="relative mx-auto -mt-5 max-w-2xl text-center">
-          <div
-            aria-hidden="true"
-            className="mx-auto h-14 w-[96%] rounded-[100%] border-2 border-[#D4AF37]/80 bg-[radial-gradient(ellipse_at_center,rgba(255,211,106,0.45)_0%,rgba(135,88,245,0.28)_44%,rgba(0,217,255,0.18)_68%,transparent_84%)] shadow-[0_0_64px_rgba(212,175,55,0.52),0_0_96px_rgba(135,88,245,0.34)]"
-          />
-          <div className="gold-hero-panel gold-star-flare mx-auto -mt-10 inline-flex flex-col items-center rounded-2xl px-8 py-3">
-            <span className="font-display text-base font-bold text-[#F5D58A]">
-              {current.name}
-            </span>
-            <span className="font-mono text-[10px] font-medium tracking-[0.18em] text-[#D8DEE8] uppercase">
-              {current.industry} • {current.conceptBadge}
-            </span>
+              {/* Project Selector Strip */}
+              <div className="flex flex-wrap gap-1.5">
+                {visibleProjects.map((p, idx) => (
+                  <button
+                    key={p.slug}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    className={cn(
+                      "rounded-full border px-3 py-1 text-[11px] font-medium transition-all",
+                      idx === safeIndex
+                        ? "border-[#FFD36A] bg-[#D4AF37]/20 text-[#FFF1C6]"
+                        : "border-[#D4AF37]/25 bg-[#081326]/65 text-[#D8DEE8]/75 hover:text-white"
+                    )}
+                  >
+                    {p.name.split(" ")[0]}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-col gap-2.5 pt-2">
+                <Link
+                  href={`/portfolio/${current.slug}`}
+                  className="btn-teranova-gradient inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold"
+                >
+                  Inspect Case Study
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href={`/contact?package=${encodeURIComponent(
+                    `Custom website inspired by ${current.name}`
+                  )}`}
+                  className="btn-gold-glass inline-flex items-center justify-center rounded-full px-5 py-2.5 text-xs font-medium"
+                >
+                  Request Similar Build
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
 

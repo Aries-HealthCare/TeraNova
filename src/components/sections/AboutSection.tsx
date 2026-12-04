@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/MotionPrimitives";
-import { AboutAbstractVisual } from "@/components/three/SceneWrappers";
+import { AboutStudioVisual } from "@/components/three/SceneWrappers";
 import { aboutPillars } from "@/data/site-content";
 
 export function AboutSection() {
@@ -43,7 +43,7 @@ export function AboutSection() {
               <div className="gold-hero-panel relative mt-8 overflow-hidden rounded-3xl p-4">
                 <div className="flex items-center justify-between border-b border-[#D4AF37]/20 px-2 pb-3">
                   <span className="font-mono text-[10px] tracking-[0.22em] text-[#FFD36A] uppercase">
-                    3D Architectural Portal // Drag to Inspect
+                    Architectural Studio Form // Drag to Inspect
                   </span>
                   <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#00D9FF]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#00D9FF] shadow-[0_0_8px_#00D9FF]" />
@@ -51,7 +51,7 @@ export function AboutSection() {
                   </span>
                 </div>
                 <div className="h-[290px] w-full sm:h-[320px]">
-                  <AboutAbstractVisual />
+                  <AboutStudioVisual />
                 </div>
               </div>
             </Reveal>

@@ -21,7 +21,7 @@ import {
   Workflow,
   Zap,
 } from "lucide-react";
-import { SolutionsCube3D } from "@/components/three/SceneWrappers";
+import { SolutionsCenterStage } from "@/components/sections/SolutionsCenterStage";
 import { AiAutomationSection } from "@/components/sections/AiAutomationSection";
 import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
 import { siteConfig } from "@/config/site";
@@ -146,12 +146,11 @@ export default function SolutionsPage() {
           className="pointer-events-none absolute inset-0 z-0"
         >
           <Image
-            src="/images/uploaded/solutions-stage-backdrop.jpg"
+            src="/images/uploaded/solutions-stage-backdrop.webp"
             alt="Cosmic digital solutions stage with glowing Earth globe, twilight waterfall spires and illuminated golden floor"
             fill
             priority
             fetchPriority="high"
-            unoptimized
             sizes="100vw"
             className="object-cover object-center contrast-[1.08] saturate-[1.16]"
           />
@@ -229,30 +228,8 @@ export default function SolutionsPage() {
               })}
             </div>
 
-            {/* Centerpiece Photorealistic 3D Neural Cube Pedestal (neural-cube-pedestal.glb) */}
-            <div className="relative mx-auto h-[370px] w-full max-w-[460px] sm:h-[440px] lg:col-span-4">
-              <div
-                aria-hidden="true"
-                className="animate-hdr-pulse pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(255,211,106,0.28)_0%,rgba(0,217,255,0.2)_44%,rgba(135,88,245,0.22)_66%,transparent_80%)] blur-2xl"
-              />
-              <SolutionsCube3D />
-              {/* Subtle Floating Gold Stage Indicator below the 3D Pedestal */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-1 z-10 flex justify-center">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/45 bg-[#05070D]/80 px-3.5 py-1.5 backdrop-blur-md">
-                  <Image
-                    src="/images/brand/tn-shield-mark.png"
-                    alt=""
-                    width={18}
-                    height={18}
-                    unoptimized
-                    className="h-4 w-4 object-contain"
-                  />
-                  <span className="font-mono text-[10px] tracking-[0.18em] text-[#F5D58A] uppercase">
-                    3D Neural Core · Drag to Orbit
-                  </span>
-                </div>
-              </div>
-            </div>
+            {/* Centerpiece Photorealistic 3D Intelligence Cube + Animated Hardware Brackets & Glass Shields */}
+            <SolutionsCenterStage />
 
             {/* Right 3 Wing Cards */}
             <div className="space-y-4 lg:col-span-4">

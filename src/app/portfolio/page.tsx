@@ -43,11 +43,10 @@ export default function PortfolioIndexPage() {
         className="pointer-events-none absolute inset-0 z-0"
       >
         <Image
-          src="/images/uploaded/portfolio-horizon-backdrop.jpg"
+          src="/images/uploaded/portfolio-horizon-backdrop.webp"
           alt="Twilight glowing mountain range with luminous violet arc, crystals and golden laptop"
           fill
           priority
-          unoptimized
           sizes="100vw"
           className="object-cover object-top contrast-[1.08] saturate-[1.18]"
         />

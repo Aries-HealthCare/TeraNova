@@ -7,19 +7,18 @@ import {
   Bot,
   CalendarClock,
   Database,
-  Footprints,
   Hand,
   Info,
   MailCheck,
   MessageSquareText,
   RefreshCw,
-  Zap,
+  UserCheck,
 } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/MotionPrimitives";
 import {
   TeraNovaRobot3D,
-  type RobotAnimationClip,
+  type RobotInteractionMode,
 } from "@/components/three/SceneWrappers";
 import { automationWorkflowNodes } from "@/data/site-content";
 import { cn } from "@/lib/utils";
@@ -34,31 +33,37 @@ const nodeIconMap: Record<string, React.ComponentType<{ className?: string }>> =
   dashboard: BarChart3,
 };
 
-const robotClipOptions: {
-  id: RobotAnimationClip;
+const robotModeOptions: {
+  id: RobotInteractionMode;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "Wave_One_Hand", label: "Wave", icon: Hand },
-  { id: "Walking", label: "Walk", icon: Footprints },
-  { id: "Running", label: "Sprint", icon: Zap },
+  { id: "Idle", label: "Attentive Idle", icon: UserCheck },
+  { id: "Wave_One_Hand", label: "Welcome Wave", icon: Hand },
 ];
 
 export function AiAutomationSection() {
   const [activeId, setActiveId] = useState(automationWorkflowNodes[0].id);
-  const [robotClip, setRobotClip] = useState<RobotAnimationClip>("Wave_One_Hand");
+  const [robotMode, setRobotMode] = useState<RobotInteractionMode>("Idle");
+  const [interactionPulse, setInteractionPulse] = useState(0);
   const reducedMotion = useReducedMotion();
 
   const activeNode =
     automationWorkflowNodes.find((n) => n.id === activeId) ??
     automationWorkflowNodes[0];
 
+  const handleSelectNode = (nodeId: string) => {
+    setActiveId(nodeId);
+    // Contextual welcoming wave when inspecting stages
+    setRobotMode("Wave_One_Hand");
+    setInteractionPulse((c) => c + 1);
+  };
+
   return (
     <section
       id="ai-automation"
       className="relative overflow-hidden border-t border-[#D4AF37]/20 bg-[#05070D] py-24 sm:py-28 lg:py-32"
     >
-      {/* Subtle architectural gold & sapphire grid */}
       <div
         aria-hidden="true"
         className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_50%,#000_35%,transparent_100%)]"
@@ -81,7 +86,7 @@ export function AiAutomationSection() {
                   </span>
                 </>
               }
-              description="Interact with our rigged 3D AI companion and explore an end-to-end automation architecture connecting website enquiries, CRM pipelines, AI-assisted analysis, scheduling, follow-ups and executive dashboards."
+              description="Interact with our grounded 3D AI companion and explore an end-to-end automation architecture connecting website enquiries, CRM pipelines, AI-assisted analysis, scheduling, follow-ups and executive dashboards."
             />
           </Reveal>
 
@@ -97,9 +102,9 @@ export function AiAutomationSection() {
           </div>
         </div>
 
-        {/* Rigged 3D TeraNova Robot Companion + Selected Stage Telemetry */}
+        {/* Rigged 3D TeraNova Robot Companion + 7-Stage Pipeline */}
         <div className="mt-12 grid gap-8 lg:grid-cols-12">
-          {/* Interactive Rigged 3D Robot Companion Stage */}
+          {/* Interactive Grounded 3D Robot Companion Stage */}
           <div className="lg:col-span-5">
             <div className="gold-hero-panel relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/20 pb-3.5">
@@ -108,7 +113,7 @@ export function AiAutomationSection() {
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#00D9FF]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#00D9FF] shadow-[0_0_8px_#00D9FF]" />
-                  Live Skeletal Rig
+                  Grounded 24-Joint Rig
                 </span>
               </div>
 
@@ -117,31 +122,37 @@ export function AiAutomationSection() {
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-6 rounded-full bg-[radial-gradient(circle,rgba(255,211,106,0.22)_0%,rgba(0,217,255,0.14)_46%,transparent_75%)] blur-2xl"
                 />
-                <TeraNovaRobot3D clipName={robotClip} />
+                <TeraNovaRobot3D
+                  mode={robotMode}
+                  interactionPulse={interactionPulse}
+                />
               </div>
 
-              {/* Animation Mode Switcher */}
+              {/* Verified Grounded Stance / Welcome Gesture Controls */}
               <div className="border-t border-[#D4AF37]/20 pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="font-mono text-[10px] tracking-[0.2em] text-[#D8DEE8]/75 uppercase">
-                    Motion State
+                    Companion Stance
                   </span>
                   <div
                     role="group"
-                    aria-label="3D Robot animation state"
+                    aria-label="3D Robot interaction mode"
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/30 bg-[#05070D]/80 p-1"
                   >
-                    {robotClipOptions.map((opt) => {
+                    {robotModeOptions.map((opt) => {
                       const Icon = opt.icon;
-                      const active = robotClip === opt.id;
+                      const active = robotMode === opt.id;
                       return (
                         <button
                           key={opt.id}
                           type="button"
                           aria-pressed={active}
-                          onClick={() => setRobotClip(opt.id)}
+                          onClick={() => {
+                            setRobotMode(opt.id);
+                            setInteractionPulse((c) => c + 1);
+                          }}
                           className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all",
+                            "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all",
                             active
                               ? "btn-teranova-gradient text-[#F5F7FF]"
                               : "text-[#D8DEE8]/80 hover:text-[#FFD36A]"
@@ -181,7 +192,7 @@ export function AiAutomationSection() {
                       key={node.id}
                       type="button"
                       aria-pressed={selected}
-                      onClick={() => setActiveId(node.id)}
+                      onClick={() => handleSelectNode(node.id)}
                       className={cn(
                         "group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-200",
                         idx === 6 && "sm:col-span-2 lg:col-span-3",
@@ -208,7 +219,6 @@ export function AiAutomationSection() {
                         </div>
                       </div>
 
-                      {/* Subtle animated signal pulse bar */}
                       <div className="mt-3 h-0.5 w-full overflow-hidden rounded-full bg-[#F5F7FF]/10">
                         {!reducedMotion && (
                           <motion.div

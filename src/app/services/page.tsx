@@ -3,10 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Cpu } from "lucide-react";
 import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
-import {
-  Ambient3DParticles,
-  PrecisionHardwareVisual,
-} from "@/components/three/SceneWrappers";
+import { ServicesHeroStage } from "@/components/sections/ServicesHeroStage";
+import { Ambient3DParticles } from "@/components/three/SceneWrappers";
 import { servicesData } from "@/data/services";
 import { siteConfig } from "@/config/site";
 
@@ -110,22 +108,9 @@ export default function ServicesIndexPage() {
               </div>
             </div>
 
-            {/* Interactive 3D Exhibition Stage (circular-podium.glb + optical-crystal.glb) */}
+            {/* Interactive 3D Exhibition Stage (circular-podium.glb + hinged laptop, tablet & smartphone) */}
             <div className="lg:col-span-6">
-              <div className="gold-hero-panel relative overflow-hidden rounded-3xl p-4 sm:p-5">
-                <div className="flex items-center justify-between border-b border-[#D4AF37]/20 px-2 pb-3">
-                  <span className="font-mono text-[10px] tracking-[0.22em] text-[#FFD36A] uppercase">
-                    3D Architectural Podium &amp; Crystal // Drag to Orbit
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#00D9FF]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#00D9FF] shadow-[0_0_8px_#00D9FF]" />
-                    Real-Time PBR
-                  </span>
-                </div>
-                <div className="h-[320px] w-full sm:h-[380px]">
-                  <PrecisionHardwareVisual />
-                </div>
-              </div>
+              <ServicesHeroStage />
             </div>
           </div>
         </div>
