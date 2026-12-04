@@ -72,6 +72,8 @@ describe("studio data integrity", () => {
       "/images/scenes/pricing-platforms-gold.webp",
       "/images/scenes/partnership-bridge-gold.webp",
       "/images/scenes/audit-diagnostic-gold.webp",
+      "/videos/about-pavilion-ambient.mp4",
+      "/videos/about-pavilion-flythrough.mp4",
       "/images/uploaded/home-portal-backdrop.jpg",
       "/images/uploaded/about-cliff-studio.jpg",
       "/images/uploaded/contact-office-backdrop.jpg",
