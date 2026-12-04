@@ -11,6 +11,7 @@ import {
 } from "@/components/three/engine/CinematicCameraRig";
 import { PortalOpeningMechanism } from "@/components/three/engine/PortalOpeningMechanism";
 import { PortalCosmicVortex } from "@/components/three/engine/PortalCosmicVortex";
+import { PortalIdleVideoCore } from "@/components/three/engine/PortalIdleVideoCore";
 import { PortalLightningArcs } from "@/components/three/engine/PortalLightningArcs";
 import { CosmicWormholeTunnel } from "@/components/three/engine/CosmicWormholeTunnel";
 import { GoldenLightingSystem } from "@/components/three/engine/GoldenLightingSystem";
@@ -158,6 +159,15 @@ export default function HomePortalSceneCanvas({
           scrollProgressRef={scrollProgressRef}
           position={[PORTAL_CENTER_X, PORTAL_OPENING_Y, -0.03]}
           radius={1.06}
+          reducedMotion={reducedMotion}
+        />
+
+        {/* Looping TN Emblem Video Seated Inside Portal Aperture Until Scroll Starts */}
+        <PortalIdleVideoCore
+          scrollProgressRef={scrollProgressRef}
+          isVisible={isVisible}
+          position={[PORTAL_CENTER_X, PORTAL_OPENING_Y, -0.014]}
+          radius={0.98}
           reducedMotion={reducedMotion}
         />
 

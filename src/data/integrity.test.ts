@@ -78,6 +78,8 @@ describe("studio data integrity", () => {
       "/images/scenes/mobile/home-landscape-no-portal.webp",
       "/images/scenes/posters/earth-poster.webp",
       "/images/scenes/posters/robot-poster.webp",
+      "/images/scenes/posters/portal-tn-emblem.jpg",
+      "/videos/portal-tn-emblem-loop.mp4",
       "/images/scenes/mobile/contact-studio.jpg",
       "/images/brand/tn-shield-mark.png",
       "/images/brand/teranova-wordmark.png",
