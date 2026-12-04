@@ -74,53 +74,36 @@ export function PortalDestinationScene({
   useFrame(() => {
     const p = scrollProgressRef.current;
 
-    // Reveal destination only once iris begins opening (~0.26) so zero z-fighting/pokethrough occurs while sealed
-    const reveal = chapterProgress(p, 0.25, 0.56);
+    // Delay hardware reveal until camera completes wormhole transit (~0.66 -> 0.88)
+    // so Chapters 01-05 showcase pure void -> lightning -> cyan vortex -> cosmic nebula
+    const reveal = chapterProgress(p, 0.66, 0.88);
     if (rootRef.current) {
       rootRef.current.visible = reveal > 0.01;
-      rootRef.current.scale.setScalar(THREE.MathUtils.lerp(0.65, 1.0, reveal));
-      rootRef.current.position.y = THREE.MathUtils.lerp(-1.12, -0.78, reveal);
+      rootRef.current.scale.setScalar(THREE.MathUtils.lerp(0.68, 1.0, reveal));
+      rootRef.current.position.y = THREE.MathUtils.lerp(-1.18, -0.78, reveal);
     }
 
-    // Laptop lid stays closed inside sanctuary until destination reveal (~0.70 -> 0.96)
+    // Laptop lid stays closed inside sanctuary until destination reveal (~0.74 -> 0.96)
     if (laptopLidRef.current) {
       laptopLidRef.current.rotation.x = THREE.MathUtils.lerp(
         Math.PI * 0.44,
         -0.24,
-        chapterProgress(p, 0.68, 0.96)
+        chapterProgress(p, 0.74, 0.96)
       );
     }
   });
 
   return (
     <group ref={rootRef} position={[portalCenterX, -0.78, -6.55]}>
-      {/* Grounded Architectural Obsidian Floor Platform extending through the corridor */}
+      {/* Grounded Architectural Obsidian Floor Platform floating smoothly inside cosmic nebula */}
       <mesh position={[0, -0.46, 0.4]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[3.6, 64]} />
+        <circleGeometry args={[3.2, 64]} />
         <meshStandardMaterial color="#04060d" metalness={0.55} roughness={0.45} />
       </mesh>
       <mesh position={[0, -0.45, 0.4]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[2.15, 2.22, 64]} />
-        <meshBasicMaterial color="#d4af37" transparent opacity={0.45} />
+        <ringGeometry args={[2.05, 2.12, 64]} />
+        <meshBasicMaterial color="#d4af37" transparent opacity={0.5} />
       </mesh>
-
-      {/* Architectural Sanctuary Portal Corridor Ribs framing the Destination World */}
-      {[-1.5, -0.1, 1.5].map((zOff, i) => (
-        <group key={i} position={[0, 0.55, zOff]}>
-          <mesh position={[-2.15, 0, 0]}>
-            <boxGeometry args={[0.14, 2.4, 0.18]} />
-            <meshStandardMaterial color="#101a32" metalness={0.85} roughness={0.25} />
-          </mesh>
-          <mesh position={[2.15, 0, 0]}>
-            <boxGeometry args={[0.14, 2.4, 0.18]} />
-            <meshStandardMaterial color="#101a32" metalness={0.85} roughness={0.25} />
-          </mesh>
-          <mesh position={[0, 1.24, 0]}>
-            <boxGeometry args={[4.44, 0.12, 0.18]} />
-            <meshStandardMaterial color="#d4af37" metalness={0.92} roughness={0.18} />
-          </mesh>
-        </group>
-      ))}
 
       {/* Real Grounded PBR Circular Podium */}
       <NormalizedGlb

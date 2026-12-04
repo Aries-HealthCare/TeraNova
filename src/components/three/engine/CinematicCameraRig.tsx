@@ -30,21 +30,21 @@ interface SegmentPose {
 }
 
 const PORTAL_CAMERA_SEGMENTS: readonly SegmentPose[] = [
-  // Chapter 01 (0.00–0.10): Establish wide alpine landscape + closed monumental portal
-  { at: 0.0, axialDist: 6.85, lateralX: -0.34, verticalY: 0.42, lookPitchDown: 0.02, fov: 42 },
-  // Chapter 02 (0.10–0.25): Subtle push-in during golden energy channel activation
-  { at: 0.1, axialDist: 6.45, lateralX: -0.26, verticalY: 0.34, lookPitchDown: 0.02, fov: 42 },
-  { at: 0.25, axialDist: 5.55, lateralX: -0.14, verticalY: 0.22, lookPitchDown: 0.015, fov: 43 },
-  // Chapter 03 (0.25–0.40): Iris blades retract; camera aligns cleanly toward opening axis N
-  { at: 0.4, axialDist: 4.15, lateralX: 0.0, verticalY: 0.06, lookPitchDown: 0.01, fov: 44 },
-  // Chapter 04 (0.40–0.60): Approach directly along portal normal axis N to entrance plane
-  { at: 0.6, axialDist: 1.05, lateralX: 0.0, verticalY: 0.02, lookPitchDown: 0.005, fov: 46 },
-  // Chapter 05 (0.60–0.75): Physically cross C (z = 0) through open archway to exit plane without flipping
-  { at: 0.75, axialDist: -2.05, lateralX: 0.0, verticalY: 0.08, lookPitchDown: 0.05, fov: 44 },
-  // Chapter 06 (0.75–0.90): Reveal futuristic digital engineering sanctuary
-  { at: 0.9, axialDist: -3.15, lateralX: 0.0, verticalY: 0.36, lookPitchDown: 0.14, fov: 41 },
-  // Chapter 07 (0.90–1.00): Frame foreground hardware podium cleanly for Capabilities transition
-  { at: 1.0, axialDist: -3.55, lateralX: 0.0, verticalY: 0.48, lookPitchDown: 0.16, fov: 40 },
+  // Chapter 01 (0.00–0.10): Establish monumental dark archway + glowing golden rim
+  { at: 0.0, axialDist: 6.45, lateralX: -0.28, verticalY: 0.32, lookPitchDown: 0.02, fov: 42 },
+  // Chapter 02 (0.10–0.25): Arc ignition push-in
+  { at: 0.1, axialDist: 6.1, lateralX: -0.22, verticalY: 0.28, lookPitchDown: 0.02, fov: 42 },
+  // Chapter 03 (0.25–0.35): Align dead-center with cyan plasma vortex core
+  { at: 0.25, axialDist: 5.2, lateralX: -0.08, verticalY: 0.14, lookPitchDown: 0.01, fov: 43 },
+  { at: 0.35, axialDist: 4.35, lateralX: 0.0, verticalY: 0.04, lookPitchDown: 0.005, fov: 44 },
+  // Chapter 04 (0.35–0.45): Approach glowing golden ring opening
+  { at: 0.45, axialDist: 3.4, lateralX: 0.0, verticalY: 0.02, lookPitchDown: 0.005, fov: 45 },
+  // Chapter 05 (0.45–0.65): Dolly straight through z = 0 portal threshold into cosmic wormhole
+  { at: 0.65, axialDist: -0.95, lateralX: 0.0, verticalY: 0.04, lookPitchDown: 0.01, fov: 46 },
+  // Chapter 06 (0.65–0.82): Glide deep into cosmic nebula & radial lightning
+  { at: 0.82, axialDist: -3.05, lateralX: 0.0, verticalY: 0.22, lookPitchDown: 0.08, fov: 43 },
+  // Chapter 07 (0.82–1.00): Emerge onto hardware sanctuary podium for Capabilities
+  { at: 1.0, axialDist: -3.65, lateralX: 0.0, verticalY: 0.46, lookPitchDown: 0.14, fov: 40 },
 ];
 
 /**

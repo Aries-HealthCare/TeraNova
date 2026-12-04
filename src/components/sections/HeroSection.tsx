@@ -68,11 +68,11 @@ const bottomPillars = [
 
 const scrollChapters = [
   "01 · Arrival",
-  "02 · Energy Activation",
-  "03 · Mechanical Opening",
-  "04 · Camera Approach",
-  "05 · Portal Traversal",
-  "06 · Digital World Reveal",
+  "02 · Arc Ignition",
+  "03 · Plasma Vortex",
+  "04 · Portal Approach",
+  "05 · Wormhole Crossing",
+  "06 · Cosmic Nebula",
   "07 · Capabilities",
 ];
 
@@ -139,31 +139,31 @@ export function HeroSection() {
           },
         });
 
-        // Background landscape remains crisp during 0.00–0.40, then deepens smoothly during portal crossing
+        // Background landscape deepens early (0.28->0.56) so cosmic wormhole owns 100% of frame by crossing
         if (bgRef.current) {
           tl.to(
             bgRef.current,
             {
               scale: 1.08,
-              opacity: 0.14,
+              opacity: 0.03,
               ease: "power1.inOut",
-              duration: 0.55,
+              duration: 0.28,
             },
-            0.35
+            0.28
           );
         }
 
-        // Golden portal energy activation flare (0.10–0.40), then fades post-traversal (0.60–0.75)
+        // Electric-cyan & champagne-gold plasma activation aura (0.10->0.55), fading post-crossing
         if (auraRef.current) {
           tl.fromTo(
             auraRef.current,
-            { opacity: 0.18, scale: 0.88 },
-            { opacity: 0.88, scale: 1.12, ease: "sine.inOut", duration: 0.25 },
+            { opacity: 0.2, scale: 0.88 },
+            { opacity: 0.94, scale: 1.18, ease: "sine.inOut", duration: 0.25 },
             0.1
           ).to(
             auraRef.current,
-            { opacity: 0.12, scale: 1.35, ease: "power1.out", duration: 0.25 },
-            0.55
+            { opacity: 0.08, scale: 1.38, ease: "power1.out", duration: 0.22 },
+            0.54
           );
         }
 
@@ -251,11 +251,11 @@ export function HeroSection() {
         <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#05070D] via-[#05070D]/42 to-transparent" />
       </div>
 
-      {/* Layer 2: Synchronized Golden Energy Activation Glow */}
+      {/* Layer 2: Synchronized Electric-Cyan & Champagne-Gold Plasma Activation Aura */}
       <div
         ref={auraRef}
         aria-hidden="true"
-        className="pointer-events-none absolute top-[18%] left-[52%] z-[1] h-[440px] w-[440px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,211,106,0.34)_0%,rgba(135,88,245,0.22)_46%,transparent_72%)] opacity-20 blur-3xl will-change-transform"
+        className="pointer-events-none absolute top-[18%] left-[52%] z-[1] h-[460px] w-[460px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(66,216,255,0.34)_0%,rgba(255,211,106,0.28)_42%,rgba(135,88,245,0.16)_62%,transparent_76%)] opacity-20 blur-3xl will-change-transform"
       />
 
       {/* Layer 3: Real-Time 3D Portal Gateway + 8-Blade Mechanical Iris + Destination World */}

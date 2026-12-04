@@ -10,6 +10,9 @@ import {
   HOME_PORTAL_FRAME,
 } from "@/components/three/engine/CinematicCameraRig";
 import { PortalOpeningMechanism } from "@/components/three/engine/PortalOpeningMechanism";
+import { PortalCosmicVortex } from "@/components/three/engine/PortalCosmicVortex";
+import { PortalLightningArcs } from "@/components/three/engine/PortalLightningArcs";
+import { CosmicWormholeTunnel } from "@/components/three/engine/CosmicWormholeTunnel";
 import { GoldenLightingSystem } from "@/components/three/engine/GoldenLightingSystem";
 import { PortalDestinationScene } from "@/components/three/engine/PortalDestinationScene";
 import {
@@ -36,16 +39,21 @@ function FlankingOpticalCrystals({
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     const p = scrollProgressRef.current;
-    const peel = chapterProgress(p, 0.16, 0.56);
+    const peel = chapterProgress(p, 0.12, 0.45);
+    const scaleOut = Math.max(0.001, 1 - chapterProgress(p, 0.3, 0.46));
 
     if (crystalLeftRef.current) {
-      crystalLeftRef.current.position.x = THREE.MathUtils.lerp(-2.3, -3.9, peel);
-      crystalLeftRef.current.position.y = THREE.MathUtils.lerp(1.22, 1.85, peel);
+      crystalLeftRef.current.position.x = THREE.MathUtils.lerp(-2.3, -4.1, peel);
+      crystalLeftRef.current.position.y = THREE.MathUtils.lerp(1.22, 1.95, peel);
+      crystalLeftRef.current.scale.setScalar(scaleOut);
+      crystalLeftRef.current.visible = scaleOut > 0.02;
       if (!reducedMotion) crystalLeftRef.current.rotation.y += dt * 0.36;
     }
     if (crystalRightRef.current) {
-      crystalRightRef.current.position.x = THREE.MathUtils.lerp(2.8, 4.3, peel);
-      crystalRightRef.current.position.y = THREE.MathUtils.lerp(-0.8, -1.35, peel);
+      crystalRightRef.current.position.x = THREE.MathUtils.lerp(2.8, 4.5, peel);
+      crystalRightRef.current.position.y = THREE.MathUtils.lerp(-0.8, -1.45, peel);
+      crystalRightRef.current.scale.setScalar(scaleOut);
+      crystalRightRef.current.visible = scaleOut > 0.02;
       if (!reducedMotion) crystalRightRef.current.rotation.y -= dt * 0.32;
     }
   });
@@ -101,7 +109,7 @@ export default function HomePortalSceneCanvas({
       frameloop={isVisible ? "always" : "never"}
       dpr={preset.dpr}
       shadows={preset.shadows}
-      camera={{ position: [0.04, 0.28, 6.85], fov: 42, near: 0.08, far: 65 }}
+      camera={{ position: [0.04, 0.28, 6.45], fov: 42, near: 0.08, far: 75 }}
       gl={{
         antialias: preset.antialias,
         alpha: true,
@@ -121,6 +129,7 @@ export default function HomePortalSceneCanvas({
         scrollProgressRef={scrollProgressRef}
         qualityTier={qualityTier}
         portalCenterX={PORTAL_CENTER_X}
+        reducedMotion={reducedMotion}
       />
 
       <Suspense fallback={null}>
@@ -136,20 +145,45 @@ export default function HomePortalSceneCanvas({
           />
         </group>
 
-        {/* Independent 8-Blade Mechanical Iris Shutter Seated Inside Archway */}
+        {/* Illuminated 12-Segment Golden Rim + Electric Cyan Plasma Inner Ring */}
         <PortalOpeningMechanism
           scrollProgressRef={scrollProgressRef}
           position={[PORTAL_CENTER_X, PORTAL_OPENING_Y, 0.04]}
-          apertureRadius={1.06}
+          apertureRadius={1.04}
+          reducedMotion={reducedMotion}
         />
 
-        {/* Flanking Reflective Optical Glass Crystals */}
+        {/* Swirling Cyan Plasma Vortex & Cosmic Nebula Aperture Shader */}
+        <PortalCosmicVortex
+          scrollProgressRef={scrollProgressRef}
+          position={[PORTAL_CENTER_X, PORTAL_OPENING_Y, -0.03]}
+          radius={1.06}
+          reducedMotion={reducedMotion}
+        />
+
+        {/* Forked Electric-Cyan & Molten-Gold Lightning Arcs */}
+        <PortalLightningArcs
+          scrollProgressRef={scrollProgressRef}
+          portalCenter={[PORTAL_CENTER_X, PORTAL_OPENING_Y, 0.0]}
+          apertureRadius={1.02}
+          reducedMotion={reducedMotion}
+        />
+
+        {/* 3D Cosmic Nebula Wormhole Tunnel, Spiral Galaxies Eye & Warping Starfield */}
+        <CosmicWormholeTunnel
+          scrollProgressRef={scrollProgressRef}
+          portalCenter={[PORTAL_CENTER_X, PORTAL_OPENING_Y, 0.0]}
+          qualityTier={qualityTier}
+          reducedMotion={reducedMotion}
+        />
+
+        {/* Flanking Reflective Optical Glass Crystals (peel out smoothly by p = 0.46) */}
         <FlankingOpticalCrystals
           scrollProgressRef={scrollProgressRef}
           reducedMotion={reducedMotion}
         />
 
-        {/* Coherent Destination Digital Engineering World Beyond Portal */}
+        {/* Destination Digital Engineering World Emerging from Cosmic Core */}
         <PortalDestinationScene
           scrollProgressRef={scrollProgressRef}
           portalCenterX={PORTAL_CENTER_X}
