@@ -17,6 +17,7 @@ import {
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/MotionPrimitives";
 import {
+  AutomationGears3D,
   TeraNovaRobot3D,
   type RobotInteractionMode,
 } from "@/components/three/SceneWrappers";
@@ -239,24 +240,36 @@ export function AiAutomationSection() {
               </div>
             </div>
 
-            {/* Selected Node Telemetry Inspector */}
+            {/* Selected Node Telemetry Inspector + Synchronized Mechanical Gear Drive */}
             <div className="gold-glass-card flex flex-col justify-between rounded-3xl p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/12 px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-[#FFD36A] uppercase">
-                  Stage {activeNode.step} • {activeNode.category}
-                </span>
-                <span className="text-xs font-medium text-[#00D9FF]">
-                  {activeNode.subtitle}
-                </span>
+              <div className="grid items-center gap-4 lg:grid-cols-12">
+                <div className="lg:col-span-7">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/12 px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-[#FFD36A] uppercase">
+                      Stage {activeNode.step} • {activeNode.category}
+                    </span>
+                    <span className="text-xs font-medium text-[#00D9FF]">
+                      {activeNode.subtitle}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-3.5 font-display text-xl font-semibold text-[#F5F7FF] sm:text-2xl">
+                    {activeNode.title}
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-relaxed text-[#D8DEE8]/84">
+                    {activeNode.description}
+                  </p>
+                </div>
+
+                {/* Meshed Solid 3D Extruded Mechanical Gears & Processor Core */}
+                <div className="relative h-[165px] w-full overflow-hidden rounded-2xl border border-[#D4AF37]/25 bg-[#05070D]/75 lg:col-span-5">
+                  <span className="pointer-events-none absolute top-2 left-3 z-10 font-mono text-[9px] tracking-[0.18em] text-[#FFD36A]/85 uppercase">
+                    Synchronized Drive Ratio
+                  </span>
+                  <AutomationGears3D pulseKey={interactionPulse} />
+                </div>
               </div>
-
-              <h3 className="mt-3.5 font-display text-xl font-semibold text-[#F5F7FF] sm:text-2xl">
-                {activeNode.title}
-              </h3>
-
-              <p className="mt-2 text-sm leading-relaxed text-[#D8DEE8]/84">
-                {activeNode.description}
-              </p>
 
               <div className="mt-4 grid gap-2 sm:grid-cols-3">
                 {activeNode.outputs.map((out) => (

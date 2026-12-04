@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Gauge, Layers, Search, Smartphone, Sparkles } from "lucide-react";
 import { AuditLeadSection } from "@/components/sections/AuditLeadSection";
+import { AuditDiagnostic3D } from "@/components/three/SceneWrappers";
 import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
 import { siteConfig } from "@/config/site";
 
@@ -85,26 +86,43 @@ export default function AuditPage() {
         </div>
 
         <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/55 bg-[#081326]/82 px-4 py-1.5 shadow-[0_0_24px_-6px_rgba(255,211,106,0.45)] backdrop-blur-md">
-              <Sparkles className="h-3.5 w-3.5 text-[#FFD36A]" />
-              <span className="font-mono text-[11px] font-semibold tracking-[0.24em] text-[#F5D58A] uppercase">
-                Digital Diagnostic Laboratory
-              </span>
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="max-w-2xl lg:col-span-7">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/55 bg-[#081326]/82 px-4 py-1.5 shadow-[0_0_24px_-6px_rgba(255,211,106,0.45)] backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5 text-[#FFD36A]" />
+                <span className="font-mono text-[11px] font-semibold tracking-[0.24em] text-[#F5D58A] uppercase">
+                  Digital Diagnostic Laboratory
+                </span>
+              </div>
+
+              <h1 className="mt-5 font-display text-4xl font-bold tracking-[-0.03em] text-[#F5F7FF] sm:text-5xl lg:text-[3.65rem] lg:leading-[1.05]">
+                Precision Evaluation of Your{" "}
+                <span className="text-gradient-signature block">
+                  Digital Presence.
+                </span>
+              </h1>
+
+              <p className="mt-5 text-base leading-relaxed text-[#D8DEE8]/92 sm:text-lg">
+                Submit your URL below for an honest, senior-level written review
+                pinpointing exactly where design clarity, mobile usability or
+                technical foundations can be elevated — with zero pressure calls.
+              </p>
             </div>
 
-            <h1 className="mt-5 font-display text-4xl font-bold tracking-[-0.03em] text-[#F5F7FF] sm:text-5xl lg:text-[3.65rem] lg:leading-[1.05]">
-              Precision Evaluation of Your{" "}
-              <span className="text-gradient-signature block">
-                Digital Presence.
-              </span>
-            </h1>
-
-            <p className="mt-5 text-base leading-relaxed text-[#D8DEE8]/92 sm:text-lg">
-              Submit your URL below for an honest, senior-level written review
-              pinpointing exactly where design clarity, mobile usability or
-              technical foundations can be elevated — with zero pressure calls.
-            </p>
+            {/* Real 3D Optical-Glass Diagnostic Laser Scanner Stage */}
+            <div className="lg:col-span-5">
+              <div className="gold-hero-panel relative overflow-hidden rounded-3xl p-4 sm:p-5">
+                <div className="flex items-center justify-between border-b border-[#D4AF37]/20 px-2 pb-2.5">
+                  <span className="font-mono text-[10px] tracking-[0.22em] text-[#FFD36A] uppercase">
+                    3D Optical Diagnostic Rig // Drag to Inspect
+                  </span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#00D9FF] shadow-[0_0_8px_#00D9FF]" />
+                </div>
+                <div className="h-[290px] w-full sm:h-[330px]">
+                  <AuditDiagnostic3D />
+                </div>
+              </div>
+            </div>
           </div>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -67,12 +67,24 @@ const bottomPillars = [
 ];
 
 const scrollChapters = [
-  { range: "0–15%", label: "01 · Establish Frontier" },
-  { range: "15–35%", label: "02 · Golden Activation" },
-  { range: "35–55%", label: "03 · Approach Gateway" },
-  { range: "55–75%", label: "04 · Portal Transit" },
-  { range: "75–100%", label: "05 · Digital Engineering" },
+  "01 · Arrival",
+  "02 · Energy Activation",
+  "03 · Mechanical Opening",
+  "04 · Camera Approach",
+  "05 · Portal Traversal",
+  "06 · Digital World Reveal",
+  "07 · Capabilities",
 ];
+
+function getChapterIndex(p: number): number {
+  if (p < 0.1) return 0;
+  if (p < 0.25) return 1;
+  if (p < 0.4) return 2;
+  if (p < 0.6) return 3;
+  if (p < 0.75) return 4;
+  if (p < 0.9) return 5;
+  return 6;
+}
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -81,9 +93,12 @@ export function HeroSection() {
   const leftCopyRef = useRef<HTMLDivElement>(null);
   const rightStackRef = useRef<HTMLDivElement>(null);
   const revealCardRef = useRef<HTMLDivElement>(null);
+  const progressTextRef = useRef<HTMLSpanElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+
   const scrollProgressRef = useRef<number>(0);
+  const lastChapterRef = useRef<number>(0);
   const [activeChapter, setActiveChapter] = useState(0);
-  const [progressPct, setProgressPct] = useState(0);
 
   useEffect(() => {
     if (!sectionRef.current || typeof window === "undefined") return;
@@ -99,68 +114,71 @@ export function HeroSection() {
           scrollTrigger: {
             trigger: sectionRef.current,
             start: "top top",
-            end: "+=230%",
+            end: "+=340%",
             pin: true,
             scrub: 0.75,
             anticipatePin: 1,
             onUpdate: (self) => {
               const p = self.progress;
               scrollProgressRef.current = p;
-              setProgressPct(Math.round(p * 100));
-              const idx =
-                p < 0.15
-                  ? 0
-                  : p < 0.35
-                    ? 1
-                    : p < 0.55
-                      ? 2
-                      : p < 0.75
-                        ? 3
-                        : 4;
-              setActiveChapter(idx);
+
+              // Zero per-frame React re-render: update percentage & progress rail via DOM refs
+              if (progressTextRef.current) {
+                progressTextRef.current.textContent = `${Math.round(p * 100)}%`;
+              }
+              if (progressBarRef.current) {
+                progressBarRef.current.style.transform = `scaleX(${p})`;
+              }
+
+              const nextChapter = getChapterIndex(p);
+              if (nextChapter !== lastChapterRef.current) {
+                lastChapterRef.current = nextChapter;
+                setActiveChapter(nextChapter);
+              }
             },
           },
         });
 
-        // Background landscape zooms softly then dims behind the 3D digital world inside the portal
+        // Background landscape remains crisp during 0.00–0.40, then deepens smoothly during portal crossing
         if (bgRef.current) {
           tl.to(
             bgRef.current,
             {
-              scale: 1.12,
-              opacity: 0.18,
+              scale: 1.08,
+              opacity: 0.14,
               ease: "power1.inOut",
-              duration: 0.72,
+              duration: 0.55,
             },
-            0.22
+            0.35
           );
         }
 
-        // Golden portal energy flare swells during chapters 2–3, recedes after transit
+        // Golden portal energy activation flare (0.10–0.40), then fades post-traversal (0.60–0.75)
         if (auraRef.current) {
           tl.fromTo(
             auraRef.current,
-            { opacity: 0.25, scale: 0.9 },
-            { opacity: 0.9, scale: 1.15, ease: "sine.inOut", duration: 0.35 },
-            0.15
+            { opacity: 0.18, scale: 0.88 },
+            { opacity: 0.88, scale: 1.12, ease: "sine.inOut", duration: 0.25 },
+            0.1
           ).to(
             auraRef.current,
-            { opacity: 0.18, scale: 1.35, ease: "power1.out", duration: 0.3 },
+            { opacity: 0.12, scale: 1.35, ease: "power1.out", duration: 0.25 },
             0.55
           );
         }
 
-        // Headline & right capability stack fade completely cleanly before Portal Transit (40%–65%)
+        // Foreground split headline & capability stack clear cleanly before Camera Approach (0.40)
         if (leftCopyRef.current) {
           tl.to(
             leftCopyRef.current,
             {
               x: -44,
               opacity: 0,
+              pointerEvents: "none",
               ease: "power2.inOut",
-              duration: 0.24,
+              duration: 0.2,
             },
-            0.36
+            0.32
           );
         }
         if (rightStackRef.current) {
@@ -169,14 +187,15 @@ export function HeroSection() {
             {
               x: 44,
               opacity: 0,
+              pointerEvents: "none",
               ease: "power2.inOut",
-              duration: 0.24,
+              duration: 0.2,
             },
-            0.36
+            0.32
           );
         }
 
-        // Digital Engineering Sanctuary reveal callout enters cleanly at 75%–100%
+        // Chapter 06–07 (0.75–1.00): Sanctuary Capabilities Overlay enters smoothly
         if (revealCardRef.current) {
           tl.fromTo(
             revealCardRef.current,
@@ -186,9 +205,9 @@ export function HeroSection() {
               y: 0,
               pointerEvents: "auto",
               ease: "power2.out",
-              duration: 0.24,
+              duration: 0.22,
             },
-            0.72
+            0.75
           );
         }
       }
@@ -203,7 +222,7 @@ export function HeroSection() {
       ref={sectionRef}
       className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#05070D] pt-24 pb-8 lg:pt-28"
     >
-      {/* Layer 1: Portal-Free Alpine Mountain Valley Plate (ZERO duplicate baked-in portal) */}
+      {/* Layer 1: Portal-Free Twilight Alpine Landscape Plate (no baked duplicate portal) */}
       <div
         ref={bgRef}
         aria-hidden="true"
@@ -211,7 +230,7 @@ export function HeroSection() {
       >
         <Image
           src="/images/scenes/home-landscape-no-portal.webp"
-          alt="Twilight alpine mountain peaks and luminous sea of clouds behind the 3D TeraNova architectural gateway"
+          alt="Twilight alpine mountain peaks and luminous sea of clouds behind the monumental TeraNova mechanical portal"
           fill
           priority
           fetchPriority="high"
@@ -228,18 +247,18 @@ export function HeroSection() {
           className="object-cover object-center contrast-[1.06] saturate-[1.1] md:hidden"
         />
         <div className="absolute inset-0 bg-[#05070D]/38 md:bg-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#05070D]/86 via-[#05070D]/26 to-[#05070D]/20" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#05070D]/86 via-[#05070D]/24 to-[#05070D]/20" />
         <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#05070D] via-[#05070D]/42 to-transparent" />
       </div>
 
-      {/* Layer 2: Golden Portal Rim Activation Glow */}
+      {/* Layer 2: Synchronized Golden Energy Activation Glow */}
       <div
         ref={auraRef}
         aria-hidden="true"
-        className="pointer-events-none absolute top-[18%] left-[52%] z-[1] h-[440px] w-[440px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,211,106,0.34)_0%,rgba(135,88,245,0.22)_46%,transparent_72%)] opacity-25 blur-3xl will-change-transform"
+        className="pointer-events-none absolute top-[18%] left-[52%] z-[1] h-[440px] w-[440px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,211,106,0.34)_0%,rgba(135,88,245,0.22)_46%,transparent_72%)] opacity-20 blur-3xl will-change-transform"
       />
 
-      {/* Layer 3: Real-Time 3D Monumental Portal Gateway + Behind-Portal Engineering Exhibition */}
+      {/* Layer 3: Real-Time 3D Portal Gateway + 8-Blade Mechanical Iris + Destination World */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[2]"
@@ -247,9 +266,8 @@ export function HeroSection() {
         <HomePortalScene scrollProgressRef={scrollProgressRef} />
       </div>
 
-      {/* Layer 4: Foreground Split Editorial Copy & Capabilities Stage */}
+      {/* Layer 4: Accessible Editorial Arrival Copy & Right Capabilities Stage (Chapters 01–03) */}
       <div className="relative z-10 mx-auto my-auto grid w-full max-w-[1400px] items-center gap-10 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:px-8">
-        {/* Left Hero Editorial Copy (Immediately Accessible from 0%) */}
         <div ref={leftCopyRef} className="lg:col-span-5 xl:col-span-5 will-change-transform">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/55 bg-[#081326]/86 px-4 py-1.5 shadow-[0_0_24px_-6px_rgba(255,211,106,0.48)] backdrop-blur-md">
             <Sparkles className="h-3.5 w-3.5 text-[#FFD36A]" />
@@ -258,7 +276,7 @@ export function HeroSection() {
             </span>
             <span className="hidden h-3 w-px bg-[#D4AF37]/40 sm:inline-block" />
             <span className="hidden font-mono text-[10px] tracking-[0.12em] text-[#00D9FF] sm:inline-block">
-              {scrollChapters[activeChapter].label}
+              {scrollChapters[activeChapter]}
             </span>
           </div>
 
@@ -315,10 +333,8 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Center Spacer framing the 3D Portal Gateway */}
         <div className="hidden lg:col-span-4 lg:block" />
 
-        {/* Right 4 Floating Gold-Rimmed Capability Pills */}
         <div
           ref={rightStackRef}
           className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-1 will-change-transform"
@@ -347,13 +363,13 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Chapter 5 (75–100%): Revealed inside the Portal Sanctuary beside the Hinged Hardware Podium */}
+      {/* Chapters 06–07: Revealed Inside the Engineering Sanctuary */}
       <div
         ref={revealCardRef}
         className="pointer-events-none absolute top-[18%] left-6 z-20 hidden max-w-md rounded-3xl border border-[#D4AF37]/50 bg-[#05070D]/82 p-6 opacity-0 shadow-[0_20px_70px_-15px_rgba(212,175,55,0.45)] backdrop-blur-xl md:block xl:left-14"
       >
         <div className="font-mono text-[10px] font-semibold tracking-[0.22em] text-[#FFD36A] uppercase">
-          Inside the Engineering Sanctuary
+          {scrollChapters[activeChapter]}
         </div>
         <h2 className="mt-2 font-display text-2xl font-bold text-[#F5F7FF]">
           Multi-Device 3D Precision
@@ -380,40 +396,62 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Bottom Studio Pillar Bar + Subtle Scroll Timeline Indicator */}
+      {/* Persistent Active Chapter Indicator During Approach / Crossing (Desktop) */}
+      <div className="pointer-events-none absolute top-24 left-1/2 z-20 hidden -translate-x-1/2 md:block">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/35 bg-[#05070D]/72 px-3.5 py-1 backdrop-blur-md">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#FFD36A]" />
+          <span className="font-mono text-[10px] tracking-[0.16em] text-[#F5D58A] uppercase">
+            {scrollChapters[activeChapter]}
+          </span>
+        </div>
+      </div>
+
+      {/* Bottom Studio Pillar Bar + GPU Timeline Progress */}
       <div className="relative z-10 mx-auto mt-6 w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        <div className="gold-glass-bar grid gap-4 rounded-2xl px-5 py-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-center lg:divide-x lg:divide-[#D4AF37]/28">
-          {bottomPillars.map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <div
-                key={pillar.title}
-                className="flex items-center gap-3 lg:px-4 first:lg:pl-1"
-              >
-                <Icon className="h-5 w-5 shrink-0 text-[#FFD36A]" />
-                <div>
-                  <div className="font-display text-sm font-semibold text-[#F5F7FF]">
-                    {pillar.title}
-                  </div>
-                  <div className="text-[11px] text-[#D8DEE8]/78">
-                    {pillar.subtitle}
+        <div className="gold-glass-bar relative overflow-hidden rounded-2xl px-5 py-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-center lg:divide-x lg:divide-[#D4AF37]/28">
+            {bottomPillars.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <div
+                  key={pillar.title}
+                  className="flex items-center gap-3 lg:px-4 first:lg:pl-1"
+                >
+                  <Icon className="h-5 w-5 shrink-0 text-[#FFD36A]" />
+                  <div>
+                    <div className="font-display text-sm font-semibold text-[#F5F7FF]">
+                      {pillar.title}
+                    </div>
+                    <div className="text-[11px] text-[#D8DEE8]/78">
+                      {pillar.subtitle}
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
 
-          <div className="flex items-center justify-between gap-2.5 lg:justify-end lg:pl-4">
-            <div className="flex items-center gap-2">
-              <Award className="h-5 w-5 shrink-0 text-[#FFD36A]" />
-              <span className="font-editorial text-base italic text-[#F5D58A]">
-                A Trusted Studio
+            <div className="flex items-center justify-between gap-2.5 lg:justify-end lg:pl-4">
+              <div className="flex items-center gap-2">
+                <Award className="h-5 w-5 shrink-0 text-[#FFD36A]" />
+                <span className="font-editorial text-base italic text-[#F5D58A]">
+                  A Trusted Studio
+                </span>
+              </div>
+              <span
+                ref={progressTextRef}
+                className="hidden font-mono text-[10px] text-[#00D9FF] lg:inline"
+              >
+                0%
               </span>
             </div>
-            <span className="hidden font-mono text-[10px] text-[#00D9FF] lg:inline">
-              {progressPct}%
-            </span>
           </div>
+
+          <div
+            ref={progressBarRef}
+            aria-hidden="true"
+            style={{ transform: "scaleX(0)" }}
+            className="absolute right-0 bottom-0 left-0 h-[2px] origin-left bg-gradient-to-r from-[#00D9FF] via-[#FFD36A] to-[#8758F5]"
+          />
         </div>
       </div>
     </section>

@@ -55,6 +55,21 @@ const Ambient3DParticlesCanvas = dynamic(
   { ssr: false }
 );
 
+const AutomationGearsCanvas = dynamic(
+  () => import("@/components/three/AutomationGearsCanvas"),
+  { ssr: false }
+);
+
+const PartnershipBridgeCanvas = dynamic(
+  () => import("@/components/three/PartnershipBridgeCanvas"),
+  { ssr: false }
+);
+
+const AuditDiagnosticCanvas = dynamic(
+  () => import("@/components/three/AuditDiagnosticCanvas"),
+  { ssr: false }
+);
+
 export type RobotInteractionMode = "Idle" | "Wave_One_Hand";
 
 function GoldCubeStaticFallback() {
@@ -412,6 +427,91 @@ export function PricingPlatforms3D({
           />
         </SceneErrorBoundary>
       ) : null}
+    </div>
+  );
+}
+
+export function AutomationGears3D({ pulseKey = 0 }: { pulseKey?: number }) {
+  const {
+    containerRef,
+    canRender3D,
+    isVisible,
+    hasEnteredViewport,
+    qualityTier,
+  } = useSceneEligibility({
+    allowOnTablet: true,
+    allowOnMobile: true,
+  });
+
+  return (
+    <div ref={containerRef} className="relative h-full w-full">
+      {canRender3D && hasEnteredViewport ? (
+        <SceneErrorBoundary fallback={null}>
+          <AutomationGearsCanvas
+            isVisible={isVisible}
+            pulseKey={pulseKey}
+            qualityTier={qualityTier}
+          />
+        </SceneErrorBoundary>
+      ) : null}
+    </div>
+  );
+}
+
+export function PartnershipBridge3D({
+  scrollProgressRef,
+}: {
+  scrollProgressRef?: React.MutableRefObject<number>;
+}) {
+  const {
+    containerRef,
+    canRender3D,
+    isVisible,
+    hasEnteredViewport,
+    qualityTier,
+  } = useSceneEligibility({
+    allowOnTablet: true,
+    allowOnMobile: true,
+    eager: true,
+  });
+
+  return (
+    <div ref={containerRef} className="relative h-full w-full">
+      {canRender3D && hasEnteredViewport ? (
+        <SceneErrorBoundary fallback={null}>
+          <PartnershipBridgeCanvas
+            isVisible={isVisible}
+            scrollProgressRef={scrollProgressRef}
+            qualityTier={qualityTier}
+          />
+        </SceneErrorBoundary>
+      ) : null}
+    </div>
+  );
+}
+
+export function AuditDiagnostic3D() {
+  const {
+    containerRef,
+    canRender3D,
+    isVisible,
+    hasEnteredViewport,
+    qualityTier,
+  } = useSceneEligibility({
+    allowOnTablet: true,
+    allowOnMobile: true,
+    eager: true,
+  });
+
+  return (
+    <div ref={containerRef} className="relative h-full w-full">
+      {canRender3D && hasEnteredViewport ? (
+        <SceneErrorBoundary fallback={<SubtleFallbackRing />}>
+          <AuditDiagnosticCanvas isVisible={isVisible} qualityTier={qualityTier} />
+        </SceneErrorBoundary>
+      ) : (
+        <SubtleFallbackRing />
+      )}
     </div>
   );
 }
