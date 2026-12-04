@@ -112,16 +112,21 @@ export default async function IndustryDetailPage({ params }: IndustryPageProps) 
           </div>
 
           <div className="lg:col-span-5">
-            <Interactive3DCard maxTilt={6} className="rounded-3xl">
-              <div className="gold-hero-panel overflow-hidden rounded-3xl p-2">
+            <Interactive3DCard maxTilt={7} className="rounded-3xl">
+              <div className="gold-hero-panel group overflow-hidden rounded-3xl p-2">
                 <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl">
                   <Image
                     src={`/images/industries/${industry.slug}.jpg`}
-                    alt={`${industry.name} digital architecture concept`}
+                    alt={`${industry.name} high-definition showcase`}
                     fill
                     priority
-                    sizes="(max-width: 1024px) 92vw, 460px"
-                    className="object-cover"
+                    quality={92}
+                    sizes="(max-width: 1024px) 92vw, 560px"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -translate-x-[130%] skew-x-[-22deg] bg-gradient-to-r from-transparent via-[#FFF1C6]/30 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[145%]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#05070D]/80 via-transparent to-transparent" />
                   <div className="absolute bottom-3 left-4 font-mono text-[10px] tracking-[0.2em] text-[#FFD36A] uppercase">

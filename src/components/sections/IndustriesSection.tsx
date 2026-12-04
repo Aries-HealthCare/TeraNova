@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, CheckCircle2, Compass, Layers3 } from "lucide-react";
@@ -69,26 +70,39 @@ export function IndustriesSection() {
               {industriesData.map((industry) => {
                 const isSelected = industry.slug === active.slug;
                 return (
-                  <button
-                    key={industry.slug}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setSelectedSlug(industry.slug)}
-                    className={cn(
-                      "group rounded-xl border px-3.5 py-3 text-left transition-all duration-200",
-                      isSelected
-                        ? "border-[#00D9FF]/55 bg-gradient-to-br from-[#3478F6]/20 via-[#7957FF]/15 to-[#0B1224] text-[#F5F7FF] shadow-[0_0_24px_-8px_rgba(0,217,255,0.45)]"
-                        : "border-[#F5F7FF]/10 bg-[#05070D]/60 text-[#A4AEC4] hover:border-[#F5F7FF]/25 hover:text-[#F5F7FF]"
-                    )}
-                  >
-                    <div className="text-sm font-medium leading-snug">
-                      {industry.shortName}
-                    </div>
-                    <div className="mt-1 truncate font-mono text-[10px] tracking-[0.12em] text-[#A4AEC4]/70 uppercase">
-                      {industry.category}
-                    </div>
-                  </button>
+                    <button
+                      key={industry.slug}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => setSelectedSlug(industry.slug)}
+                      className={cn(
+                        "group relative overflow-hidden rounded-xl border px-3.5 py-3 text-left transition-all duration-300 hover:-translate-y-0.5",
+                        isSelected
+                          ? "border-[#FFD36A]/65 bg-gradient-to-br from-[#D4AF37]/20 via-[#7957FF]/18 to-[#0B1224] text-[#F5F7FF] shadow-[0_0_26px_-8px_rgba(255,211,106,0.55)]"
+                          : "border-[#F5F7FF]/10 bg-[#05070D]/60 text-[#A4AEC4] hover:border-[#FFD36A]/35 hover:text-[#F5F7FF]"
+                      )}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div className="relative h-9 w-12 shrink-0 overflow-hidden rounded-lg border border-[#F5F7FF]/14">
+                          <Image
+                            src={`/images/industries/${industry.slug}.jpg`}
+                            alt={industry.name}
+                            fill
+                            sizes="64px"
+                            className="object-cover transition-transform duration-500 group-hover:scale-110"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-medium leading-snug">
+                            {industry.shortName}
+                          </div>
+                          <div className="mt-0.5 truncate font-mono text-[10px] tracking-[0.12em] text-[#A4AEC4]/70 uppercase">
+                            {industry.category}
+                          </div>
+                        </div>
+                      </div>
+                    </button>
                 );
               })}
             </div>
@@ -99,23 +113,42 @@ export function IndustriesSection() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.slug}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.24, ease: "easeOut" }}
-                className="glass-panel-elevated flex h-full flex-col justify-between rounded-3xl p-6 sm:p-8"
+                initial={{ opacity: 0, y: 14, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.99 }}
+                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                className="glass-panel-elevated flex h-full flex-col justify-between overflow-hidden rounded-3xl p-6 sm:p-8"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F5F7FF]/10 pb-5">
-                    <div>
-                      <span className="font-mono text-[11px] tracking-[0.22em] text-[#00D9FF] uppercase">
-                        {active.category}
-                      </span>
-                      <h3 className="mt-1.5 font-display text-2xl font-semibold text-[#F5F7FF] sm:text-3xl">
-                        {active.name}
-                      </h3>
+                  {/* HD Cinematic Industry Header Banner */}
+                  <div className="relative mb-6 aspect-[21/8] w-full overflow-hidden rounded-2xl border border-[#D4AF37]/30 bg-[#05070D]">
+                    <motion.div
+                      initial={{ scale: 1.08 }}
+                      animate={{ scale: 1.0 }}
+                      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                      className="relative h-full w-full"
+                    >
+                      <Image
+                        src={`/images/industries/${active.slug}.jpg`}
+                        alt={`${active.name} high-definition showcase`}
+                        fill
+                        sizes="(max-width: 1024px) 92vw, 720px"
+                        quality={92}
+                        className="object-cover object-center contrast-[1.06] saturate-[1.1]"
+                      />
+                    </motion.div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#05070D]/90 via-[#05070D]/25 to-transparent" />
+                    <div className="absolute right-4 bottom-3 left-4 flex items-end justify-between gap-3">
+                      <div>
+                        <span className="font-mono text-[10px] tracking-[0.22em] text-[#FFD36A] uppercase">
+                          {active.category}
+                        </span>
+                        <h3 className="mt-0.5 font-display text-2xl font-semibold text-[#F5F7FF] sm:text-3xl">
+                          {active.name}
+                        </h3>
+                      </div>
+                      <Compass className="h-6 w-6 shrink-0 text-[#00D9FF]/90" />
                     </div>
-                    <Compass className="h-7 w-7 text-[#7957FF]/80" />
                   </div>
 
                   <p className="mt-5 text-base font-medium text-[#F5F7FF]/95">
