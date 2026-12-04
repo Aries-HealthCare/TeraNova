@@ -11,7 +11,7 @@ export function Footer() {
   const socialLinks = siteConfig.socialLinks;
 
   return (
-    <footer className="relative border-t border-[#D4AF37]/25 bg-[#05070D]">
+    <footer className="relative z-10 border-t border-[#D4AF37]/25 bg-[#05070D]/76 backdrop-blur-md">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FFD36A]/70 to-transparent"

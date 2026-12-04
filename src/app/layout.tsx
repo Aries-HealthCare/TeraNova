@@ -7,6 +7,7 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { GlobalAnimatedBackdrop } from "@/components/ui/GlobalAnimatedBackdrop";
 import { ScrollProgressRail } from "@/components/ui/ScrollProgressRail";
 import { siteConfig } from "@/config/site";
 
@@ -96,9 +97,10 @@ export default function RootLayout({
           }}
         />
 
+        <GlobalAnimatedBackdrop />
         <Navbar />
         <ScrollProgressRail />
-        <main id="main-content" className="min-h-screen">
+        <main id="main-content" className="relative z-10 min-h-screen">
           {children}
         </main>
         <Footer />

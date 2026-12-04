@@ -12,14 +12,14 @@ export interface QualityPreset {
 
 export const QUALITY_PRESETS: Record<QualityTier, QualityPreset> = {
   high: {
-    dpr: [1, 1.75],
-    envResolution: 128,
+    dpr: [1, 2],
+    envResolution: 256,
     shadows: true,
     particleScale: 1.0,
     antialias: true,
   },
   standard: {
-    dpr: [1, 1.25],
+    dpr: [1, 1.5],
     envResolution: 64,
     shadows: false,
     particleScale: 0.45,

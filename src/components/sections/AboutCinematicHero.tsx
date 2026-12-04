@@ -125,7 +125,7 @@ export function AboutCinematicHero({ founderName }: { founderName: string }) {
         const tickVideoScrub = () => {
           if (!isActive) return;
           const target = targetProgressRef.current;
-          currentProgressRef.current += (target - currentProgressRef.current) * 0.16;
+          currentProgressRef.current += (target - currentProgressRef.current) * 0.24;
 
           const v = flyVideoRef.current;
           if (
@@ -139,7 +139,7 @@ export function AboutCinematicHero({ founderName }: { founderName: string }) {
               v.duration - 0.04,
               Math.max(0, currentProgressRef.current * v.duration)
             );
-            if (Math.abs(v.currentTime - desiredTime) > 0.015) {
+            if (Math.abs(v.currentTime - desiredTime) > 0.008) {
               v.currentTime = desiredTime;
             }
           }
@@ -155,7 +155,7 @@ export function AboutCinematicHero({ founderName }: { founderName: string }) {
             start: "top top",
             end: "+=340%",
             pin: true,
-            scrub: 0.65,
+            scrub: 0.35,
             anticipatePin: 1,
             onUpdate: (self) => {
               const p = self.progress;
@@ -319,19 +319,20 @@ export function AboutCinematicHero({ founderName }: { founderName: string }) {
           className="object-cover object-right contrast-[1.06] saturate-[1.12]"
         />
 
-        {/* Scroll-Scrubbed Exterior-to-Interior Studio Fly-Through (All-Intra Keyframes) */}
+        {/* Scroll-Scrubbed Exterior-to-Interior Studio Fly-Through (UHD 1080p CAS) */}
         <video
           ref={flyVideoRef}
           muted
           playsInline
           preload="auto"
           poster="/images/uploaded/about-cliff-studio.webp"
-          className="absolute inset-0 hidden h-full w-full object-cover object-center opacity-0 md:block"
+          style={{ transform: "translate3d(0, 0, 0)" }}
+          className="absolute inset-0 hidden h-full w-full object-cover object-center opacity-0 will-change-[opacity,transform] md:block"
         >
           <source src="/videos/about-pavilion-flythrough.mp4" type="video/mp4" />
         </video>
 
-        {/* Living Cliffside Waterfall & Hologram Globe Arrival Loop */}
+        {/* Living Cliffside Waterfall & Hologram Globe Arrival Loop (UHD 1080p CAS) */}
         <video
           ref={ambientVideoRef}
           autoPlay
@@ -340,13 +341,14 @@ export function AboutCinematicHero({ founderName }: { founderName: string }) {
           playsInline
           preload="auto"
           poster="/images/uploaded/about-cliff-studio.webp"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-100"
+          style={{ transform: "translate3d(0, 0, 0)" }}
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-100 will-change-[opacity,transform]"
         >
           <source src="/videos/about-pavilion-ambient.mp4" type="video/mp4" />
         </video>
 
-        <div className="absolute inset-0 bg-gradient-to-r from-[#05070D]/88 via-[#05070D]/32 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#05070D]/95 via-[#05070D]/38 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#05070D]/80 via-[#05070D]/16 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#05070D]/90 via-[#05070D]/30 to-transparent" />
       </div>
 
       {/* Layer 2: Subtle Atmospheric Particles (fade gently upon studio interior entry) */}
