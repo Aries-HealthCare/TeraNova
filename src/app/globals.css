@@ -202,23 +202,25 @@ section[id] {
 }
 
 /* Luminous Golden-Violet Form Panel (Contact & Founder Mission) */
-.gold-hero-panel {
-  position: relative;
-  background: linear-gradient(
-    155deg,
-    rgba(20, 24, 64, 0.68) 0%,
-    rgba(10, 14, 38, 0.84) 55%,
-    rgba(18, 14, 48, 0.8) 100%
-  );
-  border: 1.5px solid rgba(255, 222, 145, 0.78);
-  box-shadow:
-    0 28px 80px -16px rgba(0, 0, 0, 0.95),
-    0 0 38px -4px rgba(255, 206, 108, 0.54),
-    0 0 64px -10px rgba(124, 58, 237, 0.44),
-    inset 0 1.5px 0 rgba(255, 252, 238, 0.78),
-    inset 0 -1.5px 0 rgba(0, 229, 255, 0.38);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
+@layer components {
+  .gold-hero-panel {
+    position: relative;
+    background: linear-gradient(
+      155deg,
+      rgba(20, 24, 64, 0.68) 0%,
+      rgba(10, 14, 38, 0.84) 55%,
+      rgba(18, 14, 48, 0.8) 100%
+    );
+    border: 1.5px solid rgba(255, 222, 145, 0.78);
+    box-shadow:
+      0 28px 80px -16px rgba(0, 0, 0, 0.95),
+      0 0 38px -4px rgba(255, 206, 108, 0.54),
+      0 0 64px -10px rgba(124, 58, 237, 0.44),
+      inset 0 1.5px 0 rgba(255, 252, 238, 0.78),
+      inset 0 -1.5px 0 rgba(0, 229, 255, 0.38);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+  }
 }
 
 /* Corner Lens-Flare Star Sparkle */

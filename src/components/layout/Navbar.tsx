@@ -248,14 +248,15 @@ export function Navbar() {
 
                 <AnimatePresence>
                   {openDropdown === "services" && (
-                    <motion.div
-                      id="nav-services-menu"
-                      initial={{ opacity: 0, y: 12, scale: 0.985 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 8, scale: 0.985 }}
-                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                      className="gold-hero-panel absolute left-1/2 top-full mt-3.5 w-[760px] -translate-x-1/2 overflow-hidden rounded-3xl p-5"
-                    >
+                    <div className="absolute left-1/2 top-full z-[60] pt-3.5 -translate-x-1/2">
+                      <motion.div
+                        id="nav-services-menu"
+                        initial={{ opacity: 0, y: 12, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.985 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="gold-hero-panel w-[760px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-3xl bg-[#060A18]/96 p-5"
+                      >
                       <div className="grid grid-cols-12 gap-5">
                         <div className="col-span-4 flex flex-col justify-between rounded-2xl border border-[#D4AF37]/30 bg-[#05070D]/92 p-5">
                           <div>
@@ -308,7 +309,8 @@ export function Navbar() {
                           ))}
                         </div>
                       </div>
-                    </motion.div>
+                      </motion.div>
+                    </div>
                   )}
                 </AnimatePresence>
               </div>
@@ -342,14 +344,15 @@ export function Navbar() {
 
                 <AnimatePresence>
                   {openDropdown === "solutions" && (
-                    <motion.div
-                      id="nav-solutions-menu"
-                      initial={{ opacity: 0, y: 12, scale: 0.985 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 8, scale: 0.985 }}
-                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                      className="gold-hero-panel absolute left-1/2 top-full mt-3.5 w-[740px] -translate-x-1/2 overflow-hidden rounded-3xl p-5"
-                    >
+                    <div className="absolute left-1/2 top-full z-[60] pt-3.5 -translate-x-1/2">
+                      <motion.div
+                        id="nav-solutions-menu"
+                        initial={{ opacity: 0, y: 12, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.985 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="gold-hero-panel w-[740px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-3xl bg-[#060A18]/96 p-5"
+                      >
                       <div className="grid grid-cols-12 gap-5">
                         <div className="col-span-4 flex flex-col justify-between rounded-2xl border border-[#D4AF37]/30 bg-[#05070D]/92 p-5">
                           <div>
@@ -400,7 +403,8 @@ export function Navbar() {
                           ))}
                         </div>
                       </div>
-                    </motion.div>
+                      </motion.div>
+                    </div>
                   )}
                 </AnimatePresence>
               </div>
@@ -437,14 +441,15 @@ export function Navbar() {
 
                 <AnimatePresence>
                   {openDropdown === "industries" && (
-                    <motion.div
-                      id="nav-industries-menu"
-                      initial={{ opacity: 0, y: 12, scale: 0.985 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 8, scale: 0.985 }}
-                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                      className="gold-hero-panel absolute left-1/2 top-full mt-3.5 w-[740px] -translate-x-1/2 overflow-hidden rounded-3xl p-5"
-                    >
+                    <div className="absolute left-1/2 top-full z-[60] pt-3.5 -translate-x-1/2">
+                      <motion.div
+                        id="nav-industries-menu"
+                        initial={{ opacity: 0, y: 12, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.985 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="gold-hero-panel w-[740px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-3xl bg-[#060A18]/96 p-5"
+                      >
                       <div className="grid grid-cols-12 gap-5">
                         <div className="col-span-4 flex flex-col justify-between rounded-2xl border border-[#D4AF37]/30 bg-[#05070D]/92 p-5">
                           <div>
@@ -492,7 +497,8 @@ export function Navbar() {
                           ))}
                         </div>
                       </div>
-                    </motion.div>
+                      </motion.div>
+                    </div>
                   )}
                 </AnimatePresence>
               </div>
