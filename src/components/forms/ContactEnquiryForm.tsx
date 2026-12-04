@@ -7,11 +7,24 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Loader2,
+  Mail,
+  MessageCircle,
 } from "lucide-react";
 import { contactFormSchema } from "@/lib/validation";
 import { servicesData } from "@/data/services";
-import { siteConfig } from "@/config/site";
+import { getWhatsAppUrl, siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
+
+const COUNTRY_OPTIONS = [
+  "United Kingdom",
+  "United States",
+  "Canada",
+  "Australia",
+  "United Arab Emirates",
+  "Singapore",
+  "India",
+  "Other International",
+];
 
 const BUDGET_RANGES = [
   "$999 – $2,499 USD (Business Launch)",
@@ -29,10 +42,11 @@ const DEADLINE_OPTIONS = [
 ];
 
 const WRITTEN_CHANNELS = [
+  "WhatsApp (+91-9372681410)",
   "Email",
-  "Slack / Shared Workspace (Written)",
-  "WhatsApp Business (Written)",
-  "Microsoft Teams (Written)",
+  "Phone Call",
+  "Slack (Written)",
+  "Microsoft Teams",
 ];
 
 type FieldErrors = Partial<Record<string, string>>;
@@ -40,12 +54,17 @@ type FieldErrors = Partial<Record<string, string>>;
 export function ContactEnquiryForm({
   initialPackage = "",
   initialService = "",
+  initialCountry = "United Kingdom",
   compact = false,
 }: {
   initialPackage?: string;
   initialService?: string;
+  initialCountry?: string;
   compact?: boolean;
 }) {
+  const normalizedInitialCountry = COUNTRY_OPTIONS.includes(initialCountry)
+    ? initialCountry
+    : "United Kingdom";
   const renderedAtRef = useRef<number>(0);
   useEffect(() => {
     renderedAtRef.current = Date.now();
@@ -54,7 +73,7 @@ export function ContactEnquiryForm({
     name: "",
     email: "",
     company: "",
-    country: "United States",
+    country: normalizedInitialCountry,
     websiteUrl: "",
     requiredServices: initialService
       ? [initialService]
@@ -75,6 +94,29 @@ export function ContactEnquiryForm({
     consent: false,
     honeypot: "",
   });
+
+  function buildDirectBriefText() {
+    const lines = [
+      "Hi TeraNova Infotech, I would like to discuss a project:",
+      `• Country: ${formState.country}`,
+      formState.name ? `• Name: ${formState.name}` : null,
+      formState.company ? `• Company: ${formState.company}` : null,
+      formState.email ? `• Email: ${formState.email}` : null,
+      formState.websiteUrl ? `• Website: ${formState.websiteUrl}` : null,
+      `• Services: ${formState.requiredServices.join(", ") || "Website Development"}`,
+      `• Budget: ${formState.estimatedBudget}`,
+      `• Target Timeline: ${formState.projectDeadline}`,
+      formState.requirements.trim()
+        ? `• Details: ${formState.requirements.trim()}`
+        : null,
+    ].filter(Boolean);
+    return lines.join("\n");
+  }
+
+  const directWhatsAppHref = getWhatsAppUrl(buildDirectBriefText());
+  const directMailHref = `mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent(
+    `Project Enquiry (${formState.country}) — ${formState.company || formState.name || "New Lead"}`
+  )}&body=${encodeURIComponent(buildDirectBriefText())}`;
 
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -368,23 +410,26 @@ export function ContactEnquiryForm({
           >
             Country *
           </label>
-          <input
+          <select
             id="contact-country"
             name="country"
-            type="text"
             required
-            autoComplete="country-name"
             aria-invalid={Boolean(fieldErrors.country) || undefined}
-            placeholder="United Kingdom"
             value={formState.country}
             onChange={(e) =>
               setFormState((s) => ({ ...s, country: e.target.value }))
             }
             className={cn(
-              "mt-1.5 w-full rounded-xl border border-[#F5C76B]/30 bg-[#070B1E]/85 px-3.5 text-base sm:text-sm text-[#F5F7FF] placeholder-[#A4AEC4]/55 focus:border-[#00F0FF] focus:outline-none",
+              "mt-1.5 w-full rounded-xl border border-[#F5C76B]/30 bg-[#070B1E]/85 px-3 text-base sm:text-sm text-[#F5F7FF] focus:border-[#00F0FF] focus:outline-none",
               compact ? "py-2" : "py-3"
             )}
-          />
+          >
+            {COUNTRY_OPTIONS.map((country) => (
+              <option key={country} value={country} className="bg-[#0B1224]">
+                {country}
+              </option>
+            ))}
+          </select>
           {fieldErrors.country && (
             <p className="mt-1 text-xs text-rose-400">{fieldErrors.country}</p>
           )}
@@ -580,8 +625,8 @@ export function ContactEnquiryForm({
             <Link href="/privacy-policy" className="text-[#00D9FF] underline">
               Privacy Policy
             </Link>{" "}
-            and understand TeraNova Infotech responds in writing without
-            requiring a phone call.
+            and consent to TeraNova Infotech replying via my preferred channel
+            (WhatsApp, Email or Phone).
           </span>
         </label>
         {fieldErrors.consent && (
@@ -597,18 +642,29 @@ export function ContactEnquiryForm({
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
           <div>
             <p>{serverError}</p>
-            {unconfiguredBackend && siteConfig.contactEmail && (
-              <p className="mt-2 text-[#F5F7FF]">
-                You can also send your brief directly to{" "}
-                <a
-                  href={`mailto:${siteConfig.contactEmail}?subject=Project%20Enquiry`}
-                  className="text-[#00D9FF] underline"
-                >
-                  {siteConfig.contactEmail}
-                </a>
-                .
-              </p>
-            )}
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[#F5F7FF]">
+              <a
+                href={directWhatsAppHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366]/20 border border-[#25D366]/50 px-3 py-1 text-xs font-medium text-[#86EFAC] hover:bg-[#25D366]/30"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                Send via WhatsApp ({siteConfig.whatsappNumber})
+              </a>
+              <a
+                href={directMailHref}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#00D9FF]/45 bg-[#00D9FF]/15 px-3 py-1 text-xs font-medium text-[#00D9FF] hover:bg-[#00D9FF]/25"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                {siteConfig.contactEmail}
+              </a>
+              {unconfiguredBackend && (
+                <span className="text-[11px] text-[#C5CEE0]">
+                  Instant 1-click dispatch with your filled details.
+                </span>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -630,6 +686,25 @@ export function ContactEnquiryForm({
           </>
         )}
       </button>
+
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <a
+          href={directWhatsAppHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#25D366]/45 bg-[#25D366]/12 px-4 py-2.5 text-xs font-medium text-[#A7F3D0] transition-colors hover:border-[#25D366] hover:bg-[#25D366]/20 hover:text-white"
+        >
+          <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#25D366]" />
+          Send Brief on WhatsApp
+        </a>
+        <a
+          href={directMailHref}
+          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#D4AF37]/35 bg-[#070B1E]/85 px-4 py-2.5 text-xs font-medium text-[#FFF1C6] transition-colors hover:border-[#FFD36A] hover:text-white"
+        >
+          <Mail className="h-3.5 w-3.5 shrink-0 text-[#FFD36A]" />
+          Email Brief Directly
+        </a>
+      </div>
     </form>
   );
 }

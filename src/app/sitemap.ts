@@ -3,6 +3,7 @@ import { siteConfig } from "@/config/site";
 import { servicesData } from "@/data/services";
 import { industriesData } from "@/data/industries";
 import { portfolioProjects } from "@/data/portfolio";
+import { globalMarkets } from "@/data/site-content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.url;
@@ -104,8 +105,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
+  const marketRoutes: MetadataRoute.Sitemap = globalMarkets.map((market) => ({
+    url: `${baseUrl}/markets/${market.slug}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: market.priorityTier === "Priority Market" ? 0.95 : 0.88,
+  }));
+
   return [
     ...staticRoutes,
+    ...marketRoutes,
     ...serviceRoutes,
     ...industryRoutes,
     ...portfolioRoutes,

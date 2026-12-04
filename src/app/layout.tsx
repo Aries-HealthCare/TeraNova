@@ -9,7 +9,9 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { GlobalAnimatedBackdrop } from "@/components/ui/GlobalAnimatedBackdrop";
 import { ScrollProgressRail } from "@/components/ui/ScrollProgressRail";
+import { FloatingLeadDock } from "@/components/ui/FloatingLeadDock";
 import { siteConfig } from "@/config/site";
+import { globalMarkets } from "@/data/site-content";
 
 export const viewport: Viewport = {
   themeColor: "#05070D",
@@ -20,17 +22,38 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.brandName} — ${siteConfig.tagline}`,
+    default: `${siteConfig.brandName} — 3D Web, Next.js & AI Automation Studio (UK, USA, Canada & Global)`,
     template: `%s | ${siteConfig.brandName}`,
   },
   description: siteConfig.positioning,
+  keywords: [
+    "web development agency UK",
+    "custom website design USA",
+    "Next.js agency Canada",
+    "3D interactive website development",
+    "AI business automation studio",
+    "white label web development UK USA Canada",
+    "web development Australia UAE Singapore India",
+    "TeraNova Infotech",
+  ],
   applicationName: siteConfig.brandName,
   alternates: {
     canonical: "/",
+    languages: {
+      "en-GB": `${siteConfig.url}/markets/uk`,
+      "en-US": `${siteConfig.url}/markets/usa`,
+      "en-CA": `${siteConfig.url}/markets/canada`,
+      "en-AU": `${siteConfig.url}/markets/australia`,
+      "en-AE": `${siteConfig.url}/markets/uae`,
+      "en-SG": `${siteConfig.url}/markets/singapore`,
+      "en-IN": `${siteConfig.url}/markets/india`,
+      "x-default": siteConfig.url,
+    },
   },
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "en_GB",
+    alternateLocale: ["en_US", "en_CA", "en_AU", "en_SG", "en_IN"],
     url: siteConfig.url,
     siteName: siteConfig.brandName,
     title: `${siteConfig.brandName} — ${siteConfig.tagline}`,
@@ -70,13 +93,24 @@ export default function RootLayout({
     logo: `${siteConfig.url}/images/brand/tn-shield-mark.png`,
     slogan: siteConfig.tagline,
     description: siteConfig.positioning,
+    telephone: siteConfig.contactPhone,
+    email: siteConfig.contactEmail,
     founder: {
       "@type": "Person",
       name: "Akshay Patel",
       jobTitle: "Founder & CEO",
     },
     areaServed: siteConfig.targetMarkets,
-    ...(siteConfig.contactEmail ? { email: siteConfig.contactEmail } : {}),
+    contactPoint: [
+      {
+        "@type": "ContactPoint",
+        telephone: siteConfig.contactPhone,
+        email: siteConfig.contactEmail,
+        contactType: "sales",
+        areaServed: globalMarkets.map((m) => m.countryCode),
+        availableLanguage: ["English"],
+      },
+    ],
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 
@@ -103,6 +137,7 @@ export default function RootLayout({
         <main id="main-content" className="relative z-10 min-h-screen">
           {children}
         </main>
+        <FloatingLeadDock />
         <Footer />
       </body>
     </html>

@@ -4,6 +4,7 @@ import path from "path";
 import { servicesData } from "@/data/services";
 import { industriesData } from "@/data/industries";
 import { portfolioProjects } from "@/data/portfolio";
+import { getWhatsAppUrl, siteConfig } from "@/config/site";
 import {
   globalMarkets,
   pricingTiers,
@@ -32,9 +33,22 @@ describe("studio data integrity", () => {
     }
   });
 
-  it("contains 7 process steps, 7 global markets, and 3 pricing packages", () => {
+  it("contains 7 process steps, 7 global markets prioritized UK -> USA -> Canada, and 3 pricing packages", () => {
     expect(processSteps).toHaveLength(7);
     expect(globalMarkets).toHaveLength(7);
+    expect(globalMarkets.map((m) => m.slug)).toEqual([
+      "uk",
+      "usa",
+      "canada",
+      "australia",
+      "uae",
+      "singapore",
+      "india",
+    ]);
+    expect(siteConfig.contactPhone).toBe("+91-9372681410");
+    expect(siteConfig.whatsappNumber).toBe("+91-9372681410");
+    expect(siteConfig.contactEmail).toBe("teranova.digital@gmail.com");
+    expect(getWhatsAppUrl("Hello")).toContain("https://wa.me/919372681410?text=");
     expect(pricingTiers).toHaveLength(3);
     expect(pricingTiers[0].startingAmount).toBe(999);
     expect(pricingTiers[1].startingAmount).toBe(2499);

@@ -1,10 +1,11 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight, Globe2, Mail } from "lucide-react";
+import { ArrowUpRight, Globe2, Mail, MessageCircle, Phone } from "lucide-react";
 import { TeraNovaLogo } from "@/components/brand/TeraNovaLogo";
-import { siteConfig } from "@/config/site";
+import { getWhatsAppUrl, siteConfig } from "@/config/site";
 import { servicesData } from "@/data/services";
 import { industriesData } from "@/data/industries";
+import { globalMarkets } from "@/data/site-content";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -33,20 +34,60 @@ export function Footer() {
 
             <div className="mt-6 space-y-2.5 text-sm text-[#A4AEC4]">
               <div className="flex items-center gap-2.5">
-                <Globe2 className="h-4 w-4 text-[#00D9FF]" />
+                <Globe2 className="h-4 w-4 shrink-0 text-[#00D9FF]" />
                 <span>{siteConfig.deliveryModel}</span>
               </div>
-              {siteConfig.contactEmail && (
-                <div className="flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 text-[#7957FF]" />
-                  <a
-                    href={`mailto:${siteConfig.contactEmail}`}
-                    className="transition-colors hover:text-[#F5F7FF]"
+              <div className="flex items-center gap-2.5">
+                <Phone className="h-4 w-4 shrink-0 text-[#FFD36A]" />
+                <a
+                  href={siteConfig.contactPhoneHref}
+                  className="font-medium text-[#E2E8F8] transition-colors hover:text-[#FFD36A]"
+                >
+                  {siteConfig.contactPhone}
+                </a>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <MessageCircle className="h-4 w-4 shrink-0 text-[#25D366]" />
+                <a
+                  href={getWhatsAppUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[#86EFAC] transition-colors hover:text-white"
+                >
+                  WhatsApp: {siteConfig.whatsappNumber}
+                </a>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Mail className="h-4 w-4 shrink-0 text-[#7957FF]" />
+                <a
+                  href={`mailto:${siteConfig.contactEmail}`}
+                  className="transition-colors hover:text-[#F5F7FF]"
+                >
+                  {siteConfig.contactEmail}
+                </a>
+              </div>
+            </div>
+
+            {/* Priority & International Market Hubs (UK, USA, Canada first) */}
+            <div className="mt-6">
+              <div className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[#FFD36A] uppercase">
+                International Market Desks
+              </div>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {globalMarkets.map((market) => (
+                  <Link
+                    key={market.slug}
+                    href={`/markets/${market.slug}`}
+                    className={
+                      market.priorityTier === "Priority Market"
+                        ? "rounded-lg border border-[#FFD36A]/45 bg-[#D4AF37]/14 px-2.5 py-1 text-xs font-medium text-[#FFF1C6] transition-colors hover:border-[#FFD36A] hover:text-white"
+                        : "rounded-lg border border-[#F5F7FF]/12 bg-[#0B1224]/70 px-2.5 py-1 text-xs text-[#A4AEC4] transition-colors hover:border-[#00D9FF]/45 hover:text-[#F5F7FF]"
+                    }
                   >
-                    {siteConfig.contactEmail}
-                  </a>
-                </div>
-              )}
+                    {market.shortLabel}
+                  </Link>
+                ))}
+              </div>
             </div>
 
             {socialLinks.length > 0 && (
@@ -216,7 +257,7 @@ export function Footer() {
             &copy; {currentYear} {siteConfig.brandName}. All rights reserved.
           </p>
           <p className="font-mono text-[11px] tracking-[0.14em] text-[#A4AEC4]/80">
-            REMOTE INTERNATIONAL DELIVERY • USA • UK • CANADA • AUSTRALIA • UAE • SINGAPORE
+            REMOTE INTERNATIONAL DELIVERY • UK • USA • CANADA • AUSTRALIA • UAE • SINGAPORE • INDIA
           </p>
         </div>
       </div>

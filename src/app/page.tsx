@@ -18,11 +18,21 @@ import { AuditLeadSection } from "@/components/sections/AuditLeadSection";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `${siteConfig.brandName} — Independent 3D Web & Digital Technology Studio`,
+  title: `${siteConfig.brandName} — 3D Websites, Next.js & AI Automation for UK, USA, Canada & Global`,
   description:
-    "Premium websites, interactive 3D web experiences, full-stack software and AI-powered business solutions engineered for ambitious international businesses.",
+    "High-converting bespoke websites, interactive 3D WebGL experiences, full-stack software and AI lead automation built for ambitious businesses in the UK, USA, Canada, Australia, UAE, Singapore and India. Call or WhatsApp +91-9372681410.",
   alternates: {
     canonical: "/",
+    languages: {
+      "en-GB": `${siteConfig.url}/markets/uk`,
+      "en-US": `${siteConfig.url}/markets/usa`,
+      "en-CA": `${siteConfig.url}/markets/canada`,
+      "en-AU": `${siteConfig.url}/markets/australia`,
+      "en-AE": `${siteConfig.url}/markets/uae`,
+      "en-SG": `${siteConfig.url}/markets/singapore`,
+      "en-IN": `${siteConfig.url}/markets/india`,
+      "x-default": siteConfig.url,
+    },
   },
 };
 

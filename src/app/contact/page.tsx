@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Globe2,
   Layers,
   Mail,
-  MessageSquare,
+  MessageCircle,
+  Phone,
   ShieldCheck,
   Target,
   Zap,
@@ -12,25 +14,25 @@ import {
 import { ContactEnquiryForm } from "@/components/forms/ContactEnquiryForm";
 import { Ambient3DParticles } from "@/components/three/SceneWrappers";
 import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
-import { siteConfig } from "@/config/site";
+import { getWhatsAppUrl, siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Contact & Project Enquiry — Let's Build Something Extraordinary",
+  title: "Contact & Project Enquiry — Call, WhatsApp or Email TeraNova Infotech",
   description:
-    "Submit a structured written project enquiry to TeraNova Infotech. No mandatory phone calls — clear written scope, timeline and fixed USD quotation.",
+    "Contact TeraNova Infotech on WhatsApp or Phone (+91-9372681410) or Email (teranova.digital@gmail.com) for high-converting websites, 3D web experiences, full-stack software and AI automation across UK, USA, Canada and worldwide.",
   alternates: {
     canonical: "/contact",
   },
   openGraph: {
     title: `Let's Build Something Extraordinary | ${siteConfig.brandName}`,
     description:
-      "Reach out to TeraNova Infotech with your website, 3D experience, full-stack software or AI automation vision.",
+      "Call or WhatsApp +91-9372681410, email teranova.digital@gmail.com, or submit your project brief for UK, USA, Canada and international delivery.",
     url: `${siteConfig.url}/contact`,
   },
 };
 
 interface ContactPageProps {
-  searchParams: Promise<{ package?: string; service?: string }>;
+  searchParams: Promise<{ package?: string; service?: string; country?: string }>;
 }
 
 const contactBottomBar = [
@@ -58,6 +60,11 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
     typeof params.package === "string" ? params.package : "";
   const initialService =
     typeof params.service === "string" ? params.service : "";
+  const initialCountry =
+    typeof params.country === "string" ? params.country : "United Kingdom";
+  const whatsappHref = getWhatsAppUrl(
+    `Hi TeraNova Infotech, I would like to discuss a digital project (${initialCountry}).`
+  );
 
   return (
     <div className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#04060E] pt-24 pb-7 lg:pt-28">
@@ -108,60 +115,102 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
 
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#E2E8F8]/92">
               Have a project idea, a business goal or a website to upgrade?
-              Reach out to TeraNova Infotech in writing and let&apos;s turn your
-              vision into a powerful digital reality.
+              Connect directly via WhatsApp, phone, email or our instant scope
+              form — dedicated daily focus across UK, USA, Canada &amp; global markets.
             </p>
 
-            {/* Luminous Gold-Rimmed Contact Info Cards (verified info only, zero fake numbers) */}
-            <div className="mt-5 max-w-sm space-y-3">
-              {siteConfig.contactEmail && (
-                <Interactive3DCard maxTilt={7} className="rounded-2xl">
-                  <a
-                    href={`mailto:${siteConfig.contactEmail}`}
-                    className="gold-glass-card gold-star-flare flex items-center gap-3.5 rounded-2xl p-3.5"
-                  >
-                    <div className="gold-icon-tile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
-                      <Mail className="h-5 w-5 text-[#E879F9]" />
-                    </div>
-                    <div>
-                      <div className="font-display text-sm font-bold text-white">
-                        Email Us
-                      </div>
-                      <div className="text-xs text-[#E2E8F8]">
-                        {siteConfig.contactEmail}
-                      </div>
-                    </div>
-                  </a>
-                </Interactive3DCard>
-              )}
-
+            {/* Luminous Gold-Rimmed Direct Contact Cards */}
+            <div className="mt-5 max-w-sm space-y-2.5">
               <Interactive3DCard maxTilt={7} className="rounded-2xl">
-                <div className="gold-glass-card gold-star-flare flex items-center gap-3.5 rounded-2xl p-3.5">
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="gold-glass-card gold-star-flare flex items-center gap-3.5 rounded-2xl p-3"
+                >
                   <div className="gold-icon-tile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
-                    <MessageSquare className="h-5 w-5 text-[#00F0FF]" />
+                    <MessageCircle className="h-5 w-5 text-[#25D366]" />
                   </div>
                   <div>
                     <div className="font-display text-sm font-bold text-white">
-                      Written-First Collaboration
+                      WhatsApp Direct (Fastest Reply)
                     </div>
-                    <div className="text-xs text-[#E2E8F8]">
-                      Email · Slack · Teams — no mandatory phone calls
+                    <div className="text-xs font-medium text-[#86EFAC]">
+                      {siteConfig.whatsappNumber}
                     </div>
                   </div>
-                </div>
+                </a>
               </Interactive3DCard>
 
               <Interactive3DCard maxTilt={7} className="rounded-2xl">
-                <div className="gold-glass-card gold-star-flare flex items-center gap-3.5 rounded-2xl p-3.5">
+                <a
+                  href={siteConfig.contactPhoneHref}
+                  className="gold-glass-card gold-star-flare flex items-center gap-3.5 rounded-2xl p-3"
+                >
+                  <div className="gold-icon-tile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                    <Phone className="h-5 w-5 text-[#00F0FF]" />
+                  </div>
+                  <div>
+                    <div className="font-display text-sm font-bold text-white">
+                      Phone / Direct Contact
+                    </div>
+                    <div className="text-xs text-[#E2E8F8]">
+                      {siteConfig.contactPhone}
+                    </div>
+                  </div>
+                </a>
+              </Interactive3DCard>
+
+              <Interactive3DCard maxTilt={7} className="rounded-2xl">
+                <a
+                  href={`mailto:${siteConfig.contactEmail}`}
+                  className="gold-glass-card gold-star-flare flex items-center gap-3.5 rounded-2xl p-3"
+                >
+                  <div className="gold-icon-tile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                    <Mail className="h-5 w-5 text-[#E879F9]" />
+                  </div>
+                  <div>
+                    <div className="font-display text-sm font-bold text-white">
+                      Email Us
+                    </div>
+                    <div className="text-xs text-[#E2E8F8]">
+                      {siteConfig.contactEmail}
+                    </div>
+                  </div>
+                </a>
+              </Interactive3DCard>
+
+              <Interactive3DCard maxTilt={7} className="rounded-2xl">
+                <div className="gold-glass-card gold-star-flare flex items-start gap-3.5 rounded-2xl p-3">
                   <div className="gold-icon-tile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
                     <Globe2 className="h-5 w-5 text-[#F5C76B]" />
                   </div>
                   <div>
                     <div className="font-display text-sm font-bold text-white">
-                      Global Remote Delivery
+                      Priority Global Markets
                     </div>
                     <div className="text-xs text-[#E2E8F8]">
-                      USA · UK · Canada · Australia · UAE · Singapore · India
+                      UK · USA · Canada · Australia · UAE · Singapore · India
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      <Link
+                        href="/markets/uk"
+                        className="rounded-md border border-[#FFD36A]/35 bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-medium text-[#FFF1C6] hover:border-[#FFD36A]"
+                      >
+                        UK Desk
+                      </Link>
+                      <Link
+                        href="/markets/usa"
+                        className="rounded-md border border-[#FFD36A]/35 bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-medium text-[#FFF1C6] hover:border-[#FFD36A]"
+                      >
+                        USA Desk
+                      </Link>
+                      <Link
+                        href="/markets/canada"
+                        className="rounded-md border border-[#FFD36A]/35 bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-medium text-[#FFF1C6] hover:border-[#FFD36A]"
+                      >
+                        Canada Desk
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -194,6 +243,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
               <ContactEnquiryForm
                 initialPackage={initialPackage}
                 initialService={initialService}
+                initialCountry={initialCountry}
                 compact
               />
             </div>

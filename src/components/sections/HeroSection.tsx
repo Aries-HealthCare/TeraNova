@@ -52,7 +52,7 @@ const bottomPillars = [
   {
     icon: Globe2,
     title: "Global Delivery",
-    subtitle: "US · UK · CA · AU · UAE · SG",
+    subtitle: "UK · USA · CA · AU · UAE · SG · IN",
   },
   {
     icon: ShieldCheck,

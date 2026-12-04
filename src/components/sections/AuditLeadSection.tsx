@@ -8,17 +8,20 @@ import {
   CheckCircle2,
   Loader2,
   Lock,
+  Mail,
+  MessageCircle,
+  Phone,
   Sparkles,
 } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/MotionPrimitives";
 import { auditFormSchema } from "@/lib/validation";
 import { industriesData } from "@/data/industries";
-import { siteConfig } from "@/config/site";
+import { getWhatsAppUrl, siteConfig } from "@/config/site";
 
 const COUNTRY_OPTIONS = [
-  "United States",
   "United Kingdom",
+  "United States",
   "Canada",
   "Australia",
   "United Arab Emirates",
@@ -46,7 +49,7 @@ export function AuditLeadSection() {
   const [formState, setFormState] = useState({
     name: "",
     businessName: "",
-    country: "United States",
+    country: "United Kingdom",
     email: "",
     websiteUrl: "",
     industry: industriesData[0].name,
@@ -225,7 +228,7 @@ export function AuditLeadSection() {
                       setFormState({
                         name: "",
                         businessName: "",
-                        country: "United States",
+                        country: "United Kingdom",
                         email: "",
                         websiteUrl: "",
                         industry: industriesData[0].name,
@@ -543,19 +546,35 @@ export function AuditLeadSection() {
                       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
                       <div>
                         <p>{serverError}</p>
-                        {unconfiguredBackend && siteConfig.contactEmail && (
-                          <p className="mt-2 text-[#F5F7FF]">
-                            In the meantime, you can email your website URL
-                            directly to{" "}
-                            <a
-                              href={`mailto:${siteConfig.contactEmail}?subject=Free%20Website%20Audit%20Request`}
-                              className="text-[#00D9FF] underline"
-                            >
-                              {siteConfig.contactEmail}
-                            </a>
-                            .
-                          </p>
-                        )}
+                        <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[#F5F7FF]">
+                          <a
+                            href={getWhatsAppUrl(
+                              `Hi TeraNova Infotech, please send me a Free Website Audit.\n• Country: ${formState.country}\n• Business: ${formState.businessName || "N/A"}\n• Website: ${formState.websiteUrl || "N/A"}\n• Goal: ${formState.primaryObjective}`
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#25D366]/50 bg-[#25D366]/20 px-3 py-1 text-xs font-medium text-[#86EFAC] hover:bg-[#25D366]/30"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            WhatsApp ({siteConfig.whatsappNumber})
+                          </a>
+                          <a
+                            href={`mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent(
+                              `Free Website Audit Request (${formState.country})`
+                            )}&body=${encodeURIComponent(
+                              `Website URL: ${formState.websiteUrl}\nBusiness: ${formState.businessName}\nCountry: ${formState.country}\nObjective: ${formState.primaryObjective}`
+                            )}`}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#00D9FF]/45 bg-[#00D9FF]/15 px-3 py-1 text-xs font-medium text-[#00D9FF] hover:bg-[#00D9FF]/25"
+                          >
+                            <Mail className="h-3.5 w-3.5" />
+                            {siteConfig.contactEmail}
+                          </a>
+                          {unconfiguredBackend && (
+                            <span className="text-[11px] text-[#C5CEE0]">
+                              Direct 1-click audit dispatch.
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   )}
@@ -577,6 +596,37 @@ export function AuditLeadSection() {
                       </>
                     )}
                   </button>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#A4AEC4]">
+                    <span>Need a same-day response in UK, USA or Canada?</span>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <a
+                        href={getWhatsAppUrl(
+                          `Hi TeraNova Infotech, I'd like a Free Website Audit for ${formState.websiteUrl || "my website"} (${formState.country}).`
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[#86EFAC] hover:underline"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        WhatsApp {siteConfig.whatsappNumber}
+                      </a>
+                      <a
+                        href={siteConfig.contactPhoneHref}
+                        className="inline-flex items-center gap-1 text-[#FFD36A] hover:underline"
+                      >
+                        <Phone className="h-3.5 w-3.5" />
+                        Call
+                      </a>
+                      <a
+                        href={`mailto:${siteConfig.contactEmail}?subject=Free%20Website%20Audit%20Request`}
+                        className="inline-flex items-center gap-1 text-[#00D9FF] hover:underline"
+                      >
+                        <Mail className="h-3.5 w-3.5" />
+                        Email
+                      </a>
+                    </div>
+                  </div>
                 </form>
               )}
             </div>

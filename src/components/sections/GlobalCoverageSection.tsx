@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Clock, Globe2, Info } from "lucide-react";
+import { ArrowRight, Clock, Globe2, Info, MessageCircle, Phone } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/MotionPrimitives";
 import { GlobalCoverageGlobe } from "@/components/three/SceneWrappers";
 import { globalMarkets } from "@/data/site-content";
+import { getWhatsAppUrl, siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 export function GlobalCoverageSection() {
@@ -108,6 +110,7 @@ export function GlobalCoverageSection() {
             <div className="mt-7 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {globalMarkets.map((market) => {
                 const isSelected = market.id === activeMarket.id;
+                const isPriority = market.priorityTier === "Priority Market";
                 return (
                   <button
                     key={market.id}
@@ -121,16 +124,25 @@ export function GlobalCoverageSection() {
                         : "border-[#D4AF37]/20 bg-[#081326]/60 text-[#D8DEE8]/80 hover:border-[#FFD36A]/48 hover:text-[#F5F7FF]"
                     )}
                   >
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={cn(
-                          "h-2 w-2 rounded-full",
-                          isSelected
-                            ? "bg-[#00D9FF] shadow-[0_0_8px_#00D9FF]"
-                            : "bg-[#FFD36A]/75"
-                        )}
-                      />
-                      <span className="text-sm font-medium">{market.name}</span>
+                    <div className="flex items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={cn(
+                            "h-2 w-2 shrink-0 rounded-full",
+                            isSelected
+                              ? "bg-[#00D9FF] shadow-[0_0_8px_#00D9FF]"
+                              : isPriority
+                                ? "bg-[#FFD36A]"
+                                : "bg-[#FFD36A]/55"
+                          )}
+                        />
+                        <span className="text-sm font-medium">{market.name}</span>
+                      </div>
+                      {isPriority && (
+                        <span className="rounded bg-[#FFD36A]/18 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#FFD36A] uppercase">
+                          Top
+                        </span>
+                      )}
                     </div>
                     <div className="mt-1 font-mono text-[10px] text-[#D8DEE8]/70">
                       {market.region}
@@ -140,7 +152,7 @@ export function GlobalCoverageSection() {
               })}
             </div>
 
-            {/* Active Market Focus Detail */}
+            {/* Active Market Focus Detail & Direct Lead Triggers */}
             <div className="gold-glass-card mt-5 rounded-2xl p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FF]">
@@ -155,6 +167,34 @@ export function GlobalCoverageSection() {
               <p className="mt-2.5 text-sm leading-relaxed text-[#D8DEE8]/84">
                 {activeMarket.focus}
               </p>
+              <p className="mt-2 text-xs text-[#A4AEC4]">
+                Key Cities: {activeMarket.keyCities.join(" · ")}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <Link
+                  href={`/markets/${activeMarket.slug}`}
+                  className="btn-teranova-gradient inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
+                >
+                  Explore {activeMarket.shortLabel} Solutions
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <a
+                  href={getWhatsAppUrl(activeMarket.whatsappPrefill)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#25D366]/50 bg-[#25D366]/14 px-3.5 py-2 text-xs font-medium text-[#86EFAC] transition-colors hover:border-[#25D366] hover:text-white"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  WhatsApp ({siteConfig.whatsappNumber})
+                </a>
+                <a
+                  href={siteConfig.contactPhoneHref}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/35 bg-[#081326]/80 px-3.5 py-2 text-xs font-medium text-[#FFF1C6] transition-colors hover:border-[#FFD36A]"
+                >
+                  <Phone className="h-3.5 w-3.5 text-[#FFD36A]" />
+                  Call Us
+                </a>
+              </div>
             </div>
           </div>
         </div>

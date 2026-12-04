@@ -2,10 +2,28 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ArrowUpRight, CheckCircle2, Loader2 } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowUpRight,
+  CheckCircle2,
+  Loader2,
+  Mail,
+  MessageCircle,
+} from "lucide-react";
 import { partnershipFormSchema } from "@/lib/validation";
-import { siteConfig } from "@/config/site";
+import { getWhatsAppUrl, siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
+
+const PARTNER_COUNTRIES = [
+  "United Kingdom",
+  "United States",
+  "Canada",
+  "Australia",
+  "United Arab Emirates",
+  "Singapore",
+  "India",
+  "Other International",
+];
 
 const CAPABILITIES = [
   "Custom Marketing Websites (Next.js / React)",
@@ -245,16 +263,21 @@ export function PartnershipForm() {
           >
             Country *
           </label>
-          <input
+          <select
             id="partner-country"
-            type="text"
             required
             value={formState.country}
             onChange={(e) =>
               setFormState((s) => ({ ...s, country: e.target.value }))
             }
-            className="mt-2 w-full rounded-xl border border-[#F5F7FF]/14 bg-[#05070D] px-4 py-3 text-sm text-[#F5F7FF] focus:border-[#00D9FF] focus:outline-none"
-          />
+            className="mt-2 w-full rounded-xl border border-[#F5F7FF]/14 bg-[#05070D] px-3.5 py-3 text-sm text-[#F5F7FF] focus:border-[#00D9FF] focus:outline-none"
+          >
+            {PARTNER_COUNTRIES.map((country) => (
+              <option key={country} value={country} className="bg-[#0B1224]">
+                {country}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div>
@@ -360,8 +383,11 @@ export function PartnershipForm() {
             }
             className="mt-2 w-full rounded-xl border border-[#F5F7FF]/14 bg-[#05070D] px-3.5 py-3 text-sm text-[#F5F7FF] focus:border-[#00D9FF] focus:outline-none"
           >
+            <option value="WhatsApp (+91-9372681410)" className="bg-[#0B1224]">
+              WhatsApp (+91-9372681410)
+            </option>
             <option value="Email" className="bg-[#0B1224]">
-              Email
+              Email (teranova.digital@gmail.com)
             </option>
             <option value="Slack (Written)" className="bg-[#0B1224]">
               Slack (Written)
@@ -427,18 +453,31 @@ export function PartnershipForm() {
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
           <div>
             <p>{serverError}</p>
-            {unconfiguredBackend && siteConfig.contactEmail && (
-              <p className="mt-2 text-[#F5F7FF]">
-                You can reach us directly at{" "}
-                <a
-                  href={`mailto:${siteConfig.contactEmail}?subject=White-Label%20Partnership%20Enquiry`}
-                  className="text-[#00D9FF] underline"
-                >
-                  {siteConfig.contactEmail}
-                </a>
-                .
-              </p>
-            )}
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[#F5F7FF]">
+              <a
+                href={getWhatsAppUrl(
+                  `Hi TeraNova Infotech, I am enquiring about a White-Label Agency Partnership from ${formState.country} (${formState.agencyName || "Agency"}).`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#25D366]/50 bg-[#25D366]/20 px-3 py-1 text-xs font-medium text-[#86EFAC] hover:bg-[#25D366]/30"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                WhatsApp ({siteConfig.whatsappNumber})
+              </a>
+              <a
+                href={`mailto:${siteConfig.contactEmail}?subject=White-Label%20Partnership%20Enquiry`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#00D9FF]/45 bg-[#00D9FF]/15 px-3 py-1 text-xs font-medium text-[#00D9FF] hover:bg-[#00D9FF]/25"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                {siteConfig.contactEmail}
+              </a>
+              {unconfiguredBackend && (
+                <span className="text-[11px] text-[#C5CEE0]">
+                  Instant partner channel available.
+                </span>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -460,6 +499,30 @@ export function PartnershipForm() {
           </>
         )}
       </button>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#A4AEC4]">
+        <span>Direct Agency Partner Desk ({formState.country}):</span>
+        <div className="flex flex-wrap gap-3">
+          <a
+            href={getWhatsAppUrl(
+              `Hi TeraNova Infotech, I'd like to discuss white-label agency partnership from ${formState.country}.`
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-[#86EFAC] hover:underline"
+          >
+            <MessageCircle className="h-3.5 w-3.5" />
+            WhatsApp {siteConfig.whatsappNumber}
+          </a>
+          <a
+            href={`mailto:${siteConfig.contactEmail}?subject=White-Label%20Partnership%20Enquiry`}
+            className="inline-flex items-center gap-1 text-[#00D9FF] hover:underline"
+          >
+            <Mail className="h-3.5 w-3.5" />
+            {siteConfig.contactEmail}
+          </a>
+        </div>
+      </div>
     </form>
   );
 }

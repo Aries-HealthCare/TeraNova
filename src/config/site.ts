@@ -24,13 +24,19 @@ export const siteConfig = {
   shortName: "TeraNova",
   tagline: "Engineering the Future of Digital Experiences.",
   positioning:
-    "Independent international digital technology studio delivering conversion-focused websites, interactive 3D web experiences, full-stack software and AI-powered business solutions.",
-  url: cleanUrl(process.env.NEXT_PUBLIC_SITE_URL) ?? "https://teranovainfotech.com",
-  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "",
-  deliveryModel: "Remote-first international delivery",
+    "Independent international digital technology studio delivering high-converting websites, interactive 3D web experiences, full-stack software and AI automation for businesses across the UK, USA, Canada, Australia, UAE, Singapore and India.",
+  url: cleanUrl(process.env.NEXT_PUBLIC_SITE_URL) ?? "https://tera-nova-alpha.vercel.app",
+  contactEmail:
+    process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "teranova.digital@gmail.com",
+  contactPhone: "+91-9372681410",
+  contactPhoneHref: "tel:+919372681410",
+  whatsappNumber: "+91-9372681410",
+  whatsappDigits: "919372681410",
+  deliveryModel: "Remote-first international delivery · UK · USA · Canada & Global",
+  priorityMarkets: ["United Kingdom", "United States", "Canada"],
   targetMarkets: [
-    "United States",
     "United Kingdom",
+    "United States",
     "Canada",
     "Australia",
     "United Arab Emirates",
@@ -57,3 +63,9 @@ export const siteConfig = {
       .filter((item): item is SocialLink => item !== null);
   },
 } as const;
+
+export function getWhatsAppUrl(
+  message = "Hi TeraNova Infotech, I would like to discuss a website, 3D experience, software or AI automation project."
+): string {
+  return `https://wa.me/${siteConfig.whatsappDigits}?text=${encodeURIComponent(message)}`;
+}
