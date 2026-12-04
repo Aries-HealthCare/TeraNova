@@ -7,10 +7,10 @@ import {
   Building2,
   CheckCircle2,
   CloudLightning,
-  HardHat,
   ShieldCheck,
   Wrench,
 } from "lucide-react";
+import { DemoBrandFooter, DemoBrandLogo } from "@/components/portfolio-demos/DemoBrandChrome";
 
 const MATERIALS = [
   {
@@ -61,19 +61,7 @@ export function ApexRoofingDemoSite() {
       {/* Contractor Navbar */}
       <header className="sticky top-[49px] z-30 border-b border-white/10 bg-[#0B111E]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB] text-white">
-              <HardHat className="h-5 w-5" />
-            </span>
-            <div>
-              <div className="font-display text-base font-bold tracking-tight text-white">
-                APEX ROOFING
-              </div>
-              <div className="font-mono text-[9px] tracking-[0.2em] text-[#94A3B8] uppercase">
-                Architectural &amp; Commercial Systems
-              </div>
-            </div>
-          </div>
+          <DemoBrandLogo slug="apex-roofing-solutions" size="md" theme="dark" />
 
           <nav className="hidden items-center gap-6 text-xs font-medium text-[#CBD5E1] md:flex">
             <a href="#ar-materials" className="hover:text-[#F59E0B]">Roof Systems</a>
@@ -314,9 +302,7 @@ export function ApexRoofingDemoSite() {
         </div>
       </section>
 
-      <footer className="border-t border-white/10 bg-[#070B14] py-8 text-center text-xs text-[#94A3B8]">
-        Apex Roofing Solutions — Original Interactive Website Concept Designed &amp; Engineered by TeraNova Infotech.
-      </footer>
+      <DemoBrandFooter slug="apex-roofing-solutions" />
     </div>
   );
 }

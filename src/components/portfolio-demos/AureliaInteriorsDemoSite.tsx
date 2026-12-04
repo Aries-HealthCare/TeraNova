@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2, Compass } from "lucide-react";
+import { DemoBrandFooter, DemoBrandLogo } from "@/components/portfolio-demos/DemoBrandChrome";
 
 const RESIDENCES = [
   {
@@ -54,9 +55,7 @@ export function AureliaInteriorsDemoSite() {
       {/* Minimalist Gallery Header */}
       <header className="sticky top-[49px] z-30 border-b border-[#B8956A]/20 bg-[#0D0B0A]/94 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="font-editorial text-2xl tracking-[0.06em] text-[#F4EFEA]">
-            AURELIA <span className="italic text-[#C8A478]">Interiors</span>
-          </div>
+          <DemoBrandLogo slug="aurelia-interiors" size="md" theme="dark" />
           <nav className="hidden items-center gap-7 text-xs tracking-[0.14em] text-[#C7BEB4] uppercase md:flex">
             <a href="#ai-lookbook" className="hover:text-[#C8A478]">Lookbook</a>
             <a href="#ai-commission" className="hover:text-[#C8A478]">Commission</a>
@@ -257,9 +256,7 @@ export function AureliaInteriorsDemoSite() {
         </div>
       </section>
 
-      <footer className="border-t border-[#C8A478]/15 bg-[#0A0807] py-8 text-center text-xs text-[#8B8177]">
-        Aurelia Interiors — Original Interactive Website Concept Designed &amp; Engineered by TeraNova Infotech.
-      </footer>
+      <DemoBrandFooter slug="aurelia-interiors" />
     </div>
   );
 }

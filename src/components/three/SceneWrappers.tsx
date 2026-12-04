@@ -365,9 +365,11 @@ export function TeraNovaRobot3D({
 export function PortfolioDeviceStage3D({
   spec,
   deviceMode = "desktop",
+  onSelectDevice,
 }: {
   spec: DeviceScreenSpec;
   deviceMode?: DeviceFormFactor;
+  onSelectDevice?: (mode: DeviceFormFactor) => void;
 }) {
   const {
     containerRef,
@@ -389,6 +391,7 @@ export function PortfolioDeviceStage3D({
             isVisible={isVisible}
             spec={spec}
             deviceMode={deviceMode}
+            onSelectDevice={onSelectDevice}
             qualityTier={qualityTier}
           />
         </SceneErrorBoundary>

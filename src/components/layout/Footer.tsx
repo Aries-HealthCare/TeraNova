@@ -1,5 +1,8 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight, Globe2, Mail, MessageCircle, Phone } from "lucide-react";
 import { TeraNovaLogo } from "@/components/brand/TeraNovaLogo";
 import { getWhatsAppUrl, siteConfig } from "@/config/site";
@@ -8,6 +11,11 @@ import { industriesData } from "@/data/industries";
 import { globalMarkets } from "@/data/site-content";
 
 export function Footer() {
+  const pathname = usePathname();
+  if (pathname?.endsWith("/live")) {
+    return null;
+  }
+
   const currentYear = new Date().getFullYear();
   const socialLinks = siteConfig.socialLinks;
 

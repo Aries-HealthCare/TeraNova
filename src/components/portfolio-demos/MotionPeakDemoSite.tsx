@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import {
-  Activity,
   ArrowRight,
   Calendar,
   CheckCircle2,
@@ -13,6 +12,7 @@ import {
   Sparkles,
   UserCheck,
 } from "lucide-react";
+import { DemoBrandFooter, DemoBrandLogo } from "@/components/portfolio-demos/DemoBrandChrome";
 
 const CONDITIONS = [
   {
@@ -70,19 +70,7 @@ export function MotionPeakDemoSite() {
       {/* Clinic Navbar */}
       <header className="sticky top-[49px] z-30 border-b border-[#E2DDD5] bg-[#F7F5F0]/92 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F172A] text-[#38BDF8]">
-              <Activity className="h-5 w-5" />
-            </span>
-            <div>
-              <div className="font-display text-base font-bold tracking-tight text-[#0F172A]">
-                MotionPeak
-              </div>
-              <div className="font-mono text-[9px] tracking-[0.2em] text-[#64748B] uppercase">
-                Physiotherapy &amp; Biomechanics
-              </div>
-            </div>
-          </div>
+          <DemoBrandLogo slug="motionpeak-physiotherapy" size="md" theme="light" />
 
           <nav className="hidden items-center gap-7 text-xs font-medium text-[#334155] md:flex">
             <a href="#mp-conditions" className="hover:text-[#0284C7]">Conditions</a>
@@ -360,9 +348,7 @@ export function MotionPeakDemoSite() {
         </div>
       </section>
 
-      <footer className="bg-[#090E1A] py-8 text-center text-xs text-[#94A3B8]">
-        MotionPeak Physiotherapy — Original Interactive Website Concept Designed &amp; Engineered by TeraNova Infotech.
-      </footer>
+      <DemoBrandFooter slug="motionpeak-physiotherapy" />
     </div>
   );
 }

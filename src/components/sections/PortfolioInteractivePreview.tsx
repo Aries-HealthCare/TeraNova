@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   Layers,
@@ -16,6 +14,7 @@ import {
   Tablet,
 } from "lucide-react";
 import type { PortfolioProject } from "@/data/portfolio";
+import { ScrollableSiteBlockPreview } from "@/components/portfolio-demos/ScrollableSiteBlockPreview";
 import { cn } from "@/lib/utils";
 
 type ViewportMode = "desktop" | "tablet" | "mobile";
@@ -41,7 +40,7 @@ export function PortfolioInteractivePreview({
         >
           {(
             [
-              { id: "hero", label: "01 · Hero Design", icon: Sparkles },
+              { id: "hero", label: "01 · Live Scrollable Site", icon: Sparkles },
               { id: "funnel", label: "02 · Lead Funnel", icon: Layers },
               { id: "architecture", label: "03 · Pages & System", icon: Palette },
             ] as const
@@ -143,7 +142,7 @@ export function PortfolioInteractivePreview({
                   : ""}
             </span>
             <span className="font-mono text-[9px] tracking-[0.14em] text-[#00D9FF] uppercase">
-              {viewport}
+              {screen === "hero" ? `${viewport} · Scrollable ↕` : viewport}
             </span>
           </div>
 
@@ -155,94 +154,18 @@ export function PortfolioInteractivePreview({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
-                className={cn(
-                  "relative w-full overflow-hidden",
-                  viewport === "mobile" ? "min-h-[540px]" : "aspect-[16/9]"
-                )}
+                className="relative w-full"
               >
-                <Image
-                  src={project.image}
-                  alt={project.imageAlt}
-                  fill
+                <ScrollableSiteBlockPreview
+                  project={project}
+                  mode={viewport === "mobile" ? "mobile" : "desktop"}
                   priority
-                  quality={95}
-                  sizes="(max-width: 1200px) 96vw, 1100px"
-                  className="object-cover object-center"
+                  heightClass={
+                    viewport === "mobile"
+                      ? "h-[540px]"
+                      : "h-[460px] sm:h-[540px]"
+                  }
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#050814]/95 via-[#050814]/42 to-[#050814]/50" />
-
-                {/* Simulated Site Navbar */}
-                <div className="relative z-10 flex items-center justify-between px-5 py-4 sm:px-8">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: project.accentHex }}
-                    />
-                    <span className="font-display text-sm font-bold text-white">
-                      {project.name}
-                    </span>
-                  </div>
-                  {viewport !== "mobile" && (
-                    <div className="flex items-center gap-5 text-xs text-white/80">
-                      <span>Services</span>
-                      <span>Approach</span>
-                      <span>FAQs</span>
-                      <span
-                        className="rounded-full px-3.5 py-1 font-semibold text-[#05070D]"
-                        style={{ backgroundColor: project.accentHex }}
-                      >
-                        {project.previewCta}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Simulated Flagship Hero Content */}
-                <div
-                  className={cn(
-                    "absolute inset-x-0 bottom-0 z-10 p-6 sm:p-10",
-                    viewport === "mobile" && "p-5"
-                  )}
-                >
-                  <span className="inline-flex rounded-full border border-white/20 bg-[#050814]/75 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[#FFF1C6] uppercase backdrop-blur-md">
-                    {project.industry}
-                  </span>
-                  <h3
-                    className={cn(
-                      "mt-3 max-w-2xl font-display font-bold leading-tight text-white",
-                      viewport === "mobile"
-                        ? "text-2xl"
-                        : "text-2xl sm:text-4xl"
-                    )}
-                  >
-                    {project.previewHeadline}
-                  </h3>
-                  <p className="mt-2.5 max-w-xl text-xs leading-relaxed text-[#E2E8F8]/90 sm:text-sm">
-                    {project.previewSubheadline}
-                  </p>
-                  <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                    <span
-                      className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold text-[#05070D] shadow-lg"
-                      style={{ backgroundColor: project.accentHex }}
-                    >
-                      {project.previewCta}
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-                    <span className="rounded-full border border-white/25 bg-[#050814]/65 px-4 py-2.5 text-xs font-medium text-white backdrop-blur-md">
-                      Explore Capabilities
-                    </span>
-                  </div>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {project.engineeringBenchmarks.map((item) => (
-                      <span
-                        key={item}
-                        className="rounded-lg border border-white/15 bg-[#050814]/75 px-2.5 py-1 font-mono text-[10px] text-[#E2E8F8] backdrop-blur-md"
-                      >
-                        ✓ {item}
-                      </span>
-                    ))}
-                  </div>
-                </div>
               </motion.div>
             )}
 

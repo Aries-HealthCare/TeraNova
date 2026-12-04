@@ -1,20 +1,20 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   Clock,
   Globe2,
   Layers,
   MessageCircle,
+  MousePointerClick,
   Sparkles,
 } from "lucide-react";
 import { portfolioProjects, type PortfolioProject } from "@/data/portfolio";
+import { ScrollableSiteBlockPreview } from "@/components/portfolio-demos/ScrollableSiteBlockPreview";
 import { getWhatsAppUrl } from "@/config/site";
 import { cn } from "@/lib/utils";
 
@@ -38,128 +38,63 @@ function RealisticBrowserMockup({
 }) {
   return (
     <div className="relative">
-      {/* Realistic Desktop Browser Chrome */}
-      <div className="relative overflow-hidden rounded-2xl border border-[#D4AF37]/32 bg-[#070B19] shadow-[0_28px_70px_-22px_rgba(0,0,0,0.92)] transition-all duration-500 group-hover:border-[#FFD36A]/75 group-hover:shadow-[0_32px_80px_-20px_rgba(212,175,55,0.28)]">
+      {/* Interactive Scrollable Desktop Browser Window */}
+      <div className="relative overflow-hidden rounded-2xl border border-[#D4AF37]/36 bg-[#070B19] shadow-[0_28px_70px_-22px_rgba(0,0,0,0.92)] transition-all duration-500 group-hover:border-[#FFD36A]/75 group-hover:shadow-[0_32px_80px_-20px_rgba(212,175,55,0.28)]">
         {/* Browser Top Bar */}
-        <div className="flex items-center justify-between border-b border-[#F5F7FF]/10 bg-[#0A1024] px-3.5 py-2">
-          <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-300/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+        <div className="flex items-center justify-between gap-2 border-b border-[#F5F7FF]/12 bg-[#0A1024] px-3.5 py-2">
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-rose-400/85" />
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-300/85" />
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/85" />
           </div>
-          <div className="rounded-md border border-[#F5F7FF]/10 bg-[#050814] px-3 py-0.5 font-mono text-[10px] text-[#A4AEC4]">
+          <div className="truncate rounded-md border border-[#F5F7FF]/10 bg-[#050814] px-2.5 py-0.5 font-mono text-[10px] text-[#A4AEC4]">
             https://{project.previewDomain}
           </div>
-          <span className="hidden font-mono text-[9px] tracking-[0.16em] text-[#FFD36A] uppercase sm:inline">
-            HD Concept UI
-          </span>
-        </div>
-
-        {/* Simulated Live Website Viewport */}
-        <div
-          className={cn(
-            "relative w-full overflow-hidden",
-            featured ? "aspect-[16/10]" : "aspect-[16/10]"
-          )}
-        >
-          <Image
-            src={project.image}
-            alt={project.imageAlt}
-            fill
-            priority={priority}
-            quality={92}
-            sizes={
-              featured
-                ? "(max-width: 1024px) 96vw, 760px"
-                : "(max-width: 768px) 96vw, 620px"
-            }
-            className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-          />
-
-          {/* Diagonal Glass Specular Sheen on Hover */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -translate-x-[130%] skew-x-[-20deg] bg-gradient-to-r from-transparent via-[#FFF1C6]/30 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[145%]"
-          />
-
-          {/* Editorial Scrim for Realistic Rendered Website UI */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#050814]/94 via-[#050814]/38 to-[#050814]/45" />
-
-          {/* Mini Website Header Bar inside Viewport */}
-          <div className="absolute inset-x-0 top-0 flex items-center justify-between px-4 py-3 sm:px-5">
-            <div className="flex items-center gap-2">
-              <span
-                className="h-2 w-2 rounded-full shadow-[0_0_10px_currentColor]"
-                style={{ backgroundColor: project.accentHex, color: project.accentHex }}
-              />
-              <span className="font-display text-[11px] font-bold tracking-wide text-white/95">
-                {project.name}
-              </span>
-            </div>
-            <div className="hidden items-center gap-3 text-[10px] text-white/75 sm:flex">
-              <span>Services</span>
-              <span>Process</span>
-              <span
-                className="rounded-full px-2.5 py-0.5 font-semibold text-[#05070D]"
-                style={{ backgroundColor: project.accentHex }}
-              >
-                {project.previewCta}
-              </span>
-            </div>
-          </div>
-
-          {/* Mini Hero Copy & CTA Inside Browser Frame */}
-          <div className="absolute inset-x-0 bottom-0 p-4 pr-20 sm:p-6 sm:pr-28">
-            <span className="inline-flex rounded-full border border-white/20 bg-[#050814]/70 px-2.5 py-0.5 font-mono text-[9px] tracking-[0.16em] text-[#FFF1C6] uppercase backdrop-blur-md">
-              {project.industry}
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="hidden items-center gap-1 rounded-full border border-[#FFD36A]/35 bg-[#D4AF37]/12 px-2 py-0.5 font-mono text-[8.5px] tracking-[0.12em] text-[#FFD36A] uppercase sm:inline-flex">
+              <MousePointerClick className="h-2.5 w-2.5" />
+              Scrollable ↕
             </span>
-            <h3
-              className={cn(
-                "mt-2 font-display font-bold leading-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]",
-                featured ? "text-xl sm:text-2xl" : "text-base sm:text-lg"
-              )}
+            <Link
+              href={`/portfolio/${project.slug}/live`}
+              aria-label={`Open full live website for ${project.name}`}
+              className="inline-flex items-center gap-0.5 rounded-full border border-[#00D9FF]/40 bg-[#00D9FF]/12 px-2 py-0.5 font-mono text-[8.5px] font-semibold tracking-[0.1em] text-[#00D9FF] uppercase transition-colors hover:bg-[#00D9FF]/25 hover:text-white"
             >
-              {project.previewHeadline}
-            </h3>
-            <p className="mt-1.5 line-clamp-2 max-w-md text-[11px] leading-relaxed text-[#E2E8F8]/88 sm:text-xs">
-              {project.previewSubheadline}
-            </p>
-            <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[10px] font-semibold text-[#05070D] shadow-lg">
-              {project.previewCta}
-              <ArrowRight className="h-3 w-3" />
-            </div>
+              Live
+              <ArrowUpRight className="h-2.5 w-2.5" />
+            </Link>
           </div>
         </div>
+
+        {/* Scrollable Full Website Viewport (Header + Logo + Sections + Footer) */}
+        <ScrollableSiteBlockPreview
+          project={project}
+          mode="desktop"
+          priority={priority}
+          heightClass={featured ? "h-[355px] sm:h-[395px]" : "h-[310px] sm:h-[340px]"}
+        />
       </div>
 
-      {/* Floating Responsive Mobile Phone Preview (Overlapped Bottom-Right) */}
+      {/* Interactive Scrollable Mobile Phone Preview (Overlapped Bottom-Right) */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-2 -bottom-3 hidden w-[92px] overflow-hidden rounded-[18px] border-2 border-[#D4AF37]/65 bg-[#060A18] p-1 shadow-[0_20px_45px_-8px_rgba(0,0,0,0.95)] transition-transform duration-500 ease-out group-hover:-translate-y-2 sm:block sm:w-[106px]"
+        aria-label={`Interactive scrollable mobile preview for ${project.name}`}
+        className="absolute -right-2 -bottom-4 z-20 hidden w-[114px] overflow-hidden rounded-[22px] border-2 border-[#D4AF37]/75 bg-[#060A18] p-1.5 shadow-[0_24px_52px_-8px_rgba(0,0,0,0.96)] transition-transform duration-500 ease-out hover:border-[#FFD36A] sm:block sm:w-[132px]"
       >
-        <div className="relative aspect-[9/17] w-full overflow-hidden rounded-[13px] bg-[#050814]">
-          <Image
-            src={project.image}
-            alt=""
-            fill
-            sizes="120px"
-            className="object-cover object-center"
+        {/* Dynamic Island Notch + Mobile Scroll Pill */}
+        <div className="flex items-center justify-between px-1.5 pb-1">
+          <span className="font-mono text-[6.5px] tracking-wider text-[#FFD36A] uppercase">
+            Mobile ↕
+          </span>
+          <span className="h-1.5 w-7 rounded-full bg-white/25" />
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400/80" />
+        </div>
+
+        <div className="relative h-[196px] w-full overflow-hidden rounded-[15px] border border-white/10 bg-[#050814] sm:h-[224px]">
+          <ScrollableSiteBlockPreview
+            project={project}
+            mode="mini-phone"
+            heightClass="h-full"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#050814]/95 via-[#050814]/40 to-[#050814]/45" />
-          <div className="absolute inset-x-0 top-1.5 flex justify-center">
-            <span className="h-1 w-7 rounded-full bg-white/30" />
-          </div>
-          <div className="absolute inset-x-1.5 bottom-2">
-            <div className="line-clamp-2 font-display text-[8px] font-bold leading-tight text-white">
-              {project.name}
-            </div>
-            <div
-              className="mt-1.5 rounded-full py-0.5 text-center text-[7px] font-bold text-[#05070D]"
-              style={{ backgroundColor: project.accentHex }}
-            >
-              {project.previewCta}
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -233,19 +168,13 @@ export function PortfolioShowcaseHub() {
           className="gold-hero-panel group relative overflow-hidden rounded-3xl p-5 sm:p-7 lg:p-8"
         >
           <div className="grid items-center gap-8 lg:grid-cols-12">
-            {/* Left: Interactive Browser + Floating Mobile Mockup */}
+            {/* Left: Interactive Scrollable Browser + Floating Scrollable Mobile Mockup */}
             <div className="lg:col-span-7">
-              <Link
-                href={`/portfolio/${featuredProject.slug}`}
-                aria-label={`Inspect ${featuredProject.name} full case study`}
-                className="block"
-              >
-                <RealisticBrowserMockup
-                  project={featuredProject}
-                  featured
-                  priority
-                />
-              </Link>
+              <RealisticBrowserMockup
+                project={featuredProject}
+                featured
+                priority
+              />
             </div>
 
             {/* Right: Persuasive Case Study Details & Conversion CTAs */}
@@ -361,15 +290,9 @@ export function PortfolioShowcaseHub() {
               className="gold-glass-card gold-star-flare group flex flex-col justify-between rounded-3xl p-5 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#FFD36A]/75 sm:p-6"
             >
               <div>
-                <Link
-                  href={`/portfolio/${project.slug}`}
-                  aria-label={`Inspect ${project.name} work study`}
-                  className="block"
-                >
-                  <RealisticBrowserMockup project={project} />
-                </Link>
+                <RealisticBrowserMockup project={project} />
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
+                <div className="mt-7 flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[#FFD36A] uppercase">
                     {project.industry}
                   </span>

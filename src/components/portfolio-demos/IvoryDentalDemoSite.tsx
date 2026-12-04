@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2, HeartHandshake, ShieldCheck, Sparkles } from "lucide-react";
+import { DemoBrandFooter, DemoBrandLogo } from "@/components/portfolio-demos/DemoBrandChrome";
 
 const TREATMENTS = [
   {
@@ -53,11 +54,7 @@ export function IvoryDentalDemoSite() {
       {/* Boutique Header */}
       <header className="sticky top-[49px] z-30 border-b border-[#E7DFD3] bg-[#FAF7F2]/94 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <div>
-            <div className="font-editorial text-2xl tracking-tight text-[#1C1917]">
-              Ivory <span className="italic text-[#A17C48]">Dental Studio</span>
-            </div>
-          </div>
+          <DemoBrandLogo slug="ivory-dental-studio" size="md" theme="light" />
           <nav className="hidden items-center gap-7 text-xs font-medium text-[#57534E] md:flex">
             <a href="#id-treatments" className="hover:text-[#A17C48]">Treatments</a>
             <a href="#id-experience" className="hover:text-[#A17C48]">The Sanctuary</a>
@@ -285,9 +282,7 @@ export function IvoryDentalDemoSite() {
         </div>
       </section>
 
-      <footer className="bg-[#12100E] py-8 text-center text-xs text-[#A8A29E]">
-        Ivory Dental Studio — Original Interactive Website Concept Designed &amp; Engineered by TeraNova Infotech.
-      </footer>
+      <DemoBrandFooter slug="ivory-dental-studio" />
     </div>
   );
 }

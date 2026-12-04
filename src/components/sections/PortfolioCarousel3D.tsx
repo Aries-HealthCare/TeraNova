@@ -161,18 +161,31 @@ export function PortfolioCarousel3D() {
               </>
             )}
 
-            {/* Live 3D Hardware Devices Exhibition */}
-            <div className="h-[340px] w-full sm:h-[400px] lg:col-span-8">
+            {/* Live 3D Hardware Devices Exhibition with Atmospheric Studio Backlight */}
+            <div className="relative h-[420px] w-full overflow-hidden rounded-2xl border border-[#D4AF37]/20 bg-[radial-gradient(ellipse_75%_65%_at_50%_58%,rgba(212,175,55,0.16),rgba(0,217,255,0.08)_46%,rgba(5,8,20,0.96)_85%)] sm:h-[490px] lg:col-span-8">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-4 py-3 z-10"
+              >
+                <span className="rounded-full border border-[#FFD36A]/35 bg-[#050814]/72 px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] text-[#FFF1C6] uppercase backdrop-blur-md">
+                  Focused: {deviceMode === "desktop" ? "Studio Display" : deviceMode === "tablet" ? "Pro Tablet (Zoomed)" : "Flagship Phone (Zoomed)"}
+                </span>
+                <span className="hidden rounded-full border border-[#F5F7FF]/12 bg-[#050814]/70 px-3 py-1 font-mono text-[10px] text-[#A4AEC4] backdrop-blur-md sm:inline">
+                  Click any 3D device or scroll to inspect
+                </span>
+              </div>
+
               <PortfolioDeviceStage3D
                 spec={{
                   projectName: current.name,
                   headline: current.previewHeadline,
                   subheadline: current.previewSubheadline,
-                  accentColor: "#FFD36A",
+                  accentColor: current.accentHex,
                   imageUrl: current.image,
                   industry: current.industry,
                 }}
                 deviceMode={deviceMode}
+                onSelectDevice={setDeviceMode}
               />
             </div>
 
@@ -211,17 +224,23 @@ export function PortfolioCarousel3D() {
 
               <div className="flex flex-col gap-2.5 pt-2">
                 <Link
-                  href={`/portfolio/${current.slug}`}
+                  href={`/portfolio/${current.slug}/live`}
                   className="btn-teranova-gradient inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold"
                 >
-                  Inspect Case Study
+                  Launch Live Website
                   <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href={`/portfolio/${current.slug}`}
+                  className="btn-gold-glass inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-medium text-[#FFF1C6]"
+                >
+                  Inspect Case Study
                 </Link>
                 <Link
                   href={`/contact?package=${encodeURIComponent(
                     `Custom website inspired by ${current.name}`
                   )}`}
-                  className="btn-gold-glass inline-flex items-center justify-center rounded-full px-5 py-2.5 text-xs font-medium"
+                  className="rounded-full border border-[#F5F7FF]/15 bg-[#081024]/80 px-5 py-2 text-center text-xs font-medium text-[#D8DEE8] hover:border-[#00D9FF] hover:text-white"
                 >
                   Request Similar Build
                 </Link>

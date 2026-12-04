@@ -11,8 +11,8 @@ import {
   Minus,
   Plus,
   Snowflake,
-  Wind,
 } from "lucide-react";
+import { DemoBrandFooter, DemoBrandLogo } from "@/components/portfolio-demos/DemoBrandChrome";
 
 const CARE_PLANS = [
   {
@@ -45,19 +45,7 @@ export function PrimeFlowHvacDemoSite() {
       {/* Climate Engineering Navbar */}
       <header className="sticky top-[49px] z-30 border-b border-cyan-400/15 bg-[#060B15]/94 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/40 bg-cyan-500/15 text-[#00D9FF]">
-              <Wind className="h-5 w-5" />
-            </span>
-            <div>
-              <div className="font-display text-base font-bold text-white">
-                PrimeFlow <span className="text-[#00D9FF]">HVAC</span>
-              </div>
-              <div className="font-mono text-[9px] tracking-[0.2em] text-[#94A3B8] uppercase">
-                Smart Climate Engineering
-              </div>
-            </div>
-          </div>
+          <DemoBrandLogo slug="primeflow-hvac" size="md" theme="dark" />
 
           <nav className="hidden items-center gap-6 text-xs font-medium text-[#CBD5E1] md:flex">
             <a href="#pf-dispatch" className="hover:text-[#00D9FF]">Service &amp; Quotes</a>
@@ -319,9 +307,7 @@ export function PrimeFlowHvacDemoSite() {
         </div>
       </section>
 
-      <footer className="border-t border-white/10 bg-[#04070E] py-8 text-center text-xs text-[#64748B]">
-        PrimeFlow HVAC — Original Interactive Website Concept Designed &amp; Engineered by TeraNova Infotech.
-      </footer>
+      <DemoBrandFooter slug="primeflow-hvac" />
     </div>
   );
 }
