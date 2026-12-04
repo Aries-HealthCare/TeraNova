@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CheckCircle2, Cpu } from "lucide-react";
+import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
-import { ServicesHeroStage } from "@/components/sections/ServicesHeroStage";
-import { Ambient3DParticles } from "@/components/three/SceneWrappers";
+import { ServicesPremiumHero } from "@/components/sections/ServicesPremiumHero";
 import { servicesData } from "@/data/services";
 import { siteConfig } from "@/config/site";
 
@@ -26,95 +24,8 @@ export const metadata: Metadata = {
 export default function ServicesIndexPage() {
   return (
     <div className="bg-[#05070D]">
-      {/* Photorealistic Hardware & Optical-Glass Engineering Sanctuary Hero */}
-      <section className="relative flex min-h-[86svh] flex-col justify-center overflow-hidden pt-28 pb-16 lg:pt-32">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0"
-        >
-          <Image
-            src="/images/scenes/services-engineering-gold.webp"
-            alt="Floating brushed-titanium laptop, gold-bezel smartphone and transparent optical-glass UI architecture panels suspended above a dark marble stage"
-            fill
-            priority
-            fetchPriority="high"
-            unoptimized
-            sizes="100vw"
-            className="hidden object-cover object-right md:block"
-          />
-          <Image
-            src="/images/scenes/mobile/services-engineering-gold.webp"
-            alt="Floating brushed-titanium laptop and optical-glass architecture panels"
-            fill
-            priority
-            fetchPriority="high"
-            unoptimized
-            sizes="100vw"
-            className="object-cover object-center md:hidden"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#05070D]/92 via-[#05070D]/45 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#05070D] to-transparent" />
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1]"
-        >
-          <Ambient3DParticles variant="about" />
-        </div>
-
-        <div className="relative z-10 mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="max-w-xl lg:col-span-6">
-              <div className="inline-flex items-center gap-3">
-                <span className="gold-icon-tile inline-flex h-7 w-7 items-center justify-center rounded-lg">
-                  <Cpu className="h-3.5 w-3.5 text-[#FFD36A]" />
-                </span>
-                <span className="font-mono text-xs font-semibold tracking-[0.26em] text-[#F5D58A] uppercase">
-                  What We Develop · 10 Disciplines
-                </span>
-              </div>
-
-              <h1 className="mt-4 font-display text-4xl font-bold tracking-[-0.03em] text-[#F5F7FF] sm:text-5xl lg:text-[3.55rem] lg:leading-[1.05]">
-                Digital Engineering Built for{" "}
-                <span className="text-gradient-signature block">
-                  Long-Term Value.
-                </span>
-              </h1>
-
-              <p className="mt-4 text-sm leading-relaxed text-[#D8DEE8]/92 sm:text-base">
-                Every service below represents a dedicated engineering discipline
-                delivered with clean TypeScript architecture, photorealistic craft
-                and clear written scope. Looking for business-outcome ecosystems?{" "}
-                <Link href="/solutions" className="text-[#FFD36A] underline">
-                  Explore Solutions →
-                </Link>
-              </p>
-
-              <div className="mt-7 flex flex-wrap gap-3.5">
-                <a
-                  href="#service-directory"
-                  className="btn-teranova-gradient gold-light-sweep inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold"
-                >
-                  Explore All 10 Services
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-                <Link
-                  href="/contact"
-                  className="btn-gold-glass inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium"
-                >
-                  Request Fixed Scope
-                </Link>
-              </div>
-            </div>
-
-            {/* Interactive 3D Exhibition Stage (circular-podium.glb + hinged laptop, tablet & smartphone) */}
-            <div className="lg:col-span-6">
-              <ServicesHeroStage />
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Redesigned Luxury Editorial Hardware Sanctuary Hero */}
+      <ServicesPremiumHero />
 
       {/* Ten Gold-Rimmed Engineering Discipline Cards */}
       <section
