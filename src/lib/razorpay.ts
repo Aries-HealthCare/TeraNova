@@ -130,12 +130,17 @@ export function getRazorpayCredentials(): {
   webhookSecret: string;
   configured: boolean;
 } {
-  const keyId =
+  const rawKeyId =
     process.env.RAZORPAY_KEY_ID?.trim() ||
     process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim() ||
     "";
-  const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim() || "";
-  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || "";
+  const rawKeySecret = process.env.RAZORPAY_KEY_SECRET?.trim() || "";
+  const rawWebhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || "";
+
+  const keyId = rawKeyId.startsWith("REPLACE_") ? "" : rawKeyId;
+  const keySecret = rawKeySecret.startsWith("REPLACE_") ? "" : rawKeySecret;
+  const webhookSecret = rawWebhookSecret.startsWith("REPLACE_") ? "" : rawWebhookSecret;
+
   return {
     keyId,
     keySecret,
