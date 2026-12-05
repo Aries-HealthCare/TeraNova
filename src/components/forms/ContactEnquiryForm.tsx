@@ -12,19 +12,12 @@ import {
 } from "lucide-react";
 import { contactFormSchema } from "@/lib/validation";
 import { servicesData } from "@/data/services";
+import { ALL_ENQUIRY_COUNTRIES } from "@/data/markets";
 import { getWhatsAppUrl, siteConfig } from "@/config/site";
+import { getStoredAttribution, trackAnalyticsEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
-const COUNTRY_OPTIONS = [
-  "United Kingdom",
-  "United States",
-  "Canada",
-  "Australia",
-  "United Arab Emirates",
-  "Singapore",
-  "India",
-  "Other International",
-];
+const COUNTRY_OPTIONS = ALL_ENQUIRY_COUNTRIES;
 
 const BUDGET_RANGES = [
   "$999 – $2,499 USD (Business Launch)",
@@ -181,12 +174,14 @@ export function ContactEnquiryForm({
         body: JSON.stringify({
           ...formState,
           formRenderedAt: renderedAtRef.current,
+          attribution: getStoredAttribution(),
         }),
       });
 
       const data = (await response.json().catch(() => ({}))) as {
         ok?: boolean;
         leadId?: string;
+        qualificationStage?: string;
         message?: string;
         error?: string;
         code?: string;
@@ -204,6 +199,13 @@ export function ContactEnquiryForm({
         );
         return;
       }
+
+      // Fire confirmed conversion event ONLY after HTTP 201 backend confirmation (zero PII)
+      trackAnalyticsEvent("contact_submitted_confirmed", {
+        country: formState.country,
+        service_count: formState.requiredServices.length,
+        qualification_stage: data.qualificationStage ?? "New enquiry",
+      });
 
       setSuccessInfo({
         leadId: data.leadId ?? "RECEIVED",
@@ -692,6 +694,12 @@ export function ContactEnquiryForm({
           href={directWhatsAppHref}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() =>
+            trackAnalyticsEvent("whatsapp_click", {
+              source: "contact_form",
+              country: formState.country,
+            })
+          }
           className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#25D366]/45 bg-[#25D366]/12 px-4 py-2.5 text-xs font-medium text-[#A7F3D0] transition-colors hover:border-[#25D366] hover:bg-[#25D366]/20 hover:text-white"
         >
           <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#25D366]" />
@@ -699,6 +707,12 @@ export function ContactEnquiryForm({
         </a>
         <a
           href={directMailHref}
+          onClick={() =>
+            trackAnalyticsEvent("email_click", {
+              source: "contact_form",
+              country: formState.country,
+            })
+          }
           className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#D4AF37]/35 bg-[#070B1E]/85 px-4 py-2.5 text-xs font-medium text-[#FFF1C6] transition-colors hover:border-[#FFD36A] hover:text-white"
         >
           <Mail className="h-3.5 w-3.5 shrink-0 text-[#FFD36A]" />

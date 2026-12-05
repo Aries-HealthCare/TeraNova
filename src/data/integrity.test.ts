@@ -4,6 +4,9 @@ import path from "path";
 import { servicesData } from "@/data/services";
 import { industriesData } from "@/data/industries";
 import { portfolioProjects } from "@/data/portfolio";
+import { insightArticles } from "@/data/insights";
+import { freeToolsData } from "@/data/tools";
+import { qualifyLead } from "@/lib/lead-qualification";
 import { getWhatsAppUrl, siteConfig } from "@/config/site";
 import {
   globalMarkets,
@@ -33,18 +36,28 @@ describe("studio data integrity", () => {
     }
   });
 
-  it("contains 7 process steps, 7 global markets prioritized UK -> USA -> Canada, and 3 pricing packages", () => {
+  it("contains 7 process steps, 13 international markets with valid en-* hreflang, 8 insights, 3 tools, and 3 pricing packages", () => {
     expect(processSteps).toHaveLength(7);
-    expect(globalMarkets).toHaveLength(7);
-    expect(globalMarkets.map((m) => m.slug)).toEqual([
-      "uk",
-      "usa",
-      "canada",
-      "australia",
-      "uae",
-      "singapore",
-      "india",
-    ]);
+    expect(globalMarkets).toHaveLength(13);
+    const marketSlugs = new Set(globalMarkets.map((m) => m.slug));
+    expect(marketSlugs.size).toBe(13);
+    for (const market of globalMarkets) {
+      expect(market.hreflang).toMatch(/^en-[A-Z]{2}$/);
+    }
+    expect(insightArticles).toHaveLength(8);
+    expect(freeToolsData).toHaveLength(3);
+
+    const highPriority = qualifyLead({
+      kind: "contact",
+      country: "United States",
+      estimatedBudget: "$5,000 – $9,999 USD (Digital Transformation)",
+      projectDeadline: "Within 4 weeks",
+      requiredServices: ["3D and Interactive Websites"],
+      websiteUrl: "https://example.com",
+      requirementsLength: 150,
+    });
+    expect(highPriority.stage).toBe("High-priority opportunity");
+
     expect(siteConfig.contactPhone).toBe("+91-9372681410");
     expect(siteConfig.whatsappNumber).toBe("+91-9372681410");
     expect(siteConfig.contactEmail).toBe("teranova.digital@gmail.com");

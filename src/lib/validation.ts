@@ -47,10 +47,24 @@ const requiredUrlSchema = z
   )
   .transform((val) => (/^https?:\/\//i.test(val) ? val : `https://${val}`));
 
+const attributionSchema = z
+  .object({
+    landingPage: z.string().trim().max(250).optional().default(""),
+    referrer: z.string().trim().max(400).optional().default(""),
+    utmSource: z.string().trim().max(120).optional().default(""),
+    utmMedium: z.string().trim().max(120).optional().default(""),
+    utmCampaign: z.string().trim().max(160).optional().default(""),
+    utmContent: z.string().trim().max(160).optional().default(""),
+    utmTerm: z.string().trim().max(160).optional().default(""),
+    capturedAt: z.string().trim().max(60).optional().default(""),
+  })
+  .optional();
+
 const spamFields = {
   honeypot: z.string().max(0, "Spam submission detected").optional().default(""),
   formRenderedAt: z.number().optional(),
   turnstileToken: z.string().optional(),
+  attribution: attributionSchema,
 };
 
 export const auditFormSchema = z.object({

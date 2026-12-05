@@ -22,6 +22,7 @@ import { PortfolioInteractivePreview } from "@/components/sections/PortfolioInte
 import { ContactEnquiryForm } from "@/components/forms/ContactEnquiryForm";
 import { getPortfolioBySlug, portfolioProjects } from "@/data/portfolio";
 import { getWhatsAppUrl, siteConfig } from "@/config/site";
+import { absoluteUrl, buildBreadcrumbJsonLd, ENTITY_IDS } from "@/lib/seo";
 
 interface PortfolioDetailProps {
   params: Promise<{ slug: string }>;
@@ -78,8 +79,35 @@ export default async function PortfolioDetailPage({
     `Hi TeraNova Infotech, I just inspected the ${project.name} work study and want a custom website built to this standard (${project.startingPackage}).`
   );
 
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Portfolio", path: "/portfolio" },
+    { name: project.name, path: `/portfolio/${project.slug}` },
+  ]);
+
+  const creativeWorkJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: `${project.name} (Original Studio Concept)`,
+    description: project.summary,
+    url: absoluteUrl(`/portfolio/${project.slug}`),
+    image: absoluteUrl(project.image),
+    creator: {
+      "@id": ENTITY_IDS.organization,
+    },
+    about: project.industry,
+  };
+
   return (
     <div className="relative overflow-hidden bg-[#05070D] pt-28 pb-24 lg:pt-32">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(creativeWorkJsonLd) }}
+      />
       {/* Subtle Architectural Radiance */}
       <div
         aria-hidden="true"

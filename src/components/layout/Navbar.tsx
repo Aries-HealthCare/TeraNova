@@ -126,6 +126,9 @@ export function Navbar() {
       { label: "Solutions — Business Problems We Solve", href: "/solutions", group: "Pages" },
       { label: "Industries — 12 Sectors Served", href: "/industries", group: "Pages" },
       { label: "Portfolio — Digital Exhibition", href: "/portfolio", group: "Pages" },
+      { label: "International Markets Directory", href: "/markets", group: "Markets" },
+      { label: "Insights — Pricing & Engineering Guides", href: "/insights", group: "Resources" },
+      { label: "Free Tools — Cost Estimator & SEO Checklist", href: "/tools", group: "Resources" },
       { label: "Pricing & Packages", href: "/pricing", group: "Pages" },
       { label: "Partnership — White-Label Collaboration", href: "/partnership", group: "Pages" },
       { label: "Free Website Audit", href: "/audit", group: "Pages" },
@@ -532,6 +535,22 @@ export function Navbar() {
                 {isPartnershipActive && activeUnderline}
               </Link>
               <Link
+                href="/insights"
+                aria-current={pathname.startsWith("/insights") ? "page" : undefined}
+                className={navLinkClass(pathname.startsWith("/insights"))}
+              >
+                Insights
+                {pathname.startsWith("/insights") && activeUnderline}
+              </Link>
+              <Link
+                href="/tools"
+                aria-current={pathname.startsWith("/tools") ? "page" : undefined}
+                className={navLinkClass(pathname.startsWith("/tools"))}
+              >
+                Tools
+                {pathname.startsWith("/tools") && activeUnderline}
+              </Link>
+              <Link
                 href="/contact"
                 aria-current={pathname === "/contact" ? "page" : undefined}
                 className={navLinkClass(pathname === "/contact")}
@@ -742,6 +761,9 @@ export function Navbar() {
 
                 {[
                   { href: "/portfolio", label: "Portfolio" },
+                  { href: "/markets", label: "Global Markets" },
+                  { href: "/insights", label: "Insights & Guides" },
+                  { href: "/tools", label: "Free Cost & SEO Tools" },
                   { href: "/pricing", label: "Pricing" },
                   { href: "/partnership", label: "Partnership" },
                   { href: "/contact", label: "Contact" },

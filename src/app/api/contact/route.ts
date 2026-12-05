@@ -6,6 +6,10 @@ import {
   verifyAntiSpam,
 } from "@/lib/rate-limit";
 import { deliverLead } from "@/lib/lead-delivery";
+import {
+  checkDuplicateSubmission,
+  qualifyLead,
+} from "@/lib/lead-qualification";
 
 export async function POST(request: Request) {
   const clientIp = extractClientIp(request);
@@ -83,7 +87,30 @@ export async function POST(request: Request) {
     requirements,
     preferredCommunication,
     selectedPackage,
+    attribution,
   } = parsed.data;
+
+  if (checkDuplicateSubmission("contact", email, requirements)) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "DUPLICATE_SUBMISSION",
+        error:
+          "We already received this enquiry moments ago. Please wait before submitting again.",
+      },
+      { status: 409 }
+    );
+  }
+
+  const qualification = qualifyLead({
+    kind: "contact",
+    country,
+    estimatedBudget,
+    projectDeadline,
+    requiredServices,
+    websiteUrl,
+    requirementsLength: requirements.length,
+  });
 
   const outcome = await deliverLead("contact", {
     name,
@@ -97,6 +124,16 @@ export async function POST(request: Request) {
     preferredCommunication,
     selectedPackage: selectedPackage || "None pre-selected",
     requirements,
+    qualificationStage: qualification.stage,
+    qualificationScore: qualification.score,
+    qualificationSignals: qualification.signals,
+    conversionType: "project_enquiry",
+    landingPage: attribution?.landingPage || "unknown",
+    referrer: attribution?.referrer || "direct",
+    utmSource: attribution?.utmSource || "",
+    utmMedium: attribution?.utmMedium || "",
+    utmCampaign: attribution?.utmCampaign || "",
+    utmContent: attribution?.utmContent || "",
   });
 
   if (!outcome.configured) {
@@ -125,6 +162,7 @@ export async function POST(request: Request) {
     {
       ok: true,
       leadId: outcome.leadId,
+      qualificationStage: qualification.stage,
       message:
         "Your project enquiry has been logged. Our team will respond in writing via your selected communication channel with clear next steps.",
     },

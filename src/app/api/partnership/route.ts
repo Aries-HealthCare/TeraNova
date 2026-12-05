@@ -6,6 +6,10 @@ import {
   verifyAntiSpam,
 } from "@/lib/rate-limit";
 import { deliverLead } from "@/lib/lead-delivery";
+import {
+  checkDuplicateSubmission,
+  qualifyLead,
+} from "@/lib/lead-qualification";
 
 export async function POST(request: Request) {
   const clientIp = extractClientIp(request);
@@ -81,7 +85,29 @@ export async function POST(request: Request) {
     capabilitiesNeeded,
     preferredCommunication,
     notes,
+    attribution,
   } = parsed.data;
+
+  if (checkDuplicateSubmission("partnership", email, agencyName)) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "DUPLICATE_SUBMISSION",
+        error:
+          "We already received this agency partnership enquiry moments ago.",
+      },
+      { status: 409 }
+    );
+  }
+
+  const qualification = qualifyLead({
+    kind: "partnership",
+    country,
+    typicalMonthlyVolume,
+    requiredServices: capabilitiesNeeded,
+    websiteUrl: agencyWebsite,
+    requirementsLength: notes.length,
+  });
 
   const outcome = await deliverLead("partnership", {
     name,
@@ -93,6 +119,16 @@ export async function POST(request: Request) {
     capabilitiesNeeded,
     preferredCommunication,
     notes,
+    qualificationStage: qualification.stage,
+    qualificationScore: qualification.score,
+    qualificationSignals: qualification.signals,
+    conversionType: "agency_partnership",
+    landingPage: attribution?.landingPage || "unknown",
+    referrer: attribution?.referrer || "direct",
+    utmSource: attribution?.utmSource || "",
+    utmMedium: attribution?.utmMedium || "",
+    utmCampaign: attribution?.utmCampaign || "",
+    utmContent: attribution?.utmContent || "",
   });
 
   if (!outcome.configured) {
@@ -121,6 +157,7 @@ export async function POST(request: Request) {
     {
       ok: true,
       leadId: outcome.leadId,
+      qualificationStage: qualification.stage,
       message:
         "Your confidential partnership application has been received. We will follow up in writing to align on workflow and NDA details.",
     },

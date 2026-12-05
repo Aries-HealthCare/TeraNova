@@ -26,9 +26,13 @@ export async function generateMetadata({
 
   return {
     title: `${project.name} — Live Interactive Website Demo`,
-    description: `Experience the full interactive ${project.name} website demo built by ${siteConfig.brandName} for ${project.industry}.`,
+    description: `Experience the interactive ${project.name} concept website demo engineered by ${siteConfig.brandName} for ${project.industry}.`,
     alternates: {
-      canonical: `/portfolio/${project.slug}/live`,
+      canonical: `/portfolio/${project.slug}`,
+    },
+    robots: {
+      index: false,
+      follow: true,
     },
   };
 }

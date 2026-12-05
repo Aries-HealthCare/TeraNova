@@ -8,7 +8,14 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seo:audit": "node scripts/seo/validate-seo.mjs --mode=audit",
+    "seo:validate": "node scripts/seo/validate-seo.mjs --mode=validate",
+    "seo:links": "node scripts/seo/validate-seo.mjs --mode=links",
+    "seo:metadata": "node scripts/seo/validate-seo.mjs --mode=metadata",
+    "seo:sitemap": "node scripts/seo/validate-seo.mjs --mode=sitemap",
+    "seo:schema": "node scripts/seo/validate-seo.mjs --mode=schema",
+    "seo:hreflang": "node scripts/seo/validate-seo.mjs --mode=hreflang"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

@@ -1,5 +1,35 @@
 import type { NextConfig } from "next";
 
+const isPreview =
+  process.env.VERCEL_ENV === "preview" ||
+  process.env.VERCEL_ENV === "development";
+
+const hasGa4 = Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim());
+const hasClarity = Boolean(process.env.NEXT_PUBLIC_CLARITY_ID?.trim());
+
+const scriptSrcDomains = [
+  "'self'",
+  "'unsafe-inline'",
+  "'unsafe-eval'",
+  "https://challenges.cloudflare.com",
+  ...(hasGa4 ? ["https://www.googletagmanager.com"] : []),
+  ...(hasClarity ? ["https://www.clarity.ms"] : []),
+];
+
+const connectSrcDomains = [
+  "'self'",
+  "blob:",
+  "data:",
+  "https://challenges.cloudflare.com",
+  ...(hasGa4
+    ? [
+        "https://www.google-analytics.com",
+        "https://region1.google-analytics.com",
+      ]
+    : []),
+  ...(hasClarity ? ["https://www.clarity.ms", "https://*.clarity.ms"] : []),
+];
+
 const securityHeaders = [
   {
     key: "X-DNS-Prefetch-Control",
@@ -29,17 +59,25 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com",
+      `script-src ${scriptSrcDomains.join(" ")}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
-      "connect-src 'self' blob: data: https://challenges.cloudflare.com",
+      `connect-src ${connectSrcDomains.join(" ")}`,
       "frame-src https://challenges.cloudflare.com",
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",
     ].join("; "),
   },
+  ...(isPreview
+    ? [
+        {
+          key: "X-Robots-Tag",
+          value: "noindex, nofollow",
+        },
+      ]
+    : []),
 ];
 
 const nextConfig: NextConfig = {

@@ -73,6 +73,13 @@ export function Footer() {
                 >
                   {siteConfig.contactEmail}
                 </a>
+                <Link
+                  href="/markets"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#00D9FF]/35 bg-[#00D9FF]/10 px-2.5 py-1 text-xs font-medium text-[#00D9FF] transition-colors hover:border-[#00D9FF] hover:text-white"
+                >
+                  All Markets
+                  <ArrowUpRight className="h-3 w-3" />
+                </Link>
               </div>
             </div>
 
@@ -95,6 +102,13 @@ export function Footer() {
                     {market.shortLabel}
                   </Link>
                 ))}
+                <Link
+                  href="/markets"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#00D9FF]/35 bg-[#00D9FF]/10 px-2.5 py-1 text-xs font-medium text-[#00D9FF] transition-colors hover:border-[#00D9FF] hover:text-white"
+                >
+                  All Markets
+                  <ArrowUpRight className="h-3 w-3" />
+                </Link>
               </div>
             </div>
 
@@ -215,6 +229,30 @@ export function Footer() {
                   className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
                 >
                   Partnership Programme
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/insights"
+                  className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
+                >
+                  Insights &amp; Guides
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/tools"
+                  className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
+                >
+                  Free SEO &amp; Cost Tools
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/markets"
+                  className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
+                >
+                  Global Markets
                 </Link>
               </li>
               <li>

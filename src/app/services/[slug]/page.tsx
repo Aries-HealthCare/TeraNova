@@ -5,6 +5,11 @@ import { ArrowLeft, ArrowUpRight, CheckCircle2, Code2, Sparkles } from "lucide-r
 import { getServiceBySlug, servicesData } from "@/data/services";
 import { getPortfolioBySlug } from "@/data/portfolio";
 import { siteConfig } from "@/config/site";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildServiceJsonLd,
+} from "@/lib/seo";
 
 interface ServicePageProps {
   params: Promise<{ slug: string }>;
@@ -44,19 +49,22 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
     .map((s) => getPortfolioBySlug(s))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
-  const serviceJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Service",
+  const serviceJsonLd = buildServiceJsonLd({
     name: service.title,
     description: service.heroDescription,
-    provider: {
-      "@type": "Organization",
-      name: siteConfig.brandName,
-      url: siteConfig.url,
-    },
-    areaServed: siteConfig.targetMarkets,
-    url: `${siteConfig.url}/services/${service.slug}`,
-  };
+    path: `/services/${service.slug}`,
+    serviceTypes: service.deliverables,
+    startingPriceUsd: 999,
+  });
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Services", path: "/services" },
+    { name: service.title, path: `/services/${service.slug}` },
+  ]);
+
+  const faqJsonLd =
+    service.faqs.length > 0 ? buildFaqJsonLd(service.faqs) : null;
 
   return (
     <div className="bg-hero-cosmos pt-32 pb-24">
@@ -64,6 +72,16 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      )}
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Link
@@ -95,10 +113,16 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
               <ArrowUpRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/#website-audit"
+              href="/audit"
               className="inline-flex items-center gap-2 rounded-xl border border-[#F5F7FF]/16 bg-[#0B1224] px-5 py-3.5 text-sm font-medium text-[#F5F7FF] hover:border-[#00D9FF]/45"
             >
               Get Free Website Audit
+            </Link>
+            <Link
+              href="/tools/website-cost-estimator"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#D4AF37]/35 bg-[#081326] px-5 py-3.5 text-sm font-medium text-[#FFF1C6] hover:border-[#FFD36A]"
+            >
+              Estimate Project Cost
             </Link>
           </div>
         </header>

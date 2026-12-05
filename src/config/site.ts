@@ -24,7 +24,7 @@ export const siteConfig = {
   shortName: "TeraNova",
   tagline: "Engineering the Future of Digital Experiences.",
   positioning:
-    "Independent international digital technology studio delivering high-converting websites, interactive 3D web experiences, full-stack software and AI automation for businesses across the UK, USA, Canada, Australia, UAE, Singapore and India.",
+    "Remote-first international digital technology studio delivering high-converting websites, cinematic 3D web experiences, full-stack software and AI automation for businesses across the USA, UK, Canada, Australia, UAE, Singapore, Europe and global markets.",
   url: cleanUrl(process.env.NEXT_PUBLIC_SITE_URL) ?? "https://tera-nova-alpha.vercel.app",
   contactEmail:
     process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "teranova.digital@gmail.com",
@@ -32,17 +32,40 @@ export const siteConfig = {
   contactPhoneHref: "tel:+919372681410",
   whatsappNumber: "+91-9372681410",
   whatsappDigits: "919372681410",
-  deliveryModel: "Remote-first international delivery · UK · USA · Canada & Global",
-  priorityMarkets: ["United Kingdom", "United States", "Canada"],
-  targetMarkets: [
-    "United Kingdom",
+  deliveryModel: "Remote-first international delivery · USA · UK · Canada · Europe · APAC",
+  priorityMarkets: [
     "United States",
+    "United Kingdom",
     "Canada",
     "Australia",
     "United Arab Emirates",
     "Singapore",
+    "New Zealand",
+    "Ireland",
+    "Switzerland",
+    "Netherlands",
+    "Germany",
+    "Saudi Arabia",
+  ],
+  targetMarkets: [
+    "United States",
+    "United Kingdom",
+    "Canada",
+    "Australia",
+    "United Arab Emirates",
+    "Singapore",
+    "New Zealand",
+    "Ireland",
+    "Switzerland",
+    "Netherlands",
+    "Germany",
+    "Saudi Arabia",
     "India",
   ],
+  verification: {
+    google: process.env.NEXT_PUBLIC_GSC_VERIFICATION?.trim() || undefined,
+    bing: process.env.NEXT_PUBLIC_BING_VERIFICATION?.trim() || undefined,
+  },
   get socialLinks(): SocialLink[] {
     const candidates: Array<{
       label: string;

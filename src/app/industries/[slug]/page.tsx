@@ -8,6 +8,11 @@ import { getIndustryBySlug, industriesData } from "@/data/industries";
 import { getServiceBySlug } from "@/data/services";
 import { getPortfolioBySlug } from "@/data/portfolio";
 import { siteConfig } from "@/config/site";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildServiceJsonLd,
+} from "@/lib/seo";
 
 interface IndustryPageProps {
   params: Promise<{ slug: string }>;
@@ -56,8 +61,51 @@ export default async function IndustryDetailPage({ params }: IndustryPageProps) 
     ? getPortfolioBySlug(industry.relatedConceptSlug)
     : undefined;
 
+  const industryFaqs = [
+    {
+      question: `How long does a custom ${industry.shortName} website take to build?`,
+      answer: `Focused Business Launch sites ($999 USD) typically launch in 2–3 weeks, while multi-page conversion builds with booking, CRM sync or interactive 3D visuals follow a fixed milestone schedule agreed in writing before engineering begins.`,
+    },
+    {
+      question: `Can TeraNova integrate industry-specific booking, CRM or AI lead qualification for ${industry.name}?`,
+      answer: `Yes. We architect validated enquiry forms, automated CRM webhooks, appointment or quote funnels and scoped AI triage workflows tailored to how ${industry.shortName} customers enquire.`,
+    },
+    {
+      question: `Do you serve ${industry.shortName} businesses internationally?`,
+      answer: `Yes. As a remote-first international technology studio, we deliver custom websites and digital systems for ${industry.shortName} teams across the USA, UK, Canada, Australia, UAE, Singapore, Europe and global markets.`,
+    },
+  ];
+
+  const serviceJsonLd = buildServiceJsonLd({
+    name: `${industry.name} Website & Digital Solutions`,
+    description: `${industry.tagline} ${industry.summary}`,
+    path: `/industries/${industry.slug}`,
+    serviceTypes: industry.keyCapabilities,
+    startingPriceUsd: 999,
+  });
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Industries", path: "/industries" },
+    { name: industry.name, path: `/industries/${industry.slug}` },
+  ]);
+
+  const faqJsonLd = buildFaqJsonLd(industryFaqs);
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#05070D] pt-28 pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       {/* Subtle sector ambient aura */}
       <div
         aria-hidden="true"
@@ -235,6 +283,42 @@ export default async function IndustryDetailPage({ params }: IndustryPageProps) 
             </Link>
           </section>
         )}
+
+        {/* Industry Pricing Guidance & FAQs */}
+        <section className="gold-glass-card mt-10 rounded-3xl p-7">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <span className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[#FFD36A] uppercase">
+                Transparent Investment &amp; Answers
+              </span>
+              <h2 className="mt-1 font-display text-2xl font-semibold text-[#F5F7FF]">
+                {industry.shortName} Website FAQs
+              </h2>
+            </div>
+            <Link
+              href="/tools/website-cost-estimator"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00D9FF] hover:underline"
+            >
+              Calculate {industry.shortName} Project Cost
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {industryFaqs.map((faq) => (
+              <div
+                key={faq.question}
+                className="rounded-2xl border border-[#F5F7FF]/10 bg-[#05070D]/80 p-5"
+              >
+                <h3 className="font-display text-sm font-semibold text-white">
+                  {faq.question}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#C5CEE0]">
+                  {faq.answer}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* Smooth Prev / Next Industry Sector Transitions */}
         <nav

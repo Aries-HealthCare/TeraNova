@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  AlertTriangle,
   ArrowRight,
+  ArrowUpRight,
   CheckCircle2,
   Clock,
   Globe2,
@@ -16,12 +18,17 @@ import {
 import { ContactEnquiryForm } from "@/components/forms/ContactEnquiryForm";
 import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
 import { getWhatsAppUrl, siteConfig } from "@/config/site";
+import { getMarketBySlug, globalMarkets } from "@/data/markets";
+import { pricingTiers } from "@/data/site-content";
+import { getServiceBySlug, servicesData } from "@/data/services";
+import { getIndustryBySlug } from "@/data/industries";
+import { portfolioProjects } from "@/data/portfolio";
 import {
-  getMarketBySlug,
-  globalMarkets,
-  pricingTiers,
-} from "@/data/site-content";
-import { servicesData } from "@/data/services";
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildMarketHreflangMap,
+  buildServiceJsonLd,
+} from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 interface MarketPageProps {
@@ -30,15 +37,6 @@ interface MarketPageProps {
 
 export function generateStaticParams() {
   return globalMarkets.map((market) => ({ slug: market.slug }));
-}
-
-function buildHreflangMap(): Record<string, string> {
-  const languages: Record<string, string> = {};
-  for (const market of globalMarkets) {
-    languages[market.hreflang] = `${siteConfig.url}/markets/${market.slug}`;
-  }
-  languages["x-default"] = `${siteConfig.url}/markets/uk`;
-  return languages;
 }
 
 export async function generateMetadata({
@@ -52,10 +50,9 @@ export async function generateMetadata({
   return {
     title: market.seoTitle,
     description: market.seoDescription,
-    keywords: market.keywords,
     alternates: {
       canonical: canonicalPath,
-      languages: buildHreflangMap(),
+      languages: buildMarketHreflangMap(),
     },
     openGraph: {
       type: "website",
@@ -69,7 +66,7 @@ export async function generateMetadata({
           url: "/images/brand/teranova-og.jpg",
           width: 1200,
           height: 630,
-          alt: `${siteConfig.brandName} — ${market.name} digital technology studio`,
+          alt: `${siteConfig.brandName} — ${market.name} remote digital technology studio`,
         },
       ],
     },
@@ -92,72 +89,74 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
     `${market.name} Project Enquiry — TeraNova Infotech`
   )}`;
 
-  const professionalServiceJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    name: `${siteConfig.brandName} — ${market.name}`,
-    url: `${siteConfig.url}/markets/${market.slug}`,
-    description: market.seoDescription,
-    telephone: siteConfig.contactPhone,
-    email: siteConfig.contactEmail,
-    priceRange: "$999 - $10,000+ USD",
-    areaServed: {
-      "@type": "Country",
-      name: market.name,
-    },
-    serviceType: market.topServices,
-    contactPoint: [
-      {
-        "@type": "ContactPoint",
-        telephone: siteConfig.contactPhone,
-        email: siteConfig.contactEmail,
-        contactType: "sales",
-        areaServed: market.countryCode,
-        availableLanguage: ["English"],
-      },
-    ],
-  };
+  const linkedServices = market.recommendedServiceSlugs
+    .map((s) => getServiceBySlug(s))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: market.faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.answer,
-      },
-    })),
-  };
+  const linkedIndustries = market.recommendedIndustrySlugs
+    .map((s) => getIndustryBySlug(s))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+  // Accurate Service + BreadcrumbList + FAQPage schema (no LocalBusiness/ProfessionalService implying a fake local office)
+  const serviceJsonLd = buildServiceJsonLd({
+    name: `${siteConfig.brandName} — ${market.name} Web, 3D & AI Engineering`,
+    description: market.seoDescription,
+    path: `/markets/${market.slug}`,
+    serviceTypes: market.topServices,
+    areaServedCountries: [market.name],
+    startingPriceUsd: 999,
+  });
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "International Markets", path: "/markets" },
+    { name: market.name, path: `/markets/${market.slug}` },
+  ]);
+
+  const faqJsonLd = buildFaqJsonLd(market.faqs);
 
   return (
     <div className="relative overflow-hidden bg-[#05070D] pt-28 pb-24 lg:pt-32">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(professionalServiceJsonLd),
-        }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqJsonLd),
-        }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
-      {/* Ambient Atmospheric Radiance */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_42%_at_22%_12%,rgba(0,217,255,0.14),transparent_68%),radial-gradient(ellipse_55%_40%_at_80%_18%,rgba(212,175,55,0.14),transparent_68%)]"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Market Switcher Bar (UK -> USA -> Canada First) */}
+        {/* Visible Breadcrumb */}
+        <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-xs text-[#A4AEC4]">
+          <Link href="/" className="hover:text-[#FFD36A]">
+            Home
+          </Link>
+          <span>/</span>
+          <Link href="/markets" className="hover:text-[#FFD36A]">
+            International Markets
+          </Link>
+          <span>/</span>
+          <span className="text-[#FFF1C6]">{market.name}</span>
+        </nav>
+
+        {/* Visible International Market Selector Bar */}
         <div className="mb-8 flex flex-wrap items-center gap-2">
-          <span className="mr-1 font-mono text-[10px] font-semibold tracking-[0.2em] text-[#FFD36A] uppercase">
-            Markets:
-          </span>
+          <Link
+            href="/markets"
+            className="mr-1 font-mono text-[10px] font-semibold tracking-[0.2em] text-[#FFD36A] uppercase hover:text-white"
+          >
+            All Markets:
+          </Link>
           {globalMarkets.map((item) => {
             const active = item.slug === market.slug;
             return (
@@ -186,7 +185,7 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
             <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#081326]/85 px-4 py-1.5">
               <Sparkles className="h-3.5 w-3.5 text-[#FFD36A]" />
               <span className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#FFF1C6] uppercase">
-                {market.priorityTier} · {market.name} ({market.timezone})
+                Remote-First Studio · Serving {market.name} ({market.timezone})
               </span>
             </div>
 
@@ -198,24 +197,24 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
               {market.leadHook}
             </p>
 
-            {/* Instant 3-Channel Direct Lead CTAs */}
+            {/* Primary Written & Direct Enquiry CTAs */}
             <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                href="/audit"
+                className="btn-teranova-gradient inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold"
+              >
+                Get Free Website Audit
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+
               <a
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-teranova-gradient inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold"
-              >
-                <MessageCircle className="h-4 w-4" />
-                WhatsApp {siteConfig.whatsappNumber}
-              </a>
-
-              <a
-                href={siteConfig.contactPhoneHref}
                 className="btn-gold-glass inline-flex items-center gap-2 rounded-full px-5 py-3.5 text-sm font-medium text-[#FFF1C6]"
               >
-                <Phone className="h-4 w-4 text-[#FFD36A]" />
-                Call {siteConfig.contactPhone}
+                <MessageCircle className="h-4 w-4 text-[#25D366]" />
+                WhatsApp Studio
               </a>
 
               <a
@@ -223,16 +222,24 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
                 className="inline-flex items-center gap-2 rounded-full border border-[#F5F7FF]/20 bg-[#081326]/80 px-5 py-3.5 text-sm font-medium text-[#F5F7FF] transition-colors hover:border-[#00D9FF]/60"
               >
                 <Mail className="h-4 w-4 text-[#00D9FF]" />
-                {siteConfig.contactEmail}
+                Email Brief
+              </a>
+
+              <a
+                href={siteConfig.contactPhoneHref}
+                className="inline-flex items-center gap-2 rounded-full border border-[#F5F7FF]/15 bg-[#050814]/80 px-4 py-3.5 text-xs font-medium text-[#A4AEC4] hover:border-[#FFD36A]/50 hover:text-white"
+              >
+                <Phone className="h-3.5 w-3.5 text-[#FFD36A]" />
+                {siteConfig.contactPhone}
               </a>
             </div>
 
-            {/* Key Regional Readiness Cards */}
+            {/* Timezone & Regional Readiness Cards */}
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               <div className="gold-glass-card rounded-2xl p-4">
                 <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-[#FFD36A] uppercase">
                   <Clock className="h-3.5 w-3.5" />
-                  Timezone Overlap
+                  Time-Zone Compatibility
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-[#E2E8F8]">
                   {market.overlapWindow}
@@ -242,12 +249,31 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
               <div className="gold-glass-card rounded-2xl p-4">
                 <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-[#00D9FF] uppercase">
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  Regional Standards
+                  Regional Standards &amp; Billing
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-[#E2E8F8]">
                   {market.complianceNote}
                 </p>
               </div>
+            </div>
+
+            {/* Market-Specific Commercial Problems We Solve */}
+            <div className="mt-6 rounded-2xl border border-[#D4AF37]/25 bg-[#081326]/75 p-5">
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#FFD36A] uppercase">
+                <AlertTriangle className="h-3.5 w-3.5" />
+                Challenges We Solve for {market.name} Teams
+              </div>
+              <ul className="mt-3 space-y-2.5">
+                {market.businessProblems.map((problem) => (
+                  <li
+                    key={problem}
+                    className="flex items-start gap-2.5 text-xs leading-relaxed text-[#E2E8F8]"
+                  >
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#00D9FF]" />
+                    <span>{problem}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             {/* Cities Served Remotely */}
@@ -258,7 +284,7 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
                   Remote Delivery Coverage Across {market.name}
                 </div>
                 <span className="font-mono text-[10px] text-[#A4AEC4]">
-                  Remote-first studio · No local office overhead
+                  Remote-first studio · No physical local office claimed
                 </span>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -277,12 +303,12 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
             </div>
           </div>
 
-          {/* Right: Pre-Localized Lead Form */}
+          {/* Right: Pre-Localized Written Project Enquiry Form */}
           <div className="lg:col-span-5">
             <div className="gold-hero-panel gold-star-flare rounded-3xl p-1">
               <div className="px-5 pt-5 pb-1 sm:px-6">
                 <div className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[#00D9FF] uppercase">
-                  Direct {market.shortLabel} Project Desk
+                  Written {market.shortLabel} Project Desk
                 </div>
                 <h2 className="mt-1 font-display text-2xl font-bold text-white">
                   Request Your{" "}
@@ -291,8 +317,8 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
                   </span>
                 </h2>
                 <p className="mt-1 text-xs text-[#C5CEE0]">
-                  Get a structured scope, timeline and fixed USD quotation — or
-                  dispatch straight to WhatsApp ({siteConfig.whatsappNumber}).
+                  Receive a structured written scope, milestone schedule and fixed
+                  USD quotation — no forced sales calls.
                 </p>
               </div>
               <ContactEnquiryForm initialCountry={market.name} compact />
@@ -322,7 +348,8 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {market.topServices.map((serviceName, idx) => {
-              const linked = servicesData[idx] ?? servicesData[0];
+              const linked =
+                linkedServices[idx] ?? servicesData[idx] ?? servicesData[0];
               return (
                 <Interactive3DCard key={serviceName} maxTilt={6} className="rounded-2xl">
                   <Link
@@ -353,6 +380,67 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
           </div>
         </section>
 
+        {/* Industry Opportunities & Portfolio Concepts */}
+        <section className="mt-20 border-t border-[#D4AF37]/20 pt-16">
+          <div className="grid gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <span className="font-mono text-xs font-semibold tracking-[0.22em] text-[#00D9FF] uppercase">
+                High-Demand {market.shortLabel} Sectors
+              </span>
+              <h2 className="mt-2 font-display text-2xl font-bold text-white">
+                Industry-Specific Solutions
+              </h2>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {linkedIndustries.map((ind) => (
+                  <Link
+                    key={ind.slug}
+                    href={`/industries/${ind.slug}`}
+                    className="gold-glass-card group rounded-2xl p-4 transition-colors hover:border-[#FFD36A]/70"
+                  >
+                    <div className="font-mono text-[10px] text-[#FFD36A] uppercase">
+                      {ind.category}
+                    </div>
+                    <div className="mt-1 font-display text-sm font-bold text-white group-hover:text-[#00D9FF]">
+                      {ind.name}
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-xs text-[#A4AEC4]">
+                      {ind.tagline}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <span className="font-mono text-xs font-semibold tracking-[0.22em] text-[#FFD36A] uppercase">
+                Original Studio Demonstrations
+              </span>
+              <h2 className="mt-2 font-display text-2xl font-bold text-white">
+                Interactive Portfolio Concepts
+              </h2>
+              <div className="mt-5 space-y-3">
+                {portfolioProjects.slice(0, 3).map((project) => (
+                  <Link
+                    key={project.slug}
+                    href={`/portfolio/${project.slug}`}
+                    className="gold-glass-card group flex items-center justify-between gap-4 rounded-2xl p-4 transition-colors hover:border-[#00D9FF]/65"
+                  >
+                    <div>
+                      <div className="font-mono text-[10px] text-[#00D9FF] uppercase">
+                        {project.conceptBadge} · {project.industry}
+                      </div>
+                      <div className="mt-1 font-display text-sm font-bold text-white group-hover:text-[#FFF1C6]">
+                        {project.name}
+                      </div>
+                    </div>
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-[#FFD36A]" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Transparent USD Pricing Snapshot */}
         <section className="mt-20 border-t border-[#D4AF37]/20 pt-16">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -361,14 +449,14 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
                 Transparent Fixed Pricing
               </span>
               <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
-                Clear Packages for {market.name} Clients
+                Clear USD Packages for {market.name} Clients
               </h2>
             </div>
             <Link
-              href="/audit"
+              href="/tools/website-cost-estimator"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-[#FFD36A] hover:underline"
             >
-              Or Request a Free Written Website Audit
+              Use Interactive Website Cost Estimator
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -421,17 +509,6 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
                     {tier.ctaLabel}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
-                  <a
-                    href={getWhatsAppUrl(
-                      `Hi TeraNova Infotech, I am based in ${market.name} and interested in ${tier.name} (${tier.priceLabel}).`
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#F5F7FF]/15 py-2 text-xs text-[#E2E8F8] hover:border-[#25D366]/60 hover:text-white"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5 text-[#25D366]" />
-                    Ask on WhatsApp
-                  </a>
                 </div>
               </div>
             ))}

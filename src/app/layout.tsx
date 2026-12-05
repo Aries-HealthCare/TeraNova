@@ -10,8 +10,9 @@ import { Footer } from "@/components/layout/Footer";
 import { GlobalAnimatedBackdrop } from "@/components/ui/GlobalAnimatedBackdrop";
 import { ScrollProgressRail } from "@/components/ui/ScrollProgressRail";
 import { FloatingLeadDock } from "@/components/ui/FloatingLeadDock";
+import { AnalyticsConsentManager } from "@/components/analytics/AnalyticsConsentManager";
 import { siteConfig } from "@/config/site";
-import { globalMarkets } from "@/data/site-content";
+import { buildOrganizationGraphJsonLd, isPreviewDeployment } from "@/lib/seo";
 
 export const viewport: Viewport = {
   themeColor: "#05070D",
@@ -19,41 +20,23 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const previewNoIndex = isPreviewDeployment();
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.brandName} — 3D Web, Next.js & AI Automation Studio (UK, USA, Canada & Global)`,
+    default: `${siteConfig.brandName} — International 3D Web, Next.js & AI Automation Studio`,
     template: `%s | ${siteConfig.brandName}`,
   },
   description: siteConfig.positioning,
-  keywords: [
-    "web development agency UK",
-    "custom website design USA",
-    "Next.js agency Canada",
-    "3D interactive website development",
-    "AI business automation studio",
-    "white label web development UK USA Canada",
-    "web development Australia UAE Singapore India",
-    "TeraNova Infotech",
-  ],
   applicationName: siteConfig.brandName,
-  alternates: {
-    canonical: "/",
-    languages: {
-      "en-GB": `${siteConfig.url}/markets/uk`,
-      "en-US": `${siteConfig.url}/markets/usa`,
-      "en-CA": `${siteConfig.url}/markets/canada`,
-      "en-AU": `${siteConfig.url}/markets/australia`,
-      "en-AE": `${siteConfig.url}/markets/uae`,
-      "en-SG": `${siteConfig.url}/markets/singapore`,
-      "en-IN": `${siteConfig.url}/markets/india`,
-      "x-default": siteConfig.url,
-    },
-  },
+  // NOTE: Do NOT set alternates.canonical or alternates.languages at the root layout level.
+  // Each indexable page declares its own exact canonical, and only the `/markets` cluster
+  // declares reciprocal international `en-<REGION>` hreflang alternates.
   openGraph: {
     type: "website",
-    locale: "en_GB",
-    alternateLocale: ["en_US", "en_CA", "en_AU", "en_SG", "en_IN"],
+    locale: "en_US",
+    alternateLocale: ["en_GB", "en_CA", "en_AU", "en_SG", "en_NZ", "en_IE"],
     url: siteConfig.url,
     siteName: siteConfig.brandName,
     title: `${siteConfig.brandName} — ${siteConfig.tagline}`,
@@ -63,7 +46,7 @@ export const metadata: Metadata = {
         url: "/images/brand/teranova-og.jpg",
         width: 1200,
         height: 630,
-        alt: "TeraNova Infotech official metallic silver and gold TN shield brand mark",
+        alt: "TeraNova Infotech metallic silver and gold TN shield brand emblem",
       },
     ],
   },
@@ -73,10 +56,34 @@ export const metadata: Metadata = {
     description: siteConfig.positioning,
     images: ["/images/brand/teranova-og.jpg"],
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  ...(siteConfig.verification.google || siteConfig.verification.bing
+    ? {
+        verification: {
+          ...(siteConfig.verification.google
+            ? { google: siteConfig.verification.google }
+            : {}),
+          ...(siteConfig.verification.bing
+            ? { other: { "msvalidate.01": siteConfig.verification.bing } }
+            : {}),
+        },
+      }
+    : {}),
+  robots: previewNoIndex
+    ? {
+        index: false,
+        follow: false,
+      }
+    : {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          "max-image-preview": "large",
+          "max-snippet": -1,
+          "max-video-preview": -1,
+        },
+      },
 };
 
 export default function RootLayout({
@@ -84,35 +91,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const sameAs = siteConfig.socialLinks.map((s) => s.href);
-  const organizationJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: siteConfig.brandName,
-    url: siteConfig.url,
-    logo: `${siteConfig.url}/images/brand/tn-shield-mark.png`,
-    slogan: siteConfig.tagline,
-    description: siteConfig.positioning,
-    telephone: siteConfig.contactPhone,
-    email: siteConfig.contactEmail,
-    founder: {
-      "@type": "Person",
-      name: "Akshay Patel",
-      jobTitle: "Founder & CEO",
-    },
-    areaServed: siteConfig.targetMarkets,
-    contactPoint: [
-      {
-        "@type": "ContactPoint",
-        telephone: siteConfig.contactPhone,
-        email: siteConfig.contactEmail,
-        contactType: "sales",
-        areaServed: globalMarkets.map((m) => m.countryCode),
-        availableLanguage: ["English"],
-      },
-    ],
-    ...(sameAs.length > 0 ? { sameAs } : {}),
-  };
+  const organizationGraph = buildOrganizationGraphJsonLd();
 
   return (
     <html lang="en">
@@ -127,7 +106,7 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationJsonLd),
+            __html: JSON.stringify(organizationGraph),
           }}
         />
 
@@ -138,6 +117,7 @@ export default function RootLayout({
           {children}
         </main>
         <FloatingLeadDock />
+        <AnalyticsConsentManager />
         <Footer />
       </body>
     </html>

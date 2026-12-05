@@ -6,6 +6,10 @@ import {
   verifyAntiSpam,
 } from "@/lib/rate-limit";
 import { deliverLead } from "@/lib/lead-delivery";
+import {
+  checkDuplicateSubmission,
+  qualifyLead,
+} from "@/lib/lead-qualification";
 
 export async function POST(request: Request) {
   const clientIp = extractClientIp(request);
@@ -80,7 +84,26 @@ export async function POST(request: Request) {
     industry,
     primaryObjective,
     phone,
+    attribution,
   } = parsed.data;
+
+  if (checkDuplicateSubmission("audit", email, websiteUrl)) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "DUPLICATE_SUBMISSION",
+        error:
+          "We already logged an audit request for this website moments ago. Please wait before retrying.",
+      },
+      { status: 409 }
+    );
+  }
+
+  const qualification = qualifyLead({
+    kind: "audit",
+    country,
+    websiteUrl,
+  });
 
   const outcome = await deliverLead("audit", {
     name,
@@ -91,6 +114,16 @@ export async function POST(request: Request) {
     industry,
     primaryObjective,
     phone: phone || "Not provided",
+    qualificationStage: qualification.stage,
+    qualificationScore: qualification.score,
+    qualificationSignals: qualification.signals,
+    conversionType: "free_website_audit",
+    landingPage: attribution?.landingPage || "unknown",
+    referrer: attribution?.referrer || "direct",
+    utmSource: attribution?.utmSource || "",
+    utmMedium: attribution?.utmMedium || "",
+    utmCampaign: attribution?.utmCampaign || "",
+    utmContent: attribution?.utmContent || "",
   });
 
   if (!outcome.configured) {
@@ -119,6 +152,7 @@ export async function POST(request: Request) {
     {
       ok: true,
       leadId: outcome.leadId,
+      qualificationStage: qualification.stage,
       message:
         "Thank you. Your Free Website Audit request has been securely recorded. We will review your website and deliver our written findings via email.",
     },
