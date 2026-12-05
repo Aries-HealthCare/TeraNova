@@ -9,6 +9,7 @@ import { portfolioProjects } from "@/data/portfolio";
 import { insightArticles } from "@/data/insights";
 import { freeToolsData } from "@/data/tools";
 import { getBackendDeliveryStatus } from "@/lib/lead-delivery";
+import { getRazorpayCredentials } from "@/lib/razorpay";
 
 export const metadata: Metadata = {
   title: "Internal SEO & Organic Growth Readiness Dashboard",
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 
 export default function InternalSeoDashboardPage() {
   const leadBackend = getBackendDeliveryStatus();
+  const razorpayStatus = getRazorpayCredentials();
   const hasGa4 = Boolean(
     process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ||
       process.env.NEXT_PUBLIC_GTM_ID?.trim()
@@ -82,6 +84,13 @@ export default function InternalSeoDashboardPage() {
       detail: leadBackend.isConfigured
         ? `Active channels: ${leadBackend.configuredChannels.join(", ")}`
         : "Not configured on this host — set Resend, SMTP, or webhook/file env vars to log leads.",
+    },
+    {
+      name: "Razorpay Payment Collection (`RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET`)",
+      connected: razorpayStatus.configured,
+      detail: razorpayStatus.configured
+        ? `Active on /pay (${razorpayStatus.keyId.startsWith("rzp_live_") ? "Live Mode" : "Test Mode"}).`
+        : "Not configured yet — add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Vercel Environment Variables.",
     },
   ];
 

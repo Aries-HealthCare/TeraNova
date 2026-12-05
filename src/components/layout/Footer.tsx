@@ -225,6 +225,14 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/pay"
+                  className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
+                >
+                  Pay Deposit / Invoice
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/partnership"
                   className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
                 >

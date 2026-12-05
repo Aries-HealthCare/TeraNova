@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, Info, Wrench } from "lucide-react";
+import { ArrowUpRight, Check, CreditCard, Info, Wrench } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/MotionPrimitives";
 import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
@@ -91,7 +91,7 @@ export function PricingSection() {
                     </ul>
                   </div>
 
-                  <div className="mt-8 pt-2">
+                  <div className="mt-8 space-y-2.5 pt-2">
                     <Link
                       href={`/contact?package=${encodeURIComponent(
                         `${tier.name} (${tier.priceLabel})`
@@ -105,6 +105,14 @@ export function PricingSection() {
                     >
                       {tier.ctaLabel}
                       <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+
+                    <Link
+                      href={`/pay?plan=${encodeURIComponent(`${tier.id}-deposit`)}`}
+                      className="flex w-full items-center justify-center gap-1.5 rounded-full border border-[#D4AF37]/30 bg-[#050814]/85 px-4 py-2.5 text-xs font-medium text-[#FFF1C6] transition-colors hover:border-[#00D9FF]/60 hover:text-white"
+                    >
+                      <CreditCard className="h-3.5 w-3.5 text-[#FFD36A]" />
+                      Pay 50% Kickoff Deposit via Razorpay
                     </Link>
                   </div>
                 </div>
@@ -182,15 +190,26 @@ export function PricingSection() {
                     </ul>
                   </div>
 
-                  <Link
-                    href={`/contact?package=${encodeURIComponent(
-                      `Maintenance: ${plan.name} (${plan.price})`
-                    )}`}
-                    className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#FFD36A] hover:text-[#00D9FF]"
-                  >
-                    Add to Enquiry
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+                    <Link
+                      href={`/contact?package=${encodeURIComponent(
+                        `Maintenance: ${plan.name} (${plan.price})`
+                      )}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FFD36A] hover:text-[#00D9FF]"
+                    >
+                      Add to Enquiry
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                    {(plan.id === "essential-care" || plan.id === "growth-care") && (
+                      <Link
+                        href={`/pay?plan=${encodeURIComponent(plan.id)}`}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#00D9FF] hover:underline"
+                      >
+                        <CreditCard className="h-3 w-3" />
+                        Pay via Razorpay
+                      </Link>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

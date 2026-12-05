@@ -15,6 +15,7 @@ const scriptSrcDomains = [
   "'unsafe-inline'",
   "'unsafe-eval'",
   "https://challenges.cloudflare.com",
+  "https://checkout.razorpay.com",
   ...(hasGoogleTag ? ["https://www.googletagmanager.com"] : []),
   ...(hasClarity ? ["https://www.clarity.ms"] : []),
 ];
@@ -24,6 +25,8 @@ const connectSrcDomains = [
   "blob:",
   "data:",
   "https://challenges.cloudflare.com",
+  "https://api.razorpay.com",
+  "https://lumberjack.razorpay.com",
   ...(hasGoogleTag
     ? [
         "https://www.google-analytics.com",
@@ -32,6 +35,12 @@ const connectSrcDomains = [
       ]
     : []),
   ...(hasClarity ? ["https://www.clarity.ms", "https://*.clarity.ms"] : []),
+];
+
+const frameSrcDomains = [
+  "https://challenges.cloudflare.com",
+  "https://api.razorpay.com",
+  "https://checkout.razorpay.com",
 ];
 
 const securityHeaders = [
@@ -68,7 +77,7 @@ const securityHeaders = [
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
       `connect-src ${connectSrcDomains.join(" ")}`,
-      "frame-src https://challenges.cloudflare.com",
+      `frame-src ${frameSrcDomains.join(" ")}`,
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",
