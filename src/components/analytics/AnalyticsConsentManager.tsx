@@ -14,6 +14,7 @@ import {
 } from "@/lib/analytics";
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "";
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID?.trim() || "";
 const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID?.trim() || "";
 
 function subscribeConsent(callback: () => void): () => void {
@@ -31,10 +32,12 @@ function getServerConsentSnapshot(): ConsentState {
 }
 
 /**
- * Privacy-first consent & analytics provider:
+ * Privacy-first consent & analytics provider (Google Consent Mode v2):
  * - Captures non-PII first-touch attribution in sessionStorage.
- * - Never loads third-party GA4 or Clarity scripts until explicit opt-in consent is granted.
- * - Only displays the compact consent banner when an analytics ID is configured and consent is unset.
+ * - Defaults Google Consent Mode v2 storage to `denied` until explicit opt-in.
+ * - Supports Google Tag Manager (`NEXT_PUBLIC_GTM_ID`), GA4 (`NEXT_PUBLIC_GA_MEASUREMENT_ID`),
+ *   and Microsoft Clarity (`NEXT_PUBLIC_CLARITY_ID`).
+ * - Updates consent to `granted` only when the visitor explicitly accepts analytics.
  */
 export function AnalyticsConsentManager() {
   const pathname = usePathname();
@@ -44,12 +47,32 @@ export function AnalyticsConsentManager() {
     getServerConsentSnapshot
   );
 
-  const hasAnalyticsConfigured = Boolean(GA_MEASUREMENT_ID || CLARITY_ID);
+  const hasGoogleTag = Boolean(GTM_ID || GA_MEASUREMENT_ID);
+  const hasAnalyticsConfigured = Boolean(hasGoogleTag || CLARITY_ID);
   const bannerVisible = hasAnalyticsConfigured && consent === "unset";
 
   useEffect(() => {
     captureAttributionIfMissing();
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+    if (consent === "granted") {
+      window.gtag("consent", "update", {
+        analytics_storage: "granted",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
+    } else if (consent === "denied") {
+      window.gtag("consent", "update", {
+        analytics_storage: "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
+    }
+  }, [consent]);
 
   useEffect(() => {
     if (!pathname) return;
@@ -70,25 +93,50 @@ export function AnalyticsConsentManager() {
 
   return (
     <>
-      {consent === "granted" && GA_MEASUREMENT_ID && (
+      {hasGoogleTag && (
         <>
-          <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_MEASUREMENT_ID)}`}
-            strategy="afterInteractive"
-          />
-          <Script id="teranova-ga4-init" strategy="afterInteractive">
+          <Script id="teranova-consent-default" strategy="afterInteractive">
             {`
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               window.gtag = gtag;
-              gtag('js', new Date());
-              gtag('config', '${GA_MEASUREMENT_ID}', {
-                anonymize_ip: true,
-                allow_google_signals: false,
-                allow_ad_personalization_signals: false
+              gtag('consent', 'default', {
+                analytics_storage: 'denied',
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                wait_for_update: 500
               });
+              gtag('js', new Date());
             `}
           </Script>
+
+          {GTM_ID && (
+            <Script
+              id="teranova-gtm-loader"
+              src={`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(GTM_ID)}`}
+              strategy="afterInteractive"
+            />
+          )}
+
+          {GA_MEASUREMENT_ID && (
+            <>
+              <Script
+                id="teranova-ga4-loader"
+                src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_MEASUREMENT_ID)}`}
+                strategy="afterInteractive"
+              />
+              <Script id="teranova-ga4-config" strategy="afterInteractive">
+                {`
+                  window.gtag && window.gtag('config', '${GA_MEASUREMENT_ID}', {
+                    anonymize_ip: true,
+                    allow_google_signals: false,
+                    allow_ad_personalization_signals: false
+                  });
+                `}
+              </Script>
+            </>
+          )}
         </>
       )}
 
@@ -124,9 +172,9 @@ export function AnalyticsConsentManager() {
             </button>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-[#D8DEE8]/88">
-            We use privacy-first analytics (no personal form data is ever sent to
-            analytics platforms) to understand which pages help international teams.
-            See our{" "}
+            We use privacy-first analytics (Consent Mode v2 — no personal form data
+            is ever sent to analytics platforms) to improve international guides. See
+            our{" "}
             <Link href="/privacy-policy" className="text-[#00D9FF] underline">
               Privacy Policy
             </Link>

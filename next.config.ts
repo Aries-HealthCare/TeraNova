@@ -4,7 +4,10 @@ const isPreview =
   process.env.VERCEL_ENV === "preview" ||
   process.env.VERCEL_ENV === "development";
 
-const hasGa4 = Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim());
+const hasGoogleTag = Boolean(
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ||
+    process.env.NEXT_PUBLIC_GTM_ID?.trim()
+);
 const hasClarity = Boolean(process.env.NEXT_PUBLIC_CLARITY_ID?.trim());
 
 const scriptSrcDomains = [
@@ -12,7 +15,7 @@ const scriptSrcDomains = [
   "'unsafe-inline'",
   "'unsafe-eval'",
   "https://challenges.cloudflare.com",
-  ...(hasGa4 ? ["https://www.googletagmanager.com"] : []),
+  ...(hasGoogleTag ? ["https://www.googletagmanager.com"] : []),
   ...(hasClarity ? ["https://www.clarity.ms"] : []),
 ];
 
@@ -21,10 +24,11 @@ const connectSrcDomains = [
   "blob:",
   "data:",
   "https://challenges.cloudflare.com",
-  ...(hasGa4
+  ...(hasGoogleTag
     ? [
         "https://www.google-analytics.com",
         "https://region1.google-analytics.com",
+        "https://www.googletagmanager.com",
       ]
     : []),
   ...(hasClarity ? ["https://www.clarity.ms", "https://*.clarity.ms"] : []),

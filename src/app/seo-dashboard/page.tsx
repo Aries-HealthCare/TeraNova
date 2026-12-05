@@ -22,7 +22,10 @@ export const metadata: Metadata = {
 
 export default function InternalSeoDashboardPage() {
   const leadBackend = getBackendDeliveryStatus();
-  const hasGa4 = Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim());
+  const hasGa4 = Boolean(
+    process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ||
+      process.env.NEXT_PUBLIC_GTM_ID?.trim()
+  );
   const hasGsc = Boolean(process.env.NEXT_PUBLIC_GSC_VERIFICATION?.trim());
   const hasBing = Boolean(process.env.NEXT_PUBLIC_BING_VERIFICATION?.trim());
   const hasClarity = Boolean(process.env.NEXT_PUBLIC_CLARITY_ID?.trim());
@@ -53,11 +56,11 @@ export default function InternalSeoDashboardPage() {
         : "Not connected yet — add verification token in Vercel environment variables.",
     },
     {
-      name: "Google Analytics 4 (`NEXT_PUBLIC_GA_MEASUREMENT_ID`)",
+      name: "Google Analytics 4 / Google Tag Manager (`NEXT_PUBLIC_GTM_ID` / `NEXT_PUBLIC_GA_MEASUREMENT_ID`)",
       connected: hasGa4,
       detail: hasGa4
-        ? "Consent-gated GA4 measurement enabled."
-        : "Not connected yet — add G-XXXXXXXXXX measurement ID to activate consent-gated tracking.",
+        ? `Consent Mode v2 enabled (${process.env.NEXT_PUBLIC_GTM_ID?.trim() || process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim()}).`
+        : "Not connected yet — add GTM-XXXX or G-XXXXXXXXXX ID to activate Consent Mode v2 tracking.",
     },
     {
       name: "Bing Webmaster Tools (`NEXT_PUBLIC_BING_VERIFICATION`)",
