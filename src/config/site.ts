@@ -25,9 +25,9 @@ export const siteConfig = {
   tagline: "Engineering the Future of Digital Experiences.",
   positioning:
     "Remote-first international digital technology studio delivering high-converting websites, cinematic 3D web experiences, full-stack software and AI automation for businesses across the USA, UK, Canada, Australia, UAE, Singapore, Europe and global markets.",
-  url: cleanUrl(process.env.NEXT_PUBLIC_SITE_URL) ?? "https://tera-nova-alpha.vercel.app",
+  url: cleanUrl(process.env.NEXT_PUBLIC_SITE_URL) ?? "https://teranovainfotech.com",
   contactEmail:
-    process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "teranova.digital@gmail.com",
+    process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "Teranova.infotech@gmail.com",
   contactPhone: "+91-9372681410",
   contactPhoneHref: "tel:+919372681410",
   whatsappNumber: "+91-9372681410",

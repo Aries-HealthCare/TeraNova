@@ -58,9 +58,10 @@ describe("studio data integrity", () => {
     });
     expect(highPriority.stage).toBe("High-priority opportunity");
 
+    expect(siteConfig.url).toBe("https://teranovainfotech.com");
     expect(siteConfig.contactPhone).toBe("+91-9372681410");
     expect(siteConfig.whatsappNumber).toBe("+91-9372681410");
-    expect(siteConfig.contactEmail).toBe("teranova.digital@gmail.com");
+    expect(siteConfig.contactEmail).toBe("Teranova.infotech@gmail.com");
     expect(getWhatsAppUrl("Hello")).toContain("https://wa.me/919372681410?text=");
     expect(pricingTiers).toHaveLength(3);
     expect(pricingTiers[0].startingAmount).toBe(999);

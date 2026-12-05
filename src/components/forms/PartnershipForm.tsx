@@ -387,7 +387,7 @@ export function PartnershipForm() {
               WhatsApp (+91-9372681410)
             </option>
             <option value="Email" className="bg-[#0B1224]">
-              Email (teranova.digital@gmail.com)
+              Email (Teranova.infotech@gmail.com)
             </option>
             <option value="Slack (Written)" className="bg-[#0B1224]">
               Slack (Written)

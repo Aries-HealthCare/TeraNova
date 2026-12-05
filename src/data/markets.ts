@@ -1083,7 +1083,7 @@ export const globalMarkets: GlobalMarket[] = [
       {
         question: "Can we communicate directly during IST business hours?",
         answer:
-          "Yes. Reach our engineering team via our written enquiry form, email (teranova.digital@gmail.com) or WhatsApp (+91-9372681410) for structured scoping.",
+          "Yes. Reach our engineering team via our written enquiry form, email (Teranova.infotech@gmail.com) or WhatsApp (+91-9372681410) for structured scoping.",
       },
       {
         question: "What technology stack do you specialize in?",

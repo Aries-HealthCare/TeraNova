@@ -19,14 +19,14 @@ import { getWhatsAppUrl, siteConfig } from "@/config/site";
 export const metadata: Metadata = {
   title: "Contact & Project Enquiry — Call, WhatsApp or Email TeraNova Infotech",
   description:
-    "Contact TeraNova Infotech on WhatsApp or Phone (+91-9372681410) or Email (teranova.digital@gmail.com) for high-converting websites, 3D web experiences, full-stack software and AI automation across UK, USA, Canada and worldwide.",
+    "Contact TeraNova Infotech on WhatsApp or Phone (+91-9372681410) or Email (Teranova.infotech@gmail.com) for high-converting websites, 3D web experiences, full-stack software and AI automation across UK, USA, Canada and worldwide.",
   alternates: {
     canonical: "/contact",
   },
   openGraph: {
     title: `Let's Build Something Extraordinary | ${siteConfig.brandName}`,
     description:
-      "Call or WhatsApp +91-9372681410, email teranova.digital@gmail.com, or submit your project brief for UK, USA, Canada and international delivery.",
+      "Call or WhatsApp +91-9372681410, email Teranova.infotech@gmail.com, or submit your project brief for UK, USA, Canada and international delivery.",
     url: `${siteConfig.url}/contact`,
   },
 };

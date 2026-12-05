@@ -86,6 +86,22 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "tera-nova-alpha.vercel.app" }],
+        destination: "https://teranovainfotech.com/:path*",
+        permanent: true,
+      },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.teranovainfotech.com" }],
+        destination: "https://teranovainfotech.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
