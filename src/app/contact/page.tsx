@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   Globe2,
   Layers,
@@ -15,6 +16,7 @@ import { ContactEnquiryForm } from "@/components/forms/ContactEnquiryForm";
 import { Ambient3DParticles } from "@/components/three/SceneWrappers";
 import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
 import { getWhatsAppUrl, siteConfig } from "@/config/site";
+import { normalizeDemoPackageId } from "@/lib/demo-validation";
 
 export const metadata: Metadata = {
   title: "Contact & Project Enquiry — Call, WhatsApp or Email TeraNova Infotech",
@@ -69,6 +71,18 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
     typeof params.country === "string" ? params.country : undefined;
   const initialIntent =
     typeof params.intent === "string" ? params.intent : "";
+
+  if (initialIntent === "free-homepage-demo") {
+    const normalizedPkg = initialPackage
+      ? normalizeDemoPackageId(initialPackage)
+      : null;
+    redirect(
+      normalizedPkg
+        ? `/free-demo?package=${encodeURIComponent(normalizedPkg)}`
+        : "/free-demo"
+    );
+  }
+
   const whatsappHref = getWhatsAppUrl(
     `Hi TeraNova Infotech, I would like to discuss a digital project${
       initialCountry ? ` (${initialCountry})` : ""
