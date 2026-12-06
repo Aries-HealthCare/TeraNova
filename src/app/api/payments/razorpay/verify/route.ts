@@ -1,22 +1,21 @@
 import { NextResponse } from "next/server";
-import { deliverLead } from "@/lib/lead-delivery";
-import {
-  getRazorpayCatalogItem,
-  getRazorpayCredentials,
-  verifyRazorpayCheckoutSignature,
-  verifyRazorpayPaymentSchema,
-} from "@/lib/razorpay";
+import { checkRateLimit, extractClientIp } from "@/lib/rate-limit";
+import { verifyQuotationPaymentSchema } from "@/lib/razorpay";
+import { verifyAndSettleRazorpayCheckout } from "@/lib/payment-orchestrator.server";
+import { PersistenceNotConfiguredError } from "@/lib/persistence.server";
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "private, no-store, max-age=0",
+  "Referrer-Policy": "no-referrer",
+} as const;
 
 export async function POST(request: Request) {
-  const creds = getRazorpayCredentials();
-  if (!creds.configured) {
+  const clientIp = extractClientIp(request);
+  const limit = checkRateLimit(`razorpay-verify:${clientIp}`, 15, 15 * 60 * 1000);
+  if (!limit.allowed) {
     return NextResponse.json(
-      {
-        ok: false,
-        code: "PAYMENT_NOT_CONFIGURED",
-        error: "Razorpay credentials are not configured on this server.",
-      },
-      { status: 503 }
+      { ok: false, code: "RATE_LIMITED", error: "Too many verification attempts." },
+      { status: 429, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -26,11 +25,11 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json(
       { ok: false, code: "INVALID_JSON", error: "Invalid verification payload." },
-      { status: 400 }
+      { status: 400, headers: NO_STORE_HEADERS }
     );
   }
 
-  const parsed = verifyRazorpayPaymentSchema.safeParse(body);
+  const parsed = verifyQuotationPaymentSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       {
@@ -38,72 +37,57 @@ export async function POST(request: Request) {
         code: "VALIDATION_ERROR",
         error: "Incomplete Razorpay payment verification payload.",
       },
-      { status: 400 }
+      { status: 400, headers: NO_STORE_HEADERS }
     );
   }
 
-  const {
-    razorpay_order_id,
-    razorpay_payment_id,
-    razorpay_signature,
-    planId,
-    countryCode,
-    currency,
-    amountMajor,
-    customerName,
-    customerEmail,
-    company,
-    invoiceRef,
-  } = parsed.data;
+  try {
+    const result = await verifyAndSettleRazorpayCheckout({
+      accessToken: parsed.data.accessToken,
+      customerEmail: parsed.data.customerEmail,
+      orderId: parsed.data.razorpay_order_id,
+      paymentId: parsed.data.razorpay_payment_id,
+      signature: parsed.data.razorpay_signature,
+      clientIp,
+    });
 
-  const isAuthentic = verifyRazorpayCheckoutSignature({
-    orderId: razorpay_order_id,
-    paymentId: razorpay_payment_id,
-    signature: razorpay_signature,
-    keySecret: creds.keySecret,
-  });
+    if (!result.ok) {
+      return NextResponse.json(
+        { ok: false, code: result.code, error: result.error },
+        { status: result.status, headers: NO_STORE_HEADERS }
+      );
+    }
 
-  if (!isAuthentic) {
     return NextResponse.json(
       {
-        ok: false,
-        code: "INVALID_SIGNATURE",
-        error:
-          "Payment signature verification failed. Please contact TeraNova Infotech with your Razorpay Payment ID if your account was debited.",
+        ok: true,
+        verified: true,
+        replayed: result.replayed,
+        receiptNumber: result.receiptNumber,
+        paymentId: result.paymentId,
+        orderId: result.orderId,
+        quoteId: result.quoteId,
+        obligationId: result.obligationId,
+        currency: result.currency,
+        amountMajor: result.amountMajor,
+        verifiedAt: result.verifiedAt,
       },
-      { status: 400 }
+      { status: 200, headers: NO_STORE_HEADERS }
+    );
+  } catch (err) {
+    if (err instanceof PersistenceNotConfiguredError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "PERSISTENCE_NOT_CONFIGURED",
+          error: "Payment verification persistence is currently unavailable.",
+        },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
+    return NextResponse.json(
+      { ok: false, code: "INTERNAL_ERROR", error: "Could not verify payment." },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
-
-  const catalogItem = getRazorpayCatalogItem(planId, countryCode);
-  const verifiedAt = new Date().toISOString();
-
-  // Best-effort internal notification via configured email/webhook channel (never blocks verified payment response)
-  await deliverLead("contact", {
-    conversionType: "razorpay_payment_verified",
-    razorpayOrderId: razorpay_order_id,
-    razorpayPaymentId: razorpay_payment_id,
-    countryCode,
-    planLabel: catalogItem?.label ?? planId,
-    amountPaid: `${currency} ${amountMajor}`,
-    customerName,
-    email: customerEmail,
-    company: company || "Not provided",
-    invoiceRef: invoiceRef || "Direct Portal Payment",
-    verifiedAt,
-  }).catch(() => undefined);
-
-  return NextResponse.json(
-    {
-      ok: true,
-      verified: true,
-      paymentId: razorpay_payment_id,
-      orderId: razorpay_order_id,
-      planLabel: catalogItem?.label ?? planId,
-      currency,
-      amountMajor,
-      verifiedAt,
-    },
-    { status: 200 }
-  );
 }

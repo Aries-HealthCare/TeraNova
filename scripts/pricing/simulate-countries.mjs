@@ -15,6 +15,9 @@
  */
 
 import { spawn } from "node:child_process";
+import os from "node:os";
+import path from "node:path";
+import fs from "node:fs";
 
 const PORT = Number(process.env.PRICING_SIM_PORT || 3098);
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -83,14 +86,22 @@ async function waitForServer(url, timeoutMs = 25000) {
   throw new Error(`Next.js server did not start at ${url}`);
 }
 
+const simSqlitePath = path.join(
+  os.tmpdir(),
+  `teranova-pricing-sim-${Date.now()}.sqlite`
+);
+
 const server = spawn("npx", ["next", "start", "-p", String(PORT)], {
   cwd: process.cwd(),
   stdio: "ignore",
   env: {
     ...process.env,
+    ALLOW_SIMULATED_GEO_HEADERS: "1",
+    SECURITY_DB_SQLITE_PATH: simSqlitePath,
     QUOTATION_SIGNING_SECRET:
-      process.env.QUOTATION_SIGNING_SECRET ||
-      "teranova-local-simulation-signing-secret-2026",
+      "teranova-local-simulation-signing-secret-32-chars-min",
+    COMMERCIAL_AUTH_SECRET:
+      "teranova-local-simulation-auth-secret-32-chars-min",
   },
 });
 
@@ -204,38 +215,63 @@ try {
     failures.push("[UK /pay] Did not render transparent alternative settlement workflow for GBP.");
   }
 
-  // 6. Verify /api/quotations issuance + verification round-trip & profitability floor rejection
-  const quoteOkRes = await fetch(`${BASE}/api/quotations`, {
+  // 6. Verify fail-closed security on unauthenticated /api/quotations (must return 401!)
+  const unauthQuoteRes = await fetch(`${BASE}/api/quotations`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       countryCode: "DE",
       packageId: "business-accelerator",
-      customerName: "Lukas Weber",
-      customerEmail: "lukas@weber-architektur.de",
-      discountTier: "introductory",
-      discountPercent: 5,
+      customerName: "Unauthenticated Caller",
+      customerEmail: "caller@example.de",
+      discountTier: "founder_approved",
+      discountPercent: 15,
     }),
   });
-  const quoteOkJson = await quoteOkRes.json();
-  if (quoteOkRes.status !== 201 || !quoteOkJson.ok || !quoteOkJson.token) {
-    failures.push(`[Quotation API] Failed to issue valid DE quotation: ${JSON.stringify(quoteOkJson)}`);
+  if (unauthQuoteRes.status !== 401) {
+    failures.push(`[Quotation Security] Expected 401 for unauthenticated quotation creation, got ${unauthQuoteRes.status}`);
   }
 
-  const quoteRejectRes = await fetch(`${BASE}/api/quotations`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      countryCode: "DE",
-      packageId: "business-launch",
-      customerName: "Test Buyer",
-      customerEmail: "buyer@example.de",
-      discountTier: "introductory",
-      discountPercent: 10, // exceeds 5% introductory tier cap!
-    }),
+  // 6b. Verify forged untrusted geo headers (`x-geo-country`, `x-country-code`) are IGNORED
+  const forgedGeoRes = await fetch(`${BASE}/pricing`, {
+    headers: {
+      "x-geo-country": "IN",
+      "x-country-code": "IN",
+      "x-tn-active-country": "IN",
+    },
   });
-  if (quoteRejectRes.status !== 422) {
-    failures.push(`[Quotation API] Expected 422 for over-cap introductory discount, got ${quoteRejectRes.status}`);
+  const forgedGeoHtml = await forgedGeoRes.text();
+  if (!forgedGeoHtml.includes('data-active-country="INTL"')) {
+    failures.push("[Geo Security] Forged untrusted geo header was not ignored!");
+  }
+
+  // 6c. Verify cross-country CDN cache isolation + privacy headers on /pricing, /pay, and /api/pricing/preference
+  const overrideCacheControl = overrideRes.headers.get("cache-control") || "";
+  const overrideVercelCdn = overrideRes.headers.get("vercel-cdn-cache-control") || "";
+  const fallbackCacheControl = fallbackRes.headers.get("cache-control") || "";
+  const fallbackVercelCdn = fallbackRes.headers.get("vercel-cdn-cache-control") || "";
+  const prefGetRes = await fetch(`${BASE}/api/pricing/preference`, {
+    headers: { "x-vercel-ip-country": "US" },
+  });
+  const prefVary = prefGetRes.headers.get("vary") || "";
+
+  if (!overrideCacheControl.includes("private") || !overrideCacheControl.includes("no-store")) {
+    failures.push(`[Cache Isolation] Expected private, no-store when manual cookie set; got "${overrideCacheControl}"`);
+  }
+  if (!fallbackCacheControl.includes("private") || !fallbackCacheControl.includes("no-store")) {
+    failures.push(`[Cache Isolation] Expected private, no-store on dynamic geo SSR; got "${fallbackCacheControl}"`);
+  }
+  if (!overrideVercelCdn.includes("no-store") || !fallbackVercelCdn.includes("no-store")) {
+    failures.push(`[Cache Isolation] Expected Vercel-CDN-Cache-Control: private, no-store; got "${overrideVercelCdn}" / "${fallbackVercelCdn}"`);
+  }
+  if (!prefVary.includes("x-vercel-ip-country") || !prefVary.includes("Cookie")) {
+    failures.push(`[Cache Isolation] Expected Vary: x-vercel-ip-country, Cookie on /api/pricing/preference; got "${prefVary}"`);
+  }
+  if (!(ukPayRes.headers.get("cache-control") || "").includes("no-store")) {
+    failures.push("[Privacy] Expected Cache-Control: private, no-store on /pay");
+  }
+  if ((ukPayRes.headers.get("referrer-policy") || "") !== "no-referrer") {
+    failures.push(`[Privacy] Expected Referrer-Policy: no-referrer on /pay; got "${ukPayRes.headers.get("referrer-policy")}"`);
   }
 
   // 7. Verify shared EUR countries render distinct prices on SSR
@@ -274,4 +310,7 @@ try {
   }
 } finally {
   server.kill("SIGTERM");
+  fs.rmSync(simSqlitePath, { force: true });
+  fs.rmSync(`${simSqlitePath}-wal`, { force: true });
+  fs.rmSync(`${simSqlitePath}-shm`, { force: true });
 }

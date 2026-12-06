@@ -199,10 +199,12 @@ export function PricingSection() {
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#00D9FF]" />
             <p>
               <strong className="text-white">
-                {pricing.countryName} Quotation &amp; Tax Policy:
+                {pricing.countryName} Indicative Tax &amp; Billing Policy:
               </strong>{" "}
-              {pricing.taxDisplay.detailNote} Final written quotations depend on
-              exact page count, functional integrations, and content readiness.
+              {pricing.taxDisplay.detailNote} Applicable taxes, business tax IDs
+              (GSTIN / VAT / EIN), and final scope are explicitly verified and
+              stated on your written quotation — never assumed solely from IP
+              detection.
             </p>
           </div>
         </div>

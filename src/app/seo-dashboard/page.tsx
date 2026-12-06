@@ -17,6 +17,7 @@ import {
   COUNTRY_PRICING_MATRIX,
   PRICING_EFFECTIVE_DATE,
 } from "@/config/pricing-engine";
+import { getSecurityReadinessSummary } from "@/lib/security-config.server";
 
 export const metadata: Metadata = {
   title: "Internal SEO & Organic Growth Readiness Dashboard",
@@ -31,6 +32,7 @@ export const metadata: Metadata = {
 export default function InternalSeoDashboardPage() {
   const leadBackend = getBackendDeliveryStatus();
   const razorpayStatus = getRazorpayCredentials();
+  const securitySummary = getSecurityReadinessSummary();
   const hasGa4 = Boolean(
     process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ||
       process.env.NEXT_PUBLIC_GTM_ID?.trim()
@@ -103,6 +105,13 @@ export default function InternalSeoDashboardPage() {
       name: "Country-Specific Pricing Engine (`pricing-engine.ts` + `proxy.ts`)",
       connected: true,
       detail: `${COUNTRY_PRICING_MATRIX.length} independently researched countries + International Fallback active (Effective ${PRICING_EFFECTIVE_DATE}; max founder discount 15% with profitability floors).`,
+    },
+    {
+      name: "Quotation & Payment Security Gate (`DATABASE_URL` + Dedicated Signing + RBAC)",
+      connected: securitySummary.livePaymentReady,
+      detail: securitySummary.livePaymentReady
+        ? "All production security gates verified (PostgreSQL persistence, dedicated signing secret, RBAC auth, Razorpay + Webhook)."
+        : `Fail-closed blockers (${securitySummary.blockers.length}): ${securitySummary.blockers.join(" ")}`,
     },
   ];
 

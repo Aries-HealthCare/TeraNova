@@ -1,15 +1,23 @@
-import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { checkRateLimit, extractClientIp } from "@/lib/rate-limit";
-import {
-  createRazorpayOrderSchema,
-  getRazorpayCredentials,
-  resolveOrderAmountSubunits,
-} from "@/lib/razorpay";
+import { createQuotationOrderSchema } from "@/lib/razorpay";
+import { createOrReuseRazorpayOrderForQuotation } from "@/lib/payment-orchestrator.server";
+import { PersistenceNotConfiguredError } from "@/lib/persistence.server";
 
+const NO_STORE_HEADERS = {
+  "Cache-Control": "private, no-store, max-age=0",
+  "Referrer-Policy": "no-referrer",
+} as const;
+
+/**
+ * POST /api/payments/razorpay/order
+ * Server-authoritative, idempotent payment order creation.
+ * - Accepts ONLY a verified customer opaque quotation token + email + installmentType.
+ * - Rejects any attempt to pass arbitrary custom amounts, currencies, or exchange rates.
+ */
 export async function POST(request: Request) {
   const clientIp = extractClientIp(request);
-  const limit = checkRateLimit(`razorpay-order:${clientIp}`);
+  const limit = checkRateLimit(`razorpay-order:${clientIp}`, 12, 15 * 60 * 1000);
   if (!limit.allowed) {
     return NextResponse.json(
       {
@@ -20,21 +28,11 @@ export async function POST(request: Request) {
       },
       {
         status: 429,
-        headers: { "Retry-After": String(limit.retryAfterSeconds) },
+        headers: {
+          ...NO_STORE_HEADERS,
+          "Retry-After": String(limit.retryAfterSeconds),
+        },
       }
-    );
-  }
-
-  const creds = getRazorpayCredentials();
-  if (!creds.configured) {
-    return NextResponse.json(
-      {
-        ok: false,
-        code: "PAYMENT_NOT_CONFIGURED",
-        error:
-          "Razorpay checkout is not active yet. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Vercel Environment Variables to enable live payment collection.",
-      },
-      { status: 503 }
     );
   }
 
@@ -44,151 +42,93 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json(
       { ok: false, code: "INVALID_JSON", error: "Invalid request payload." },
-      { status: 400 }
+      { status: 400, headers: NO_STORE_HEADERS }
     );
   }
 
-  const parsed = createRazorpayOrderSchema.safeParse(body);
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) {
-      const key = String(issue.path[0] ?? "form");
-      if (!fieldErrors[key]) fieldErrors[key] = issue.message;
+  // Explicitly reject client attempts to supply financial override fields
+  if (body && typeof body === "object") {
+    const raw = body as Record<string, unknown>;
+    const forbiddenFields = [
+      "customAmount",
+      "amount",
+      "amountSubunits",
+      "exchangeRate",
+      "approvedAlternativeSettlement",
+      "settlementAmount",
+    ];
+    for (const field of forbiddenFields) {
+      if (raw[field] !== undefined) {
+        return NextResponse.json(
+          {
+            ok: false,
+            code: "CLIENT_AMOUNT_MANIPULATION_REJECTED",
+            error:
+              "Payment amounts and settlement currencies are strictly determined server-side from an accepted written quotation.",
+          },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
+      }
     }
+  }
+
+  const parsed = createQuotationOrderSchema.safeParse(body);
+  if (!parsed.success) {
     return NextResponse.json(
       {
         ok: false,
         code: "VALIDATION_ERROR",
-        error: "Please check the highlighted billing fields.",
-        fieldErrors,
+        error:
+          "A valid quotation access code, verified email address, and instalment type are required.",
       },
-      { status: 400 }
+      { status: 400, headers: NO_STORE_HEADERS }
     );
   }
-
-  const {
-    planId,
-    countryCode,
-    currency,
-    customerName,
-    customerEmail,
-    customerPhone,
-    company,
-    invoiceRef,
-    customAmount,
-    quotationToken,
-    approvedAlternativeSettlement,
-  } = parsed.data;
-
-  const resolved = resolveOrderAmountSubunits({
-    planId,
-    countryCode,
-    currency,
-    customAmount,
-    quotationToken,
-    approvedAlternativeSettlement,
-  });
-
-  if (!resolved.ok) {
-    const status =
-      resolved.code === "CURRENCY_REQUIRES_SETTLEMENT_APPROVAL" ||
-      resolved.code === "CURRENCY_MISMATCH"
-        ? 422
-        : 400;
-    return NextResponse.json(
-      {
-        ok: false,
-        code: resolved.code,
-        error: resolved.error,
-        ...(resolved.enabledCurrencies
-          ? { enabledCurrencies: resolved.enabledCurrencies }
-          : {}),
-      },
-      { status }
-    );
-  }
-
-  const dateStamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const receipt =
-    resolved.quoteId ??
-    `TN-${dateStamp}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
-
-  const authHeader = Buffer.from(
-    `${creds.keyId}:${creds.keySecret}`
-  ).toString("base64");
 
   try {
-    const rzRes = await fetch("https://api.razorpay.com/v1/orders", {
-      method: "POST",
-      headers: {
-        Authorization: `Basic ${authHeader}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        amount: resolved.amountSubunits,
-        currency: resolved.currency,
-        receipt,
-        notes: {
-          planId: resolved.item.id,
-          itemLabel: resolved.item.label,
-          countryCode: resolved.countryCode,
-          quotedCurrency: resolved.quotedCurrency,
-          settlementCurrency: resolved.currency,
-          quoteId: resolved.quoteId || invoiceRef || "Direct Portal Payment",
-          customerName,
-          customerEmail,
-          customerPhone: customerPhone || "Not provided",
-          company: company || "Not provided",
-        },
-      }),
+    const result = await createOrReuseRazorpayOrderForQuotation({
+      accessToken: parsed.data.accessToken,
+      customerEmail: parsed.data.customerEmail,
+      installmentType: parsed.data.installmentType,
+      clientIp,
     });
 
-    const rzData = (await rzRes.json().catch(() => ({}))) as {
-      id?: string;
-      amount?: number;
-      currency?: string;
-      receipt?: string;
-      error?: { description?: string; code?: string };
-    };
-
-    if (!rzRes.ok || !rzData.id) {
+    if (!result.ok) {
       return NextResponse.json(
         {
           ok: false,
-          code: "RAZORPAY_ORDER_FAILED",
-          error:
-            rzData.error?.description ||
-            "Could not initialize Razorpay order. Verify your Razorpay API credentials and international currency settings.",
+          code: result.code,
+          error: result.error,
+          ...(result.enabledCurrencies
+            ? { enabledCurrencies: result.enabledCurrencies }
+            : {}),
         },
-        { status: 502 }
+        { status: result.status, headers: NO_STORE_HEADERS }
       );
     }
 
-    return NextResponse.json(
-      {
-        ok: true,
-        orderId: rzData.id,
-        amountSubunits: rzData.amount ?? resolved.amountSubunits,
-        amountMajor: resolved.amountMajor,
-        currency: rzData.currency ?? resolved.currency,
-        quotedCurrency: resolved.quotedCurrency,
-        countryCode: resolved.countryCode,
-        receipt: rzData.receipt ?? receipt,
-        keyId: creds.keyId,
-        itemLabel: resolved.item.label,
-        itemDescription: resolved.item.description,
-      },
-      { status: 201 }
-    );
-  } catch {
+    return NextResponse.json(result, {
+      status: result.reusedExistingOrder ? 200 : 201,
+      headers: NO_STORE_HEADERS,
+    });
+  } catch (err) {
+    if (err instanceof PersistenceNotConfiguredError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "PERSISTENCE_NOT_CONFIGURED",
+          error: "Online payment processing is currently unavailable.",
+        },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
     return NextResponse.json(
       {
         ok: false,
-        code: "RAZORPAY_NETWORK_ERROR",
-        error:
-          "Unable to reach Razorpay servers right now. Please retry shortly.",
+        code: "INTERNAL_ERROR",
+        error: "Could not initialize payment order.",
       },
-      { status: 502 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

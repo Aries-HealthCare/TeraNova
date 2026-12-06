@@ -287,9 +287,9 @@ export const COUNTRY_PRICING_MATRIX: CountryPricingRecord[] = [
     },
     taxDisplay: {
       mode: "exclusive_sales_tax",
-      shortLabel: "USD · Export services (0% Indian GST under LUT)",
+      shortLabel: "USD · Indicative display (excl. applicable taxes)",
       detailNote:
-        "Quoted in USD. Cross-border B2B digital engineering exports are invoiced without Indian GST; US clients handle any applicable local use tax.",
+        "Indicative regional pricing in USD. Final written quotations explicitly specify tax treatment (including any export-of-services LUT eligibility or local tax rules) after verifying your billing jurisdiction and business registration.",
     },
     supportedSettlementCurrencies: ["USD"],
     preferredWireSettlementCurrencies: ["USD"],
@@ -497,9 +497,9 @@ export const COUNTRY_PRICING_MATRIX: CountryPricingRecord[] = [
     },
     taxDisplay: {
       mode: "exclusive_vat_reverse_charge",
-      shortLabel: "GBP · Excl. UK VAT (B2B export / reverse charge)",
+      shortLabel: "GBP · Indicative display (excl. applicable VAT/taxes)",
       detailNote:
-        "Quoted in British Pounds (GBP). Zero-rated export from India; UK VAT-registered businesses apply standard reverse-charge accounting.",
+        "Indicative regional pricing in GBP. Final written quotations confirm exact tax treatment and VAT/business registration details based on verified billing jurisdiction.",
     },
     supportedSettlementCurrencies: ["GBP", "USD"],
     preferredWireSettlementCurrencies: ["GBP", "USD"],
@@ -2273,9 +2273,9 @@ export const COUNTRY_PRICING_MATRIX: CountryPricingRecord[] = [
     },
     taxDisplay: {
       mode: "plus_local_gst",
-      shortLabel: "INR · Plus 18% GST (Tax Invoice with GSTIN)",
+      shortLabel: "INR · Excl. applicable Indian GST (18% on domestic invoices)",
       detailNote:
-        "Quoted in Indian Rupees (INR). 18% GST applies for domestic Indian billing; formal GST tax invoice provided.",
+        "Indicative regional pricing in INR. Applicable Indian GST (18%) and GSTIN billing details are explicitly itemized on formal written quotations and tax invoices.",
     },
     supportedSettlementCurrencies: ["INR"],
     preferredWireSettlementCurrencies: ["INR"],

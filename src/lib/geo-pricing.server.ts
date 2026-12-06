@@ -6,6 +6,7 @@ import {
   isSupportedCountryIso,
   type CountryPricingRecord,
 } from "@/config/pricing-engine";
+import { extractTrustedGeoIso } from "@/proxy";
 
 export type PricingDetectionSource =
   | "manual"
@@ -24,15 +25,6 @@ export interface ServerPricingContext {
   enabledRazorpayCurrencies: string[];
 }
 
-/**
- * Returns the exact set of Razorpay settlement currencies verified & enabled
- * on the active merchant account.
- *
- * Defaults strictly to ["USD", "INR"] (verified codebase baseline) so the system
- * NEVER silently attempts to charge an unverified currency or silently substitutes currencies.
- * Additional currencies (e.g. GBP, EUR, CAD, AUD, AED, SGD) can be enabled via
- * `RAZORPAY_ENABLED_CURRENCIES="USD,INR,GBP,EUR,..."` once verified on the Razorpay merchant account.
- */
 export function getEnabledRazorpayCurrencies(): string[] {
   const raw = process.env.RAZORPAY_ENABLED_CURRENCIES?.trim();
   if (!raw) return ["USD", "INR"];
@@ -55,24 +47,18 @@ function normalizeIso(value?: string | null): string | null {
 }
 
 /**
- * Resolves the visitor's country pricing purely on the server before initial SSR render.
- * Guarantees zero flash of wrong USD pricing on initial HTML response.
+ * Resolves display regional pricing purely on the server before initial SSR render.
+ * - Trusts ONLY boundary-verified geolocation headers (never untrusted client headers).
+ * - Preserves manual display preference cookie for browsing without treating it as billing proof.
  */
 export async function resolveServerPricingContext(): Promise<ServerPricingContext> {
   const [hdrs, cookieStore] = await Promise.all([headers(), cookies()]);
 
-  const rawGeoIso = normalizeIso(
-    hdrs.get("x-tn-detected-raw-iso") ||
-      hdrs.get("x-vercel-ip-country") ||
-      hdrs.get("cf-ipcountry") ||
-      hdrs.get("x-country-code") ||
-      hdrs.get("x-geo-country")
-  );
+  // Prefer proxy-sanitized header if present; otherwise re-extract strictly from trusted boundary header
+  const proxyRawGeo = normalizeIso(hdrs.get("x-tn-detected-raw-iso"));
+  const rawGeoIso = proxyRawGeo ?? extractTrustedGeoIso(hdrs);
 
-  const isRestricted =
-    hdrs.get("x-tn-restricted-territory") === "1" ||
-    isRestrictedTerritory(rawGeoIso);
-
+  const isRestricted = isRestrictedTerritory(rawGeoIso);
   const detectedIso =
     rawGeoIso && isSupportedCountryIso(rawGeoIso) ? rawGeoIso : "INTL";
 
@@ -83,14 +69,7 @@ export async function resolveServerPricingContext(): Promise<ServerPricingContex
     cookieIso && (cookieIso === "INTL" || isSupportedCountryIso(cookieIso))
   );
 
-  const headerActiveIso = normalizeIso(hdrs.get("x-tn-active-country"));
-
-  const activeIso = hasManualCookie && cookieIso
-    ? cookieIso
-    : headerActiveIso && (headerActiveIso === "INTL" || isSupportedCountryIso(headerActiveIso))
-      ? headerActiveIso
-      : detectedIso;
-
+  const activeIso = hasManualCookie && cookieIso ? cookieIso : detectedIso;
   const isManualOverride = hasManualCookie;
   const source: PricingDetectionSource = isManualOverride
     ? "manual"

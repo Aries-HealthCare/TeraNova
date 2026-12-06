@@ -1,98 +1,49 @@
 import { NextResponse } from "next/server";
-import { deliverLead } from "@/lib/lead-delivery";
-import {
-  getRazorpayCredentials,
-  verifyRazorpayWebhookSignature,
-} from "@/lib/razorpay";
+import { extractClientIp } from "@/lib/rate-limit";
+import { processRazorpayWebhook } from "@/lib/payment-orchestrator.server";
+import { PersistenceNotConfiguredError } from "@/lib/persistence.server";
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "private, no-store, max-age=0",
+} as const;
 
 /**
  * Server-to-server Razorpay Webhook receiver.
- * Configure webhook URL in Razorpay Dashboard:
- *   https://teranovainfotech.com/api/payments/razorpay/webhook
- * Events recommended: payment.captured, order.paid, payment.failed
+ * - Raw body HMAC-SHA256 verification against RAZORPAY_WEBHOOK_SECRET.
+ * - Database-enforced event deduplication via UNIQUE(gateway_event_id).
+ * - Out-of-order safe settlement ledger updates.
  */
 export async function POST(request: Request) {
-  const creds = getRazorpayCredentials();
-  if (!creds.webhookSecret) {
-    return NextResponse.json(
-      {
-        ok: false,
-        code: "WEBHOOK_SECRET_NOT_CONFIGURED",
-        error: "RAZORPAY_WEBHOOK_SECRET is not configured on this server.",
-      },
-      { status: 503 }
-    );
-  }
-
+  const clientIp = extractClientIp(request);
   const signature = request.headers.get("x-razorpay-signature")?.trim() || "";
-  if (!signature) {
-    return NextResponse.json(
-      { ok: false, code: "MISSING_SIGNATURE", error: "Missing X-Razorpay-Signature header." },
-      { status: 400 }
-    );
-  }
-
+  const eventIdHeader = request.headers.get("x-razorpay-event-id");
   const rawBody = await request.text();
-  const valid = verifyRazorpayWebhookSignature({
-    rawBody,
-    signature,
-    webhookSecret: creds.webhookSecret,
-  });
-
-  if (!valid) {
-    return NextResponse.json(
-      { ok: false, code: "INVALID_WEBHOOK_SIGNATURE", error: "Invalid webhook signature." },
-      { status: 401 }
-    );
-  }
-
-  let eventPayload: {
-    event?: string;
-    payload?: {
-      payment?: {
-        entity?: {
-          id?: string;
-          order_id?: string;
-          amount?: number;
-          currency?: string;
-          email?: string;
-          status?: string;
-          notes?: Record<string, string>;
-        };
-      };
-    };
-  };
 
   try {
-    eventPayload = JSON.parse(rawBody);
-  } catch {
+    const result = await processRazorpayWebhook({
+      rawBody,
+      signature,
+      eventIdHeader,
+      clientIp,
+    });
+    return NextResponse.json(result.body, {
+      status: result.status,
+      headers: NO_STORE_HEADERS,
+    });
+  } catch (err) {
+    if (err instanceof PersistenceNotConfiguredError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "PERSISTENCE_NOT_CONFIGURED",
+          error: "Webhook persistence is currently unavailable.",
+        },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
     return NextResponse.json(
-      { ok: false, code: "INVALID_JSON", error: "Malformed JSON webhook body." },
-      { status: 400 }
+      { ok: false, code: "WEBHOOK_ERROR", error: "Webhook processing failed." },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
-
-  const eventName = eventPayload.event || "unknown";
-  const entity = eventPayload.payload?.payment?.entity;
-
-  if (
-    (eventName === "payment.captured" || eventName === "order.paid") &&
-    entity?.id
-  ) {
-    await deliverLead("contact", {
-      conversionType: `razorpay_webhook_${eventName}`,
-      razorpayPaymentId: entity.id,
-      razorpayOrderId: entity.order_id || "unknown",
-      amountPaid:
-        typeof entity.amount === "number"
-          ? `${entity.currency || "USD"} ${(entity.amount / 100).toFixed(2)}`
-          : "unknown",
-      email: entity.email || entity.notes?.customerEmail || "unknown",
-      planLabel: entity.notes?.itemLabel || entity.notes?.planId || "unknown",
-      invoiceRef: entity.notes?.invoiceRef || "Webhook Event",
-      status: entity.status || "captured",
-    }).catch(() => undefined);
-  }
-
-  return NextResponse.json({ ok: true, received: eventName }, { status: 200 });
 }

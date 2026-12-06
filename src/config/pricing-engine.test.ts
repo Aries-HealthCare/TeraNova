@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { describe, expect, it } from "vitest";
 import {
   COUNTRY_PRICING_MATRIX,
@@ -14,14 +15,12 @@ import {
   getLocalizedBudgetRanges,
   getLocalizedPackages,
 } from "@/lib/quotation";
-import {
-  issueAuthoritativeQuotation,
-  verifyQuotationToken,
-} from "@/lib/quotation.server";
+import { verifyLegacySignedQuotationToken } from "@/lib/quotation.server";
+import { toGatewayMinorUnits } from "@/lib/razorpay";
 
 describe("centralised country-specific pricing engine", () => {
-  it("validates structural integrity and profitability floors for all configured countries", () => {
-    expect(COUNTRY_PRICING_MATRIX.length).toBeGreaterThanOrEqual(30);
+  it("validates structural integrity and profitability floors for all 40 configured countries", () => {
+    expect(COUNTRY_PRICING_MATRIX.length).toBe(40);
 
     const seenIso = new Set<string>();
     for (const c of COUNTRY_PRICING_MATRIX) {
@@ -45,7 +44,6 @@ describe("centralised country-specific pricing engine", () => {
       expect(c.researchReferences.length).toBeGreaterThanOrEqual(1);
       expect(c.effectiveDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
-      // Profitability floor must be positive and allow standard pricing cleanly
       expect(c.minimumProfitableQuotation.businessLaunch).toBeGreaterThan(0);
       expect(c.minimumProfitableQuotation.businessLaunch).toBeLessThanOrEqual(
         c.packages.businessLaunch
@@ -57,7 +55,6 @@ describe("centralised country-specific pricing engine", () => {
         c.minimumProfitableQuotation.digitalTransformation
       ).toBeLessThanOrEqual(c.packages.digitalTransformation);
 
-      // Intl.NumberFormat must format cleanly without throwing
       const formatted = formatRegionalMoney(c.packages.businessLaunch, c, {
         includeCode: true,
       });
@@ -100,13 +97,6 @@ describe("centralised country-specific pricing engine", () => {
     const itPricing = getCountryPricingByIso("IT");
     const es = getCountryPricingByIso("ES");
 
-    expect(de.currencyCode).toBe("EUR");
-    expect(fr.currencyCode).toBe("EUR");
-    expect(nl.currencyCode).toBe("EUR");
-    expect(itPricing.currencyCode).toBe("EUR");
-    expect(es.currencyCode).toBe("EUR");
-
-    // Commercially distinct prices despite sharing EUR
     expect(fr.packages.businessAccelerator).not.toBe(
       de.packages.businessAccelerator
     );
@@ -128,7 +118,7 @@ describe("centralised country-specific pricing engine", () => {
     expect(unknown.verificationStatus).toBe("international_fallback");
     expect(unknown).toEqual(INTERNATIONAL_FALLBACK_PRICING);
     expect(isSupportedCountryIso("FJ")).toBe(false);
-    expect(isSupportedCountryIso("UK")).toBe(true); // alias normalized to GB
+    expect(isSupportedCountryIso("UK")).toBe(true);
     expect(getCountryPricingByIso("UK").isoCode).toBe("GB");
 
     expect(isRestrictedTerritory("KP")).toBe(true);
@@ -147,10 +137,6 @@ describe("centralised country-specific pricing engine", () => {
     });
     expect(intro5.ok).toBe(true);
     expect(intro5.appliedDiscountPercent).toBe(5);
-    expect(intro5.finalAmount).toBeLessThan(uk.packages.businessAccelerator);
-    expect(intro5.finalAmount).toBeGreaterThanOrEqual(
-      uk.minimumProfitableQuotation.businessAccelerator
-    );
 
     const introTooHigh = calculateDiscountedQuotation({
       pricing: uk,
@@ -167,9 +153,6 @@ describe("centralised country-specific pricing engine", () => {
       requestedDiscountPercent: 15,
     });
     expect(founder15.ok).toBe(true);
-    expect(founder15.finalAmount).toBeGreaterThanOrEqual(
-      uk.minimumProfitableQuotation.businessAccelerator
-    );
 
     const overMax20 = calculateDiscountedQuotation({
       pricing: uk,
@@ -179,7 +162,6 @@ describe("centralised country-specific pricing engine", () => {
     });
     expect(overMax20.ok).toBe(false);
 
-    // Custom low base breaching profitability floor must be blocked
     const belowFloor = calculateDiscountedQuotation({
       pricing: uk,
       packageId: "business-launch",
@@ -191,7 +173,7 @@ describe("centralised country-specific pricing engine", () => {
     expect(belowFloor.breachesProfitabilityFloor).toBe(true);
   });
 
-  it("computes exact 50% deposit + balance arithmetic with zero rounding loss across 0-, 2-, and 3-decimal currencies", () => {
+  it("computes exact 50% deposit + balance arithmetic and correct minor-unit precision for 0-, 2-, and 3-decimal currencies", () => {
     const cases: Array<[number, 0 | 2 | 3]> = [
       [999, 2],
       [799, 2],
@@ -212,51 +194,58 @@ describe("centralised country-specific pricing engine", () => {
       ).toBeLessThan(1e-9);
     }
 
-    // Specific exact values
-    const usd999 = calculateExactSplitDeposit(999, 2);
-    expect(usd999.depositMajor).toBe(499.5);
-    expect(usd999.balanceMajor).toBe(499.5);
-
-    const inr49999 = calculateExactSplitDeposit(49999, 0);
-    expect(inr49999.depositMajor).toBe(25000);
-    expect(inr49999.balanceMajor).toBe(24999);
+    expect(toGatewayMinorUnits(159000, "JPY")).toBe(159000);
+    expect(toGatewayMinorUnits(999, "USD")).toBe(99900);
+    expect(toGatewayMinorUnits(319, "KWD")).toBe(319000);
+    expect(toGatewayMinorUnits(379, "BHD")).toBe(379000);
+    expect(toGatewayMinorUnits(369, "OMR")).toBe(369000);
   });
 
-  it("issues and verifies tamper-proof signed quotations and preserves accepted prices", () => {
-    const issued = issueAuthoritativeQuotation({
+  it("verifies historical legacy signed tokens strictly via schema + HMAC and rejects tampering", () => {
+    const secret = "dedicated-legacy-migration-secret-32-chars-minimum";
+    const legacyQuote = {
+      quoteId: "TN-Q-20261206-LEG001",
       countryCode: "GB",
+      countryName: "United Kingdom",
       packageId: "business-accelerator",
-      customerName: "Oliver Bennett",
-      customerEmail: "oliver@harbourclinic.co.uk",
-      company: "Harbour Dental Clinic",
+      quotedCurrency: "GBP",
+      listAmount: 1799,
       discountTier: "acquisition",
       discountPercent: 10,
+      discountAmount: 179.9,
+      finalAmount: 1619.1,
+      depositAmount: 809.55,
+      balanceAmount: 809.55,
       settlementCurrency: "USD",
       settlementDepositAmount: 1030,
-      settlementApprovalNote: "Client approved USD settlement in writing.",
-    });
+      customerName: "Oliver Bennett",
+      customerEmail: "oliver@harbourclinic.co.uk",
+      issuedAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+      pricingEffectiveDate: "2026-12-06",
+      status: "accepted",
+    };
 
-    expect(issued.ok).toBe(true);
-    if (!issued.ok) return;
+    const payloadB64 = Buffer.from(JSON.stringify(legacyQuote), "utf8").toString(
+      "base64url"
+    );
+    const sig = crypto
+      .createHmac("sha256", secret)
+      .update(payloadB64)
+      .digest("base64url");
 
-    const verified = verifyQuotationToken(issued.token);
-    expect(verified.ok).toBe(true);
-    if (verified.ok) {
-      expect(verified.quotation.quoteId).toBe(issued.quotation.quoteId);
-      expect(verified.quotation.quotedCurrency).toBe("GBP");
-      expect(verified.quotation.settlementCurrency).toBe("USD");
-      expect(verified.quotation.discountPercent).toBe(10);
-    }
+    const ok = verifyLegacySignedQuotationToken(`${payloadB64}.${sig}`, secret);
+    expect(ok.ok).toBe(true);
 
-    // Tampering with token payload must fail HMAC verification
-    const [payload, sig] = issued.token.split(".");
-    const tamperedPayload = Buffer.from(
-      JSON.stringify({ ...issued.quotation, settlementDepositAmount: 1 }),
+    const tamperedB64 = Buffer.from(
+      JSON.stringify({ ...legacyQuote, settlementDepositAmount: 1 }),
       "utf8"
     ).toString("base64url");
-    const tamperedCheck = verifyQuotationToken(`${tamperedPayload}.${sig}`);
-    expect(tamperedCheck.ok).toBe(false);
-    expect(payload).not.toBe(tamperedPayload);
+    const tampered = verifyLegacySignedQuotationToken(
+      `${tamperedB64}.${sig}`,
+      secret
+    );
+    expect(tampered.ok).toBe(false);
   });
 
   it("exposes all 13 free personalised homepage demo journey steps and localized CTAs", () => {

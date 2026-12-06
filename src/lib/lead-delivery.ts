@@ -2,8 +2,13 @@ import { appendFile, mkdir } from "fs/promises";
 import path from "path";
 import crypto from "crypto";
 import nodemailer from "nodemailer";
+import { getDatabaseConfig } from "@/lib/security-config.server";
+import {
+  UniqueConstraintViolationError,
+  dbQuery,
+} from "@/lib/persistence.server";
 
-export type LeadKind = "audit" | "contact" | "partnership";
+export type LeadKind = "audit" | "contact" | "partnership" | "payment_receipt";
 
 export interface LeadRecord {
   id: string;
@@ -16,6 +21,9 @@ export interface DeliveryOutcome {
   delivered: boolean;
   configured: boolean;
   leadId?: string;
+  duplicate?: boolean;
+  preservedInDatabase?: boolean;
+  notificationDelivered?: boolean;
   channels: string[];
   error?: string;
 }
@@ -23,13 +31,15 @@ export interface DeliveryOutcome {
 function getStorageMode(): "file" | "webhook" | null {
   const mode = process.env.LEAD_STORAGE_MODE?.trim().toLowerCase();
   if (mode === "file") return "file";
-  if (mode === "webhook" && process.env.LEAD_WEBHOOK_URL?.trim()) return "webhook";
+  if (mode === "webhook" && process.env.LEAD_WEBHOOK_URL?.trim())
+    return "webhook";
   return null;
 }
 
 function hasResendConfig(): boolean {
   return Boolean(
-    process.env.RESEND_API_KEY?.trim() && process.env.LEAD_NOTIFICATION_TO?.trim()
+    process.env.RESEND_API_KEY?.trim() &&
+      process.env.LEAD_NOTIFICATION_TO?.trim()
   );
 }
 
@@ -42,11 +52,16 @@ function hasSmtpConfig(): boolean {
   );
 }
 
+function hasDatabaseStorage(): boolean {
+  return getDatabaseConfig().mode !== "unconfigured";
+}
+
 export function getBackendDeliveryStatus(): {
   isConfigured: boolean;
   configuredChannels: string[];
 } {
   const channels: string[] = [];
+  if (hasDatabaseStorage()) channels.push(`storage:${getDatabaseConfig().mode}`);
   const storageMode = getStorageMode();
   if (storageMode) channels.push(`storage:${storageMode}`);
   if (hasResendConfig()) channels.push("email:resend");
@@ -75,7 +90,9 @@ function formatLeadText(record: LeadRecord): string {
   ];
 
   for (const [key, value] of Object.entries(record.payload)) {
-    const formatted = Array.isArray(value) ? value.join(", ") : String(value ?? "");
+    const formatted = Array.isArray(value)
+      ? value.join(", ")
+      : String(value ?? "");
     lines.push(`${key}: ${formatted}`);
   }
 
@@ -85,7 +102,9 @@ function formatLeadText(record: LeadRecord): string {
 function formatLeadHtml(record: LeadRecord): string {
   const rows = Object.entries(record.payload)
     .map(([key, value]) => {
-      const formatted = Array.isArray(value) ? value.join(", ") : String(value ?? "");
+      const formatted = Array.isArray(value)
+        ? value.join(", ")
+        : String(value ?? "");
       return `<tr><td style="padding:8px 12px;border-bottom:1px solid #1e293b;color:#94a3b8;font-weight:600;vertical-align:top;">${escapeHtml(
         key
       )}</td><td style="padding:8px 12px;border-bottom:1px solid #1e293b;color:#f8fafc;white-space:pre-wrap;">${escapeHtml(
@@ -110,7 +129,8 @@ function formatLeadHtml(record: LeadRecord): string {
 }
 
 async function persistToFile(record: LeadRecord): Promise<void> {
-  const configuredPath = process.env.LEAD_STORAGE_FILE?.trim() || "./data/leads.ndjson";
+  const configuredPath =
+    process.env.LEAD_STORAGE_FILE?.trim() || "./data/leads.ndjson";
   const resolvedPath = path.isAbsolute(configuredPath)
     ? configuredPath
     : path.resolve(/*turbopackIgnore: true*/ process.cwd(), configuredPath);
@@ -167,9 +187,14 @@ async function sendViaResend(record: LeadRecord): Promise<void> {
     },
     body: JSON.stringify({
       from,
-      to: to.split(",").map((addr) => addr.trim()).filter(Boolean),
+      to: to
+        .split(",")
+        .map((addr) => addr.trim())
+        .filter(Boolean),
       reply_to:
-        typeof record.payload.email === "string" ? record.payload.email : undefined,
+        typeof record.payload.email === "string"
+          ? record.payload.email
+          : undefined,
       subject: `[TeraNova ${record.kind.toUpperCase()}] New submission (${record.id})`,
       text: formatLeadText(record),
       html: formatLeadHtml(record),
@@ -204,13 +229,43 @@ async function sendViaSmtp(record: LeadRecord): Promise<void> {
   await transporter.sendMail({
     from,
     to,
-    replyTo: typeof record.payload.email === "string" ? record.payload.email : undefined,
+    replyTo:
+      typeof record.payload.email === "string"
+        ? record.payload.email
+        : undefined,
     subject: `[TeraNova ${record.kind.toUpperCase()}] New submission (${record.id})`,
     text: formatLeadText(record),
     html: formatLeadHtml(record),
   });
 }
 
+function buildDedupeKey(
+  kind: LeadKind,
+  payload: Record<string, unknown>
+): string {
+  if (typeof payload.dedupeKey === "string" && payload.dedupeKey.trim()) {
+    return `${kind}:${payload.dedupeKey.trim()}`;
+  }
+  // Bucket enquiries into 2-minute deduplication windows to stop rapid duplicates while permitting later enquiries
+  const bucket = Math.floor(Date.now() / 120_000);
+  const email = String(payload.email ?? "").trim().toLowerCase();
+  const fingerprint = String(
+    payload.requirements ?? payload.websiteUrl ?? payload.notes ?? ""
+  )
+    .trim()
+    .slice(0, 200);
+  const hash = crypto
+    .createHash("sha256")
+    .update(`${kind}|${email}|${fingerprint}|${bucket}`)
+    .digest("hex")
+    .slice(0, 28);
+  return `${kind}:${hash}`;
+}
+
+/**
+ * Durably records enquiries & payment receipts before dispatching email/webhook notifications.
+ * Guarantees that notification provider failures NEVER lose customer leads or payment records.
+ */
 export async function deliverLead(
   kind: LeadKind,
   sanitizedPayload: Record<string, unknown>
@@ -223,7 +278,7 @@ export async function deliverLead(
       configured: false,
       channels: [],
       error:
-        "Live form delivery is not configured on this server yet. Set LEAD_STORAGE_MODE or email credentials (RESEND_API_KEY / SMTP_*) in your environment variables to enable submissions.",
+        "Live form delivery is not configured on this server yet. Set DATABASE_URL, LEAD_STORAGE_MODE, or email credentials (RESEND_API_KEY / SMTP_*) in your environment variables to enable submissions.",
     };
   }
 
@@ -231,17 +286,67 @@ export async function deliverLead(
     .randomBytes(4)
     .toString("hex")
     .toUpperCase()}`;
+  const submittedAt = new Date().toISOString();
 
   const record: LeadRecord = {
     id: leadId,
     kind,
-    submittedAt: new Date().toISOString(),
+    submittedAt,
     payload: sanitizedPayload,
   };
 
   const succeededChannels: string[] = [];
   const failures: string[] = [];
+  let preservedInDatabase = false;
 
+  // 1. Durable database persistence FIRST (guarantees zero lead loss even if email fails!)
+  if (hasDatabaseStorage()) {
+    const dedupeKey = buildDedupeKey(kind, sanitizedPayload);
+    try {
+      await dbQuery(
+        `INSERT INTO lead_submissions (
+          lead_id, kind, dedupe_key, customer_email, country,
+          payload_json, notification_status, notification_attempts,
+          created_at, updated_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, 'pending', 0, $7, $7)`,
+        [
+          leadId,
+          kind,
+          dedupeKey,
+          typeof sanitizedPayload.email === "string"
+            ? sanitizedPayload.email.toLowerCase()
+            : null,
+          typeof sanitizedPayload.country === "string"
+            ? sanitizedPayload.country
+            : null,
+          JSON.stringify(sanitizedPayload),
+          submittedAt,
+        ]
+      );
+      preservedInDatabase = true;
+      succeededChannels.push(`storage:${getDatabaseConfig().mode}`);
+    } catch (err) {
+      if (err instanceof UniqueConstraintViolationError) {
+        const existing = await dbQuery(
+          `SELECT lead_id FROM lead_submissions WHERE dedupe_key = $1`,
+          [dedupeKey]
+        );
+        return {
+          delivered: true,
+          configured: true,
+          duplicate: true,
+          preservedInDatabase: true,
+          leadId: String(existing.rows[0]?.lead_id ?? leadId),
+          channels: [`storage:${getDatabaseConfig().mode}`],
+        };
+      }
+      failures.push(
+        err instanceof Error ? err.message : "Database lead persistence failed"
+      );
+    }
+  }
+
+  // 2. Secondary file / CRM webhook storage
   const storageMode = getStorageMode();
   if (storageMode === "file") {
     try {
@@ -255,30 +360,73 @@ export async function deliverLead(
       await persistToWebhook(record);
       succeededChannels.push("storage:webhook");
     } catch (err) {
-      failures.push(err instanceof Error ? err.message : "Webhook delivery failed");
+      failures.push(
+        err instanceof Error ? err.message : "Webhook delivery failed"
+      );
     }
   }
 
+  // 3. Notification dispatch (Resend or SMTP)
+  let notificationDelivered = false;
+  let notificationAttempted = false;
+  let lastNotificationError: string | null = null;
+
   if (hasResendConfig()) {
+    notificationAttempted = true;
     try {
       await sendViaResend(record);
       succeededChannels.push("email:resend");
+      notificationDelivered = true;
     } catch (err) {
-      failures.push(err instanceof Error ? err.message : "Resend delivery failed");
+      lastNotificationError =
+        err instanceof Error ? err.message : "Resend delivery failed";
+      failures.push(lastNotificationError);
     }
   } else if (hasSmtpConfig()) {
+    notificationAttempted = true;
     try {
       await sendViaSmtp(record);
       succeededChannels.push("email:smtp");
+      notificationDelivered = true;
     } catch (err) {
-      failures.push(err instanceof Error ? err.message : "SMTP delivery failed");
+      lastNotificationError =
+        err instanceof Error ? err.message : "SMTP delivery failed";
+      failures.push(lastNotificationError);
     }
+  }
+
+  // 4. Update durable notification status so failed deliveries can be retried cleanly
+  if (preservedInDatabase) {
+    const nextNotificationStatus = notificationDelivered
+      ? "delivered"
+      : notificationAttempted
+        ? "failed_preserved"
+        : "pending";
+    await dbQuery(
+      `UPDATE lead_submissions
+       SET notification_status = $1,
+           notification_attempts = notification_attempts + $2,
+           last_notification_error = $3,
+           delivered_channels = $4,
+           updated_at = $5
+       WHERE lead_id = $6`,
+      [
+        nextNotificationStatus,
+        notificationAttempted ? 1 : 0,
+        lastNotificationError,
+        succeededChannels.join(","),
+        new Date().toISOString(),
+        leadId,
+      ]
+    ).catch(() => undefined);
   }
 
   if (succeededChannels.length === 0) {
     return {
       delivered: false,
       configured: true,
+      preservedInDatabase: false,
+      notificationDelivered: false,
       channels: [],
       error:
         failures[0] ||
@@ -290,6 +438,8 @@ export async function deliverLead(
     delivered: true,
     configured: true,
     leadId,
+    preservedInDatabase,
+    notificationDelivered,
     channels: succeededChannels,
   };
 }

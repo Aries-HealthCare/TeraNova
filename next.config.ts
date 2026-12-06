@@ -123,6 +123,72 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
+        source: "/((?!_next/static|_next/image|images/|models/|videos/|favicon\\.ico|robots\\.txt|sitemap\\.xml|BingSiteAuth\\.xml).*)",
+        headers: [
+          {
+            key: "Vary",
+            value: "x-vercel-ip-country, Cookie",
+          },
+        ],
+      },
+      {
+        source: "/pay/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "private, no-store, max-age=0",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "no-referrer",
+          },
+        ],
+      },
+      {
+        source: "/pay",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "private, no-store, max-age=0",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "no-referrer",
+          },
+        ],
+      },
+      {
+        source: "/api/quotations/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "private, no-store, max-age=0",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "no-referrer",
+          },
+        ],
+      },
+      {
+        source: "/api/payments/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "private, no-store, max-age=0",
+          },
+        ],
+      },
+      {
+        source: "/api/commercial/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "private, no-store, max-age=0",
+          },
+        ],
+      },
+      {
         source: "/models/:path*",
         headers: [
           {

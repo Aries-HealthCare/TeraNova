@@ -3,49 +3,25 @@ import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { RazorpayCheckoutPortal } from "@/components/payments/RazorpayCheckoutPortal";
 import { siteConfig } from "@/config/site";
-import { verifyQuotationToken } from "@/lib/quotation.server";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Secure Payment Portal — Approved Quotations & Milestone Deposits",
+  title: "Client Payment Portal — Verified Quotations & Milestone Deposits",
   description:
-    "Settle your accepted TeraNova Infotech written quotation, exact 50% kickoff advance, or milestone invoice securely with server-authoritative currency validation and cryptographic verification.",
+    "Verify your TeraNova Infotech written quotation, explicitly accept commercial terms, and settle your server-verified 50% kickoff advance or remaining balance.",
   alternates: {
     canonical: "/pay",
   },
+  referrer: "no-referrer",
   openGraph: {
     title: `Client Payment Portal | ${siteConfig.brandName}`,
     description:
-      "Server-verified Razorpay checkout and transparent international wire settlement for accepted TeraNova quotations.",
+      "Server-authoritative quotation verification, exact 50% deposit calculation, and cryptographic payment verification.",
     url: `${siteConfig.url}/pay`,
   },
 };
 
-export default async function PaymentPortalPage({
-  searchParams,
-}: {
-  searchParams: Promise<{
-    plan?: string;
-    amount?: string;
-    ref?: string;
-    quote?: string;
-  }>;
-}) {
-  const params = await searchParams;
-
-  let verifiedQuotation = null;
-  let quotationError: string | null = null;
-  const quotationToken = typeof params.quote === "string" ? params.quote.trim() : "";
-
-  if (quotationToken) {
-    const check = verifyQuotationToken(quotationToken);
-    if (check.ok) {
-      verifiedQuotation = check.quotation;
-    } else {
-      quotationError = check.error;
-    }
-  }
-
+export default function PaymentPortalPage() {
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
     { name: "Pricing", path: "/pricing" },
@@ -84,32 +60,25 @@ export default async function PaymentPortalPage({
           <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#081326]/85 px-4 py-1.5">
             <ShieldCheck className="h-3.5 w-3.5 text-[#FFD36A]" />
             <span className="font-mono text-[11px] font-semibold tracking-[0.2em] text-[#FFF1C6] uppercase">
-              Approved Quotations · Zero Silent Currency Conversion
+              Authorised Written Quotations · Server-Verified Totals
             </span>
           </div>
           <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
-            Settle Your Accepted{" "}
+            Verify Your Quotation &amp; Settle{" "}
             <span className="text-gradient-signature">
-              Kickoff Deposit or Invoice.
+              Your Milestone Advance.
             </span>
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[#D8DEE8]/90 sm:text-base">
-            For clients who have reviewed their personalised homepage concept and
-            accepted a written TeraNova quotation. Every order enforces
-            server-authoritative totals, exact 50% deposit arithmetic, strict
-            currency validation, and cryptographic verification.
+            Enter your private quotation access code and email address to review
+            and accept your written TeraNova quotation. All payable amounts,
+            currencies, and 50% deposit splits are strictly enforced on our
+            server — never editable on the client and never silently converted.
           </p>
         </header>
 
         <section className="mt-10">
-          <RazorpayCheckoutPortal
-            initialPlanId={params.plan}
-            initialAmount={params.amount}
-            initialRef={params.ref}
-            verifiedQuotation={verifiedQuotation}
-            quotationToken={quotationToken}
-            quotationError={quotationError}
-          />
+          <RazorpayCheckoutPortal />
         </section>
       </div>
     </div>
