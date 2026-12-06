@@ -63,16 +63,15 @@ export function AiAutomationSection() {
   return (
     <section
       id="ai-automation"
-      className="relative overflow-hidden border-t border-[#D4AF37]/20 bg-[#05070D] py-24 sm:py-28 lg:py-32"
+      className="relative overflow-x-clip border-t border-[#D4AF37]/20 bg-[#05070D] py-20 sm:py-28 lg:py-32"
     >
       <div
         aria-hidden="true"
         className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_50%,#000_35%,transparent_100%)]"
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 h-[440px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.12),rgba(135,88,245,0.1)_48%,transparent_72%)] blur-3xl"
-      />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 h-[440px] w-[min(760px,100vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.12),rgba(135,88,245,0.1)_48%,transparent_72%)] blur-3xl" />
+      </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
@@ -118,7 +117,7 @@ export function AiAutomationSection() {
                 </span>
               </div>
 
-              <div className="relative my-2 h-[390px] w-full sm:h-[440px]">
+              <div className="relative my-2 h-[300px] w-full sm:h-[390px] lg:h-[440px]">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-6 rounded-full bg-[radial-gradient(circle,rgba(255,211,106,0.22)_0%,rgba(0,217,255,0.14)_46%,transparent_75%)] blur-2xl"

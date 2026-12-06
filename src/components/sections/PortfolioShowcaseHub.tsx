@@ -41,16 +41,16 @@ function RealisticBrowserMockup({
       {/* Interactive Scrollable Desktop Browser Window */}
       <div className="relative overflow-hidden rounded-2xl border border-[#D4AF37]/36 bg-[#070B19] shadow-[0_28px_70px_-22px_rgba(0,0,0,0.92)] transition-all duration-500 group-hover:border-[#FFD36A]/75 group-hover:shadow-[0_32px_80px_-20px_rgba(212,175,55,0.28)]">
         {/* Browser Top Bar */}
-        <div className="flex items-center justify-between gap-2 border-b border-[#F5F7FF]/12 bg-[#0A1024] px-3.5 py-2">
-          <div className="flex shrink-0 items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-400/85" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-300/85" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/85" />
+        <div className="flex min-w-0 items-center justify-between gap-2 border-b border-[#F5F7FF]/12 bg-[#0A1024] px-3 py-2 sm:px-3.5">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-rose-400/85 sm:h-2.5 sm:w-2.5" />
+            <span className="h-2 w-2 rounded-full bg-amber-300/85 sm:h-2.5 sm:w-2.5" />
+            <span className="h-2 w-2 rounded-full bg-emerald-400/85 sm:h-2.5 sm:w-2.5" />
           </div>
-          <div className="truncate rounded-md border border-[#F5F7FF]/10 bg-[#050814] px-2.5 py-0.5 font-mono text-[10px] text-[#A4AEC4]">
+          <div className="min-w-0 flex-1 truncate rounded-md border border-[#F5F7FF]/10 bg-[#050814] px-2 py-0.5 text-center font-mono text-[9.5px] text-[#A4AEC4] sm:px-2.5 sm:text-[10px]">
             https://{project.previewDomain}
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <span className="hidden items-center gap-1 rounded-full border border-[#FFD36A]/35 bg-[#D4AF37]/12 px-2 py-0.5 font-mono text-[8.5px] tracking-[0.12em] text-[#FFD36A] uppercase sm:inline-flex">
               <MousePointerClick className="h-2.5 w-2.5" />
               Scrollable ↕
@@ -71,14 +71,19 @@ function RealisticBrowserMockup({
           project={project}
           mode="desktop"
           priority={priority}
-          heightClass={featured ? "h-[355px] sm:h-[395px]" : "h-[310px] sm:h-[340px]"}
+          hasFloatingPhoneOverlay
+          heightClass={
+            featured
+              ? "h-[310px] sm:h-[360px] lg:h-[395px]"
+              : "h-[285px] sm:h-[320px] lg:h-[340px]"
+          }
         />
       </div>
 
-      {/* Interactive Scrollable Mobile Phone Preview (Overlapped Bottom-Right) */}
+      {/* Interactive Scrollable Mobile Phone Preview (Overlapped Bottom-Right on Wide Screens) */}
       <div
         aria-label={`Interactive scrollable mobile preview for ${project.name}`}
-        className="absolute -right-2 -bottom-4 z-20 hidden w-[114px] overflow-hidden rounded-[22px] border-2 border-[#D4AF37]/75 bg-[#060A18] p-1.5 shadow-[0_24px_52px_-8px_rgba(0,0,0,0.96)] transition-transform duration-500 ease-out hover:border-[#FFD36A] sm:block sm:w-[132px]"
+        className="absolute -right-2 -bottom-4 z-20 hidden w-[132px] overflow-hidden rounded-[22px] border-2 border-[#D4AF37]/75 bg-[#060A18] p-1.5 shadow-[0_24px_52px_-8px_rgba(0,0,0,0.96)] transition-transform duration-500 ease-out hover:border-[#FFD36A] xl:block"
       >
         {/* Dynamic Island Notch + Mobile Scroll Pill */}
         <div className="flex items-center justify-between px-1.5 pb-1">
@@ -119,7 +124,7 @@ export function PortfolioShowcaseHub() {
         <div
           role="tablist"
           aria-label="Filter portfolio showcases by industry"
-          className="gold-glass-card inline-flex flex-wrap items-center gap-1 rounded-2xl p-1.5 sm:rounded-full"
+          className="gold-glass-card inline-flex w-full max-w-full flex-wrap items-center gap-1 rounded-2xl p-1.5 sm:w-auto lg:rounded-full"
         >
           {FILTER_TABS.map((tab) => {
             const active = selectedTab === tab.key;
@@ -165,11 +170,11 @@ export function PortfolioShowcaseHub() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-          className="gold-hero-panel group relative overflow-hidden rounded-3xl p-5 sm:p-7 lg:p-8"
+          className="gold-hero-panel group relative overflow-hidden rounded-3xl p-4 sm:p-7 lg:p-8"
         >
-          <div className="grid items-center gap-8 lg:grid-cols-12">
+          <div className="grid items-center gap-6 sm:gap-8 lg:grid-cols-12">
             {/* Left: Interactive Scrollable Browser + Floating Scrollable Mobile Mockup */}
-            <div className="lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
               <RealisticBrowserMockup
                 project={featuredProject}
                 featured
@@ -178,7 +183,7 @@ export function PortfolioShowcaseHub() {
             </div>
 
             {/* Right: Persuasive Case Study Details & Conversion CTAs */}
-            <div className="lg:col-span-5">
+            <div className="min-w-0 lg:col-span-5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full border border-[#FFD36A]/50 bg-[#D4AF37]/15 px-3 py-0.5 font-mono text-[10px] font-semibold tracking-[0.18em] text-[#FFD36A] uppercase">
                   {featuredProject.conceptBadge}
@@ -287,7 +292,7 @@ export function PortfolioShowcaseHub() {
                 delay: idx * 0.08,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="gold-glass-card gold-star-flare group flex flex-col justify-between rounded-3xl p-5 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#FFD36A]/75 sm:p-6"
+              className="gold-glass-card gold-star-flare group flex min-w-0 flex-col justify-between rounded-3xl p-4 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#FFD36A]/75 sm:p-6"
             >
               <div>
                 <RealisticBrowserMockup project={project} />

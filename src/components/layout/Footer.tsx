@@ -27,9 +27,9 @@ export function Footer() {
       />
 
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div className="grid gap-12 lg:grid-cols-12">
+        <div className="grid gap-10 sm:gap-12 lg:grid-cols-12">
           {/* Brand Column */}
-          <div className="lg:col-span-4">
+          <div className="min-w-0 lg:col-span-4">
             <Link href="/" aria-label="TeraNova Infotech Home">
               <TeraNovaLogo />
             </Link>
@@ -65,17 +65,17 @@ export function Footer() {
                   WhatsApp: {siteConfig.whatsappNumber}
                 </a>
               </div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <Mail className="h-4 w-4 shrink-0 text-[#7957FF]" />
                 <a
                   href={`mailto:${siteConfig.contactEmail}`}
-                  className="transition-colors hover:text-[#F5F7FF]"
+                  className="min-w-0 break-all transition-colors hover:text-[#F5F7FF] sm:break-normal"
                 >
                   {siteConfig.contactEmail}
                 </a>
                 <Link
                   href="/markets"
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#00D9FF]/35 bg-[#00D9FF]/10 px-2.5 py-1 text-xs font-medium text-[#00D9FF] transition-colors hover:border-[#00D9FF] hover:text-white"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#00D9FF]/35 bg-[#00D9FF]/10 px-2.5 py-1 text-xs font-medium text-[#00D9FF] transition-colors hover:border-[#00D9FF] hover:text-white"
                 >
                   All Markets
                   <ArrowUpRight className="h-3 w-3" />
@@ -314,7 +314,7 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[#F5F7FF]/10 pt-8 text-xs text-[#A4AEC4] sm:flex-row sm:items-center">
+        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[#F5F7FF]/10 pb-14 pt-8 text-xs text-[#A4AEC4] sm:flex-row sm:items-center sm:pb-0">
           <p>
             &copy; {currentYear} {siteConfig.brandName}. All rights reserved.
           </p>

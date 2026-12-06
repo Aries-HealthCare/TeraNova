@@ -9,12 +9,11 @@ export function FounderSpotlightSection() {
   return (
     <section
       id="founder-spotlight"
-      className="bg-founder-warm relative overflow-hidden border-t border-[#F7F8FC]/10 py-24 sm:py-28"
+      className="bg-founder-warm relative overflow-x-clip border-t border-[#F7F8FC]/10 py-20 sm:py-28"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/4 h-[420px] w-[420px] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(212,175,122,0.12),transparent_70%)] blur-3xl"
-      />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 h-[420px] w-[min(420px,95vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(212,175,122,0.12),transparent_70%)] blur-3xl sm:left-1/4 sm:translate-x-0" />
+      </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-12">

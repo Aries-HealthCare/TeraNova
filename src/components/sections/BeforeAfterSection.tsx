@@ -79,9 +79,9 @@ export function BeforeAfterSection() {
                 </span>
               </div>
 
-              <div className="relative h-[380px] w-full select-none overflow-hidden rounded-2xl border border-[#F5F7FF]/12 sm:h-[430px]">
+              <div className="relative h-[430px] w-full select-none overflow-hidden rounded-2xl border border-[#F5F7FF]/12 sm:h-[440px]">
                 {/* UNDERLAY: AFTER (Modern TeraNova Experience) */}
-                <div className="absolute inset-0 bg-gradient-to-br from-[#070E22] via-[#0B1430] to-[#05070D] p-5 sm:p-7">
+                <div className="absolute inset-0 bg-gradient-to-br from-[#070E22] via-[#0B1430] to-[#05070D] p-4 pb-12 sm:p-7">
                   <div className="flex items-center justify-between border-b border-[#F5F7FF]/12 pb-3">
                     <div className="flex items-center gap-2">
                       <span

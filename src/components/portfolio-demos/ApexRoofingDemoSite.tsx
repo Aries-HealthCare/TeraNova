@@ -59,8 +59,8 @@ export function ApexRoofingDemoSite() {
   return (
     <div className="min-h-screen bg-[#0B111E] font-sans text-[#F8FAFC]">
       {/* Contractor Navbar */}
-      <header className="sticky top-[49px] z-30 border-b border-white/10 bg-[#0B111E]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="sticky top-[var(--demo-ribbon-h,49px)] z-30 border-b border-white/10 bg-[#0B111E]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
           <DemoBrandLogo slug="apex-roofing-solutions" size="md" theme="dark" />
 
           <nav className="hidden items-center gap-6 text-xs font-medium text-[#CBD5E1] md:flex">
@@ -73,6 +73,12 @@ export function ApexRoofingDemoSite() {
               Schedule Inspection
             </a>
           </nav>
+          <a
+            href="#ar-estimator"
+            className="shrink-0 whitespace-nowrap rounded-full bg-[#F59E0B] px-3.5 py-2 text-[11px] font-bold text-[#0B111E] md:hidden"
+          >
+            Inspect
+          </a>
         </div>
       </header>
 

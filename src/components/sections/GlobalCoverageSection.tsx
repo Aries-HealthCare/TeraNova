@@ -40,7 +40,7 @@ export function GlobalCoverageSection() {
     <section
       id="global-coverage"
       ref={sectionRef}
-      className="relative overflow-hidden border-t border-[#D4AF37]/20 bg-[#05070D] py-24 sm:py-28 lg:py-32"
+      className="relative overflow-x-clip border-t border-[#D4AF37]/20 bg-[#05070D] py-20 sm:py-28 lg:py-32"
     >
       <div
         aria-hidden="true"
@@ -50,10 +50,10 @@ export function GlobalCoverageSection() {
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-12">
           {/* Left: Interactive Photorealistic 3D Planet Earth */}
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <Reveal>
               <div className="gold-hero-panel relative overflow-hidden rounded-3xl p-4 sm:p-5">
-                <div className="flex items-center justify-between border-b border-[#D4AF37]/20 px-2 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/20 px-2 pb-3">
                   <span className="font-mono text-[10px] tracking-[0.22em] text-[#FFD36A] uppercase">
                     Photorealistic 3D Earth // Drag to Rotate
                   </span>
@@ -62,7 +62,7 @@ export function GlobalCoverageSection() {
                   </span>
                 </div>
 
-                <div className="h-[340px] w-full sm:h-[420px]">
+                <div className="h-[280px] w-full sm:h-[380px] lg:h-[420px]">
                   <GlobalCoverageGlobe
                     activeMarketId={activeMarketId}
                     onSelectMarket={setActiveMarketId}

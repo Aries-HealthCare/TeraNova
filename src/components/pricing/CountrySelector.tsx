@@ -277,19 +277,19 @@ export function CountrySelector({
           aria-label={`Regional pricing selector: ${pricing.countryName} (${pricing.currencyCode})`}
           data-testid="navbar-country-selector"
           className={cn(
-            "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-all",
+            "inline-flex h-8 items-center gap-1 rounded-full border px-2 text-xs font-medium transition-all min-[360px]:h-9 min-[360px]:gap-1.5 min-[360px]:px-2.5 sm:px-3",
             open
               ? "border-[#FFD36A] bg-[#D4AF37]/20 text-white"
               : "border-[#D4AF37]/45 bg-[#081326]/90 text-[#FFF1C6] hover:border-[#FFD36A] hover:text-white"
           )}
         >
-          <span aria-hidden="true" className="text-sm leading-none">
+          <span aria-hidden="true" className="text-xs leading-none sm:text-sm">
             {pricing.flag}
           </span>
           <span className="hidden font-mono text-[11px] font-semibold sm:inline">
             {pricing.isoCode}
           </span>
-          <span className="font-mono text-[11px] text-[#FFD36A]">
+          <span className="font-mono text-[10px] text-[#FFD36A] min-[360px]:text-[11px]">
             {pricing.currencyCode}
           </span>
           <ChevronDown

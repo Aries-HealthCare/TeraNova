@@ -59,7 +59,7 @@ export function PortfolioCarousel3D() {
     <div className="relative">
       {/* Controls Row: Category Filter Bar + Interactive 3D Device Camera Switcher */}
       <div className="flex flex-col items-center justify-center gap-3 md:flex-row">
-        <div className="gold-glass-card inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full p-1.5">
+        <div className="gold-glass-card inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl p-1.5 sm:gap-1.5 lg:rounded-full">
           {CATEGORIES.map((cat) => {
             const active = selectedCategory === cat.key;
             return (
@@ -146,23 +146,23 @@ export function PortfolioCarousel3D() {
                   type="button"
                   onClick={handlePrev}
                   aria-label="Previous concept project"
-                  className="absolute top-[42%] left-2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#D4AF37]/80 bg-[#081326]/92 text-[#FFD36A] shadow-[0_0_24px_rgba(212,175,55,0.45)] backdrop-blur-md transition-all hover:scale-105 hover:text-white"
+                  className="absolute top-[36%] left-2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#D4AF37]/80 bg-[#081326]/92 text-[#FFD36A] shadow-[0_0_24px_rgba(212,175,55,0.45)] backdrop-blur-md transition-all hover:scale-105 hover:text-white sm:top-[42%] sm:h-11 sm:w-11"
                 >
-                  <ChevronLeft className="h-5 w-5" />
+                  <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
                 </button>
                 <button
                   type="button"
                   onClick={handleNext}
                   aria-label="Next concept project"
-                  className="absolute top-[42%] right-2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#D4AF37]/80 bg-[#081326]/92 text-[#FFD36A] shadow-[0_0_24px_rgba(212,175,55,0.45)] backdrop-blur-md transition-all hover:scale-105 hover:text-white lg:right-[34%]"
+                  className="absolute top-[36%] right-2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#D4AF37]/80 bg-[#081326]/92 text-[#FFD36A] shadow-[0_0_24px_rgba(212,175,55,0.45)] backdrop-blur-md transition-all hover:scale-105 hover:text-white sm:top-[42%] sm:h-11 sm:w-11 lg:right-[34%]"
                 >
-                  <ChevronRight className="h-5 w-5" />
+                  <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
                 </button>
               </>
             )}
 
             {/* Live 3D Hardware Devices Exhibition with Atmospheric Studio Backlight */}
-            <div className="relative h-[420px] w-full overflow-hidden rounded-2xl border border-[#D4AF37]/20 bg-[radial-gradient(ellipse_75%_65%_at_50%_58%,rgba(212,175,55,0.16),rgba(0,217,255,0.08)_46%,rgba(5,8,20,0.96)_85%)] sm:h-[490px] lg:col-span-8">
+            <div className="relative h-[290px] w-full overflow-hidden rounded-2xl border border-[#D4AF37]/20 bg-[radial-gradient(ellipse_75%_65%_at_50%_58%,rgba(212,175,55,0.16),rgba(0,217,255,0.08)_46%,rgba(5,8,20,0.96)_85%)] sm:h-[410px] lg:col-span-8 lg:h-[490px]">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-4 py-3 z-10"
@@ -190,7 +190,7 @@ export function PortfolioCarousel3D() {
             </div>
 
             {/* Concept Metadata & Actions */}
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#D4AF37]/22 bg-[#05070D]/80 p-5 lg:col-span-4">
+            <div className="flex min-w-0 flex-col justify-between gap-4 rounded-2xl border border-[#D4AF37]/22 bg-[#05070D]/80 p-4 sm:p-5 lg:col-span-4">
               <div>
                 <span className="font-mono text-[10px] tracking-[0.2em] text-[#FFD36A] uppercase">
                   {current.industry} • Concept 0{safeIndex + 1}

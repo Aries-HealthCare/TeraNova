@@ -232,7 +232,7 @@ export function HeroSection() {
     <section
       id="hero"
       ref={sectionRef}
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#05070D] pt-24 pb-8 lg:pt-28"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-x-clip bg-[#05070D] pt-24 pb-20 sm:pb-10 lg:pt-28"
     >
       {/* Layer 1: Portal-Free Twilight Alpine Landscape Plate (no baked duplicate portal) */}
       <div
@@ -264,11 +264,12 @@ export function HeroSection() {
       </div>
 
       {/* Layer 2: Synchronized Electric-Cyan & Champagne-Gold Plasma Activation Aura */}
-      <div
-        ref={auraRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute top-[18%] left-[52%] z-[1] h-[460px] w-[460px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(66,216,255,0.34)_0%,rgba(255,211,106,0.28)_42%,rgba(135,88,245,0.16)_62%,transparent_76%)] opacity-20 blur-3xl will-change-transform"
-      />
+      <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden="true">
+        <div
+          ref={auraRef}
+          className="absolute top-[18%] left-1/2 h-[380px] w-[min(460px,94vw)] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(66,216,255,0.34)_0%,rgba(255,211,106,0.28)_42%,rgba(135,88,245,0.16)_62%,transparent_76%)] opacity-20 blur-3xl will-change-transform sm:left-[52%] sm:h-[460px]"
+        />
+      </div>
 
       {/* Layer 3: Real-Time 3D Portal Gateway + 8-Blade Mechanical Iris + Destination World */}
       <div
@@ -292,7 +293,7 @@ export function HeroSection() {
             </span>
           </div>
 
-          <h1 className="mt-6 font-display text-4xl font-bold tracking-[-0.03em] text-[#F5F7FF] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.07]">
+          <h1 className="mt-6 font-display text-3xl font-bold tracking-[-0.03em] text-[#F5F7FF] min-[380px]:text-4xl sm:text-5xl lg:text-[3.35rem] lg:leading-[1.07]">
             Building the Future of{" "}
             <span className="text-gradient-signature block">
               Digital Experiences
@@ -303,7 +304,7 @@ export function HeroSection() {
             aria-hidden="true"
             viewBox="0 0 320 18"
             fill="none"
-            className="mt-2 h-3.5 w-64 sm:w-72"
+            className="mt-2 h-3.5 w-48 max-w-full sm:w-72"
           >
             <path
               d="M4 13C74 4 196 3 316 11"
@@ -345,11 +346,11 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="hidden lg:col-span-4 lg:block" />
+        <div className="hidden lg:col-span-3 lg:block xl:col-span-4" />
 
         <div
           ref={rightStackRef}
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-3 lg:grid-cols-1 will-change-transform"
+          className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1 xl:col-span-3 will-change-transform"
         >
           {rightCapabilities.map((item) => {
             const Icon = item.icon;
@@ -357,13 +358,13 @@ export function HeroSection() {
               <Interactive3DCard key={item.title} maxTilt={7} className="rounded-2xl">
                 <Link
                   href={item.href}
-                  className="gold-glass-card gold-star-flare gold-light-sweep group flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5"
+                  className="gold-glass-card gold-star-flare gold-light-sweep group flex items-center justify-between gap-2.5 rounded-2xl px-3.5 py-3 sm:gap-3 sm:px-4 sm:py-3.5"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="gold-icon-tile inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#F5D58A]">
+                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                    <div className="gold-icon-tile inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#F5D58A] sm:h-10 sm:w-10">
                       <Icon className="h-4 w-4 text-[#00D9FF]" />
                     </div>
-                    <span className="font-display text-sm font-semibold text-[#F5F7FF] group-hover:text-[#FFD36A]">
+                    <span className="truncate font-display text-[13px] font-semibold text-[#F5F7FF] group-hover:text-[#FFD36A] sm:text-sm">
                       {item.title}
                     </span>
                   </div>

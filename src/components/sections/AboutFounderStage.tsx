@@ -79,24 +79,25 @@ export function AboutFounderStage() {
     <section
       id="founder"
       ref={sectionRef}
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#05070D] py-20 lg:py-24"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-x-clip bg-[#05070D] py-20 lg:py-24"
     >
       {/* Executive Penthouse Studio Backdrop with Reversible Scroll Scrub Depth */}
-      <div
-        ref={bgRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 will-change-transform"
-      >
-        <Image
-          src="/images/uploaded/founder-office-backdrop.webp"
-          alt="Executive penthouse studio with backlit bookshelf, glowing crystal pyramid, illuminated earth globe and twilight skyline"
-          fill
-          sizes="100vw"
-          className="object-cover object-center contrast-[1.06] saturate-[1.12]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#05070D]/88 via-[#05070D]/24 to-[#05070D]/32" />
-        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#05070D] to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#05070D] to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <div
+          ref={bgRef}
+          className="absolute inset-0 will-change-transform"
+        >
+          <Image
+            src="/images/uploaded/founder-office-backdrop.webp"
+            alt="Executive penthouse studio with backlit bookshelf, glowing crystal pyramid, illuminated earth globe and twilight skyline"
+            fill
+            sizes="100vw"
+            className="object-cover object-center contrast-[1.06] saturate-[1.12]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#05070D]/88 via-[#05070D]/24 to-[#05070D]/32" />
+          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#05070D] to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#05070D] to-transparent" />
+        </div>
       </div>
 
       <div
@@ -116,7 +117,7 @@ export function AboutFounderStage() {
             <span className="h-[1.5px] w-16 bg-gradient-to-r from-[#D4AF37] via-[#FFD36A] to-transparent" />
           </div>
 
-          <h2 className="mt-4 font-display text-4xl font-bold tracking-[-0.03em] text-[#F5F7FF] sm:text-5xl lg:text-[3.3rem] lg:leading-[1.06]">
+          <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] text-[#F5F7FF] min-[380px]:text-4xl sm:text-5xl lg:text-[3.3rem] lg:leading-[1.06]">
             The Vision Behind{" "}
             <span className="text-gradient-signature block">
               TeraNova Infotech

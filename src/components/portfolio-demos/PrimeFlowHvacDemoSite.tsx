@@ -43,8 +43,8 @@ export function PrimeFlowHvacDemoSite() {
   return (
     <div className="min-h-screen bg-[#060B15] font-sans text-[#F1F5F9]">
       {/* Climate Engineering Navbar */}
-      <header className="sticky top-[49px] z-30 border-b border-cyan-400/15 bg-[#060B15]/94 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="sticky top-[var(--demo-ribbon-h,49px)] z-30 border-b border-cyan-400/15 bg-[#060B15]/94 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
           <DemoBrandLogo slug="primeflow-hvac" size="md" theme="dark" />
 
           <nav className="hidden items-center gap-6 text-xs font-medium text-[#CBD5E1] md:flex">
@@ -57,6 +57,12 @@ export function PrimeFlowHvacDemoSite() {
               Request System Quote
             </a>
           </nav>
+          <a
+            href="#pf-dispatch"
+            className="shrink-0 whitespace-nowrap rounded-full bg-[#00D9FF] px-3.5 py-2 text-[11px] font-bold text-[#060B15] md:hidden"
+          >
+            Get Quote
+          </a>
         </div>
       </header>
 

@@ -36,7 +36,7 @@ export function PortfolioInteractivePreview({
         <div
           role="tablist"
           aria-label="Inspect interactive showcase screens"
-          className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#F5F7FF]/12 bg-[#050814]/90 p-1"
+          className="inline-flex w-full max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#F5F7FF]/12 bg-[#050814]/90 p-1 md:w-auto"
         >
           {(
             [
@@ -120,20 +120,20 @@ export function PortfolioInteractivePreview({
           layout
           transition={{ type: "spring", stiffness: 260, damping: 28 }}
           className={cn(
-            "w-full overflow-hidden rounded-2xl border border-[#D4AF37]/35 bg-[#050814] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.95)]",
+            "@container w-full overflow-hidden rounded-2xl border border-[#D4AF37]/35 bg-[#050814] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.95)]",
             viewport === "desktop" && "max-w-full",
-            viewport === "tablet" && "max-w-[740px]",
-            viewport === "mobile" && "max-w-[375px] rounded-[32px] border-2 border-[#D4AF37]/60"
+            viewport === "tablet" && "max-w-[min(100%,740px)]",
+            viewport === "mobile" && "max-w-[min(100%,375px)] rounded-[28px] border-2 border-[#D4AF37]/60 sm:rounded-[32px]"
           )}
         >
           {/* Browser / Device Header */}
-          <div className="flex items-center justify-between border-b border-[#F5F7FF]/10 bg-[#090F22] px-4 py-2.5">
-            <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 items-center justify-between gap-2 border-b border-[#F5F7FF]/10 bg-[#090F22] px-3 py-2 sm:px-4 sm:py-2.5">
+            <div className="flex shrink-0 items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
               <span className="h-2.5 w-2.5 rounded-full bg-amber-300/80" />
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
             </div>
-            <span className="truncate font-mono text-[10px] text-[#A4AEC4]">
+            <span className="min-w-0 flex-1 truncate text-center font-mono text-[10px] text-[#A4AEC4]">
               https://{project.previewDomain}
               {screen === "funnel"
                 ? "/book-quote"
@@ -141,8 +141,8 @@ export function PortfolioInteractivePreview({
                   ? "/sitemap"
                   : ""}
             </span>
-            <span className="font-mono text-[9px] tracking-[0.14em] text-[#00D9FF] uppercase">
-              {screen === "hero" ? `${viewport} · Scrollable ↕` : viewport}
+            <span className="shrink-0 font-mono text-[9px] tracking-[0.14em] text-[#00D9FF] uppercase">
+              {screen === "hero" ? `${viewport} · ↕` : viewport}
             </span>
           </div>
 
@@ -162,8 +162,8 @@ export function PortfolioInteractivePreview({
                   priority
                   heightClass={
                     viewport === "mobile"
-                      ? "h-[540px]"
-                      : "h-[460px] sm:h-[540px]"
+                      ? "h-[clamp(360px,62svh,540px)]"
+                      : "h-[clamp(340px,60svh,540px)]"
                   }
                 />
               </motion.div>
@@ -176,14 +176,14 @@ export function PortfolioInteractivePreview({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
-                className="bg-gradient-to-br from-[#070C1D] via-[#050814] to-[#0A1026] p-6 sm:p-10"
+                className="bg-gradient-to-br from-[#070C1D] via-[#050814] to-[#0A1026] p-4 @sm:p-6 @lg:p-10"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <span className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[#FFD36A] uppercase">
                       Interactive Conversion Flow Preview
                     </span>
-                    <h3 className="mt-1 font-display text-xl font-bold text-white sm:text-2xl">
+                    <h3 className="mt-1 font-display text-lg font-bold text-white @md:text-2xl">
                       How {project.name} Captures Qualified Daily Leads
                     </h3>
                   </div>
@@ -198,13 +198,13 @@ export function PortfolioInteractivePreview({
                 <div
                   className={cn(
                     "mt-6 grid gap-4",
-                    viewport === "mobile" ? "grid-cols-1" : "md:grid-cols-3"
+                    viewport === "mobile" ? "grid-cols-1" : "grid-cols-1 @md:grid-cols-3"
                   )}
                 >
                   {project.conversionBlueprint.map((item) => (
                     <div
                       key={item.step}
-                      className="rounded-2xl border border-[#D4AF37]/25 bg-[#080F24]/90 p-5"
+                      className="rounded-2xl border border-[#D4AF37]/25 bg-[#080F24]/90 p-4 @md:p-5"
                     >
                       <div className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[#00D9FF] uppercase">
                         {item.step}
@@ -223,7 +223,7 @@ export function PortfolioInteractivePreview({
                   <div className="font-mono text-[10px] tracking-[0.18em] text-[#FFD36A] uppercase">
                     Key Interactive Conversion Modules Included
                   </div>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                  <div className="mt-3 grid grid-cols-1 gap-2 @md:grid-cols-3">
                     {project.previewHighlights.map((hl) => (
                       <div
                         key={hl}
@@ -245,9 +245,9 @@ export function PortfolioInteractivePreview({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
-                className="bg-gradient-to-br from-[#070C1D] via-[#050814] to-[#0A1026] p-6 sm:p-10"
+                className="bg-gradient-to-br from-[#070C1D] via-[#050814] to-[#0A1026] p-4 @sm:p-6 @lg:p-10"
               >
-                <div className="grid gap-6 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-6 @lg:grid-cols-2">
                   <div>
                     <div className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[#FFD36A] uppercase">
                       Complete Page Sitemap Blueprint

@@ -302,7 +302,7 @@ export function AboutCinematicHero({ founderName }: { founderName: string }) {
     <section
       id="about-hero"
       ref={sectionRef}
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#05070D] pt-24 pb-7 lg:pt-28"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-x-clip bg-[#05070D] pt-24 pb-16 sm:pb-8 lg:pt-28"
     >
       {/* Layer 1: Poster Fallback + Dual Hybrid Architectural Studio Videos */}
       <div
@@ -380,7 +380,7 @@ export function AboutCinematicHero({ founderName }: { founderName: string }) {
             <span className="h-[1.5px] w-16 bg-gradient-to-r from-[#D4AF37] via-[#FFD36A] to-transparent" />
           </div>
 
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-[-0.03em] text-[#F5F7FF] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.05]">
+          <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] text-[#F5F7FF] min-[380px]:text-4xl sm:text-5xl lg:text-[3.35rem] lg:leading-[1.05]">
             A Digital Partner{" "}
             <span className="block">
               for{" "}

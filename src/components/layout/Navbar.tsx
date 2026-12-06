@@ -194,12 +194,12 @@ export function Navbar() {
               : "bg-[#05070D]/68 py-3"
           )}
         >
-          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-1.5 px-3 sm:gap-3 sm:px-6 lg:px-8">
             {/* Official Metallic Silver & Gold TN Shield Logo */}
             <Link
               href="/"
               aria-label="TeraNova Infotech Home"
-              className="relative z-10 flex shrink-0 items-center"
+              className="relative z-10 flex min-w-0 shrink items-center"
             >
               <TeraNovaLogo compact />
             </Link>
@@ -562,16 +562,16 @@ export function Navbar() {
             </nav>
 
             {/* Right Country Selector + Search Circle + High-Visibility Get Free Audit Pill CTA */}
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <CountrySelector variant="navbar" />
 
               <button
                 type="button"
                 aria-label="Quick search across services, solutions, industries and portfolio"
                 onClick={() => setSearchOpen(true)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/55 bg-[#081326]/90 text-[#FFD36A] shadow-[0_0_18px_-4px_rgba(212,175,55,0.5)] transition-all hover:border-[#F5D58A] hover:text-white"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#D4AF37]/55 bg-[#081326]/90 text-[#FFD36A] shadow-[0_0_18px_-4px_rgba(212,175,55,0.5)] transition-all hover:border-[#F5D58A] hover:text-white sm:h-9 sm:w-9"
               >
-                <Search aria-hidden="true" className="h-4 w-4" />
+                <Search aria-hidden="true" className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </button>
 
               <Link
@@ -589,7 +589,7 @@ export function Navbar() {
                 aria-expanded={mobileOpen}
                 aria-controls="mobile-nav-drawer"
                 onClick={() => setMobileOpen((prev) => !prev)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D4AF37]/50 bg-[#081326]/92 text-[#F5F7FF] xl:hidden"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/50 bg-[#081326]/92 text-[#F5F7FF] sm:h-10 sm:w-10 xl:hidden"
               >
                 {mobileOpen ? (
                   <X aria-hidden="true" className="h-5 w-5" />

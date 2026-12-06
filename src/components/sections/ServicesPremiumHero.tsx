@@ -227,7 +227,7 @@ export function ServicesPremiumHero() {
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#04060E] via-[#04060E]/55 to-transparent" />
 
         {/* Subtle champagne-gold & cyan studio bloom behind the podium */}
-        <div className="absolute top-[22%] right-[12%] h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(255,211,106,0.16)_0%,rgba(0,217,255,0.09)_46%,transparent_72%)] blur-3xl" />
+        <div className="absolute top-[22%] right-[12%] h-[360px] w-[min(420px,90vw)] rounded-full bg-[radial-gradient(circle,rgba(255,211,106,0.16)_0%,rgba(0,217,255,0.09)_46%,transparent_72%)] blur-3xl sm:h-[420px]" />
       </div>
 
       {/* Layer 2: Ambient 3D Golden-Cyan Stardust Depth */}
@@ -258,7 +258,7 @@ export function ServicesPremiumHero() {
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-5 font-display text-4xl font-bold tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.65rem] lg:leading-[1.04]"
+            className="mt-5 font-display text-3xl font-bold tracking-[-0.03em] text-white min-[380px]:text-4xl sm:text-5xl lg:text-[3.65rem] lg:leading-[1.04]"
           >
             Precision Digital Engineering{" "}
             <span className="block">

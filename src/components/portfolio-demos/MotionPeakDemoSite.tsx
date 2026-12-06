@@ -68,8 +68,8 @@ export function MotionPeakDemoSite() {
   return (
     <div className="min-h-screen bg-[#F7F5F0] font-sans text-[#0F172A]">
       {/* Clinic Navbar */}
-      <header className="sticky top-[49px] z-30 border-b border-[#E2DDD5] bg-[#F7F5F0]/92 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="sticky top-[var(--demo-ribbon-h,49px)] z-30 border-b border-[#E2DDD5] bg-[#F7F5F0]/92 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
           <DemoBrandLogo slug="motionpeak-physiotherapy" size="md" theme="light" />
 
           <nav className="hidden items-center gap-7 text-xs font-medium text-[#334155] md:flex">
@@ -83,6 +83,13 @@ export function MotionPeakDemoSite() {
               Book Assessment
             </a>
           </nav>
+
+          <a
+            href="#mp-booking"
+            className="shrink-0 whitespace-nowrap rounded-full bg-[#0F172A] px-3.5 py-2 text-[11px] font-semibold text-white md:hidden"
+          >
+            Book Now
+          </a>
         </div>
       </header>
 

@@ -18,17 +18,16 @@ export function IndustriesSection() {
   return (
     <section
       id="industries"
-      className="relative overflow-hidden border-t border-[#F5F7FF]/8 bg-[#080E1E] py-24 sm:py-28 lg:py-32"
+      className="relative overflow-x-clip border-t border-[#F5F7FF]/8 bg-[#080E1E] py-20 sm:py-28 lg:py-32"
     >
       {/* Distinct radial-dot matrix + deep cyan/violet ambient backdrop */}
       <div
         aria-hidden="true"
         className="bg-radial-dots pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_80%_70%_at_50%_50%,#000_40%,transparent_100%)]"
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-32 top-24 h-96 w-96 rounded-full bg-[#7957FF]/12 blur-3xl"
-      />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -right-32 top-24 h-96 w-96 rounded-full bg-[#7957FF]/12 blur-3xl" />
+      </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">

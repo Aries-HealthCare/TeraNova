@@ -214,7 +214,7 @@ export function DemoBrandLogo({
   if (slug === "motionpeak-physiotherapy") {
     const isLightBg = theme === "light";
     return (
-      <div className="inline-flex items-center gap-2">
+      <div className="inline-flex min-w-0 items-center gap-2">
         <span
           className={cn(
             "inline-flex shrink-0 items-center justify-center bg-[#0F172A] text-[#38BDF8] ring-1 ring-[#38BDF8]/35",
@@ -232,10 +232,10 @@ export function DemoBrandLogo({
             <circle cx="10" cy="7.5" r="1.4" fill="#E0F2FE" />
           </svg>
         </span>
-        <div className="leading-tight">
+        <div className="min-w-0 leading-tight">
           <div
             className={cn(
-              "font-display font-bold tracking-tight",
+              "truncate font-display font-bold tracking-tight",
               titleCls,
               isLightBg ? "text-[#0F172A]" : "text-white"
             )}
@@ -244,7 +244,7 @@ export function DemoBrandLogo({
           </div>
           <div
             className={cn(
-              "font-mono uppercase",
+              "truncate font-mono uppercase",
               subCls,
               isLightBg ? "text-[#64748B]" : "text-[#94A3B8]"
             )}
@@ -259,7 +259,7 @@ export function DemoBrandLogo({
   if (slug === "ivory-dental-studio") {
     const isLightBg = theme === "light";
     return (
-      <div className="inline-flex items-center gap-2">
+      <div className="inline-flex min-w-0 items-center gap-2">
         <span
           className={cn(
             "inline-flex shrink-0 items-center justify-center border border-[#C9A66B]/55 bg-[#1C1917] text-[#E6C792]",
@@ -276,11 +276,11 @@ export function DemoBrandLogo({
             <path d="M12 3.2L12.7 4.7L14.2 5.4L12.7 6.1L12 7.6L11.3 6.1L9.8 5.4L11.3 4.7L12 3.2Z" fill="#F5E6C8" />
           </svg>
         </span>
-        <div className="leading-tight">
+        <div className="min-w-0 leading-tight">
           <div
             className={cn(
-              "font-editorial tracking-tight",
-              size === "md" ? "text-xl" : size === "sm" ? "text-sm" : "text-[10px]",
+              "truncate font-editorial tracking-tight",
+              size === "md" ? "text-lg sm:text-xl" : size === "sm" ? "text-xs sm:text-sm" : "text-[10px]",
               isLightBg ? "text-[#1C1917]" : "text-[#FAF7F2]"
             )}
           >
@@ -288,7 +288,7 @@ export function DemoBrandLogo({
           </div>
           <div
             className={cn(
-              "font-mono uppercase",
+              "truncate font-mono uppercase",
               subCls,
               isLightBg ? "text-[#78716C]" : "text-[#A8A29E]"
             )}
@@ -302,7 +302,7 @@ export function DemoBrandLogo({
 
   if (slug === "apex-roofing-solutions") {
     return (
-      <div className="inline-flex items-center gap-2">
+      <div className="inline-flex min-w-0 items-center gap-2">
         <span
           className={cn(
             "inline-flex shrink-0 items-center justify-center bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white shadow-sm",
@@ -326,11 +326,11 @@ export function DemoBrandLogo({
             />
           </svg>
         </span>
-        <div className="leading-tight">
-          <div className={cn("font-display font-bold tracking-tight text-white", titleCls)}>
+        <div className="min-w-0 leading-tight">
+          <div className={cn("truncate font-display font-bold tracking-tight text-white", titleCls)}>
             APEX <span className="text-[#F59E0B]">ROOFING</span>
           </div>
-          <div className={cn("font-mono text-[#94A3B8] uppercase", subCls)}>
+          <div className={cn("truncate font-mono text-[#94A3B8] uppercase", subCls)}>
             Architectural Systems
           </div>
         </div>
@@ -340,7 +340,7 @@ export function DemoBrandLogo({
 
   if (slug === "primeflow-hvac") {
     return (
-      <div className="inline-flex items-center gap-2">
+      <div className="inline-flex min-w-0 items-center gap-2">
         <span
           className={cn(
             "inline-flex shrink-0 items-center justify-center border border-cyan-400/45 bg-cyan-500/15 text-[#00D9FF]",
@@ -363,11 +363,11 @@ export function DemoBrandLogo({
             <path d="M5 17.5H12.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </span>
-        <div className="leading-tight">
-          <div className={cn("font-display font-bold tracking-tight text-white", titleCls)}>
+        <div className="min-w-0 leading-tight">
+          <div className={cn("truncate font-display font-bold tracking-tight text-white", titleCls)}>
             PrimeFlow <span className="text-[#00D9FF]">HVAC</span>
           </div>
-          <div className={cn("font-mono text-[#94A3B8] uppercase", subCls)}>
+          <div className={cn("truncate font-mono text-[#94A3B8] uppercase", subCls)}>
             Smart Climate Engineering
           </div>
         </div>
@@ -377,7 +377,7 @@ export function DemoBrandLogo({
 
   // Aurelia Interiors
   return (
-    <div className="inline-flex items-center gap-2">
+    <div className="inline-flex min-w-0 items-center gap-2">
       <span
         className={cn(
           "inline-flex shrink-0 items-center justify-center border border-[#C8A478]/55 bg-[#171310] text-[#DFC097]",
@@ -394,16 +394,16 @@ export function DemoBrandLogo({
           <path d="M8.5 15.2H15.5" stroke="#C8A478" strokeWidth="1.5" />
         </svg>
       </span>
-      <div className="leading-tight">
+      <div className="min-w-0 leading-tight">
         <div
           className={cn(
-            "font-editorial tracking-[0.06em] text-[#F4EFEA]",
-            size === "md" ? "text-xl" : size === "sm" ? "text-sm" : "text-[10px]"
+            "truncate font-editorial tracking-[0.06em] text-[#F4EFEA]",
+            size === "md" ? "text-lg sm:text-xl" : size === "sm" ? "text-xs sm:text-sm" : "text-[10px]"
           )}
         >
           AURELIA <span className="italic text-[#C8A478]">Interiors</span>
         </div>
-        <div className={cn("font-mono text-[#9B9186] uppercase", subCls)}>
+        <div className={cn("truncate font-mono text-[#9B9186] uppercase", subCls)}>
           London · New York · Dubai
         </div>
       </div>
@@ -425,20 +425,20 @@ export function DemoBrandFooter({
 
   if (compact) {
     return (
-      <footer className={cn("border-t px-4 py-6", spec.bg, spec.border)}>
-        <div className="grid gap-5 sm:grid-cols-12">
-          <div className="sm:col-span-5">
+      <footer className={cn("border-t px-3.5 py-5 @md/preview:px-4 @md/preview:py-6", spec.bg, spec.border)}>
+        <div className="grid grid-cols-1 gap-5 @lg/preview:grid-cols-12">
+          <div className="min-w-0 @lg/preview:col-span-5">
             <DemoBrandLogo slug={slug} size="sm" theme="dark" />
             <p className={cn("mt-2.5 text-[10px] leading-relaxed", spec.textMuted)}>
               {spec.tagline}
             </p>
-            <div className="mt-2.5 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] text-white/80">
+            <div className="mt-2.5 inline-flex max-w-full items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] text-white/80">
               <ShieldCheck className="h-3 w-3 shrink-0" style={{ color: spec.accent }} />
-              <span>{spec.accreditation}</span>
+              <span className="truncate">{spec.accreditation}</span>
             </div>
           </div>
 
-          <div className="sm:col-span-3">
+          <div className="min-w-0 @lg/preview:col-span-3">
             <div className="font-mono text-[9px] font-semibold tracking-[0.18em] text-white/90 uppercase">
               {spec.col1Title}
             </div>
@@ -449,7 +449,7 @@ export function DemoBrandFooter({
             </ul>
           </div>
 
-          <div className="sm:col-span-4">
+          <div className="min-w-0 @lg/preview:col-span-4">
             <div className="font-mono text-[9px] font-semibold tracking-[0.18em] text-white/90 uppercase">
               Contact &amp; Hours
             </div>

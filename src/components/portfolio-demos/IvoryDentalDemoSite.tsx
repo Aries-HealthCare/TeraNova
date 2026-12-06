@@ -52,8 +52,8 @@ export function IvoryDentalDemoSite() {
   return (
     <div className="min-h-screen bg-[#FAF7F2] font-sans text-[#1C1917]">
       {/* Boutique Header */}
-      <header className="sticky top-[49px] z-30 border-b border-[#E7DFD3] bg-[#FAF7F2]/94 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="sticky top-[var(--demo-ribbon-h,49px)] z-30 border-b border-[#E7DFD3] bg-[#FAF7F2]/94 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
           <DemoBrandLogo slug="ivory-dental-studio" size="md" theme="light" />
           <nav className="hidden items-center gap-7 text-xs font-medium text-[#57534E] md:flex">
             <a href="#id-treatments" className="hover:text-[#A17C48]">Treatments</a>
@@ -65,6 +65,12 @@ export function IvoryDentalDemoSite() {
               Request Consultation
             </a>
           </nav>
+          <a
+            href="#id-consult"
+            className="shrink-0 whitespace-nowrap rounded-full bg-[#1C1917] px-3.5 py-2 text-[11px] font-semibold text-[#FAF7F2] md:hidden"
+          >
+            Consult
+          </a>
         </div>
       </header>
 

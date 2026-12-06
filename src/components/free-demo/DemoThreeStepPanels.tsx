@@ -637,7 +637,7 @@ export function DemoThreeStepPanels({
                   ? "Add additional custom page name (recorded separately as optional add-on)..."
                   : "Add a custom page name (e.g., Case Studies, Locations, Treatments)..."
               }
-              className={`${INPUT_CLASS} min-w-[220px] flex-1`}
+              className={`${INPUT_CLASS} min-w-0 flex-1`}
             />
             <button
               type="button"

@@ -34,7 +34,7 @@ export function PricingHeroStage() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-[86svh] flex-col items-center justify-center overflow-hidden pt-28 pb-16 lg:pt-32"
+      className="relative flex min-h-[82svh] flex-col items-center justify-center overflow-x-clip pt-28 pb-16 lg:pt-32"
     >
       {/* Atmospheric Architectural Background Plate */}
       <div
@@ -79,7 +79,7 @@ export function PricingHeroStage() {
           </span>
         </div>
 
-        <h1 className="mt-5 font-display text-4xl font-bold tracking-[-0.03em] text-[#F5F7FF] drop-shadow-[0_4px_20px_rgba(5,7,13,0.9)] sm:text-5xl lg:text-[3.75rem] lg:leading-[1.05]">
+        <h1 className="mt-5 font-display text-3xl font-bold tracking-[-0.03em] text-[#F5F7FF] drop-shadow-[0_4px_20px_rgba(5,7,13,0.9)] min-[380px]:text-4xl sm:text-5xl lg:text-[3.75rem] lg:leading-[1.05]">
           Three Illuminated Tiers,{" "}
           <span className="text-gradient-signature block">
             Transparent Scope.

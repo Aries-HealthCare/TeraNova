@@ -331,11 +331,13 @@ export function ScrollableSiteBlockPreview({
   mode = "desktop",
   heightClass,
   priority = false,
+  hasFloatingPhoneOverlay = false,
 }: {
   project: PortfolioProject;
   mode?: "desktop" | "mobile" | "mini-phone";
   heightClass?: string;
   priority?: boolean;
+  hasFloatingPhoneOverlay?: boolean;
 }) {
   const slug = project.slug as DemoBrandSlug;
   const content = SITE_CONTENT[slug] ?? SITE_CONTENT["motionpeak-physiotherapy"];
@@ -497,12 +499,12 @@ export function ScrollableSiteBlockPreview({
     );
   }
 
-  // DESKTOP / TABLET FULL SCROLLABLE WEBSITE BLOCK PREVIEW
+  // DESKTOP / TABLET FULL SCROLLABLE WEBSITE BLOCK PREVIEW (Container-Query Responsive)
   return (
     <div
       aria-label={`Scrollable live website preview for ${project.name}`}
       className={cn(
-        "portfolio-mini-scroll relative w-full overflow-y-auto overscroll-contain scroll-smooth",
+        "@container/preview portfolio-mini-scroll relative w-full overflow-x-clip overflow-y-auto overscroll-contain scroll-smooth",
         content.pageBg,
         heightClass ?? "h-[320px] sm:h-[360px]"
       )}
@@ -510,25 +512,27 @@ export function ScrollableSiteBlockPreview({
       {/* 1. Sticky Website Header with Brand Logo, Nav & Primary CTA */}
       <header
         className={cn(
-          "sticky top-0 z-20 flex items-center justify-between border-b px-4 py-2.5 backdrop-blur-md",
+          "sticky top-0 z-20 flex min-w-0 items-center justify-between gap-2 border-b px-3 py-2 backdrop-blur-md @md/preview:px-4 @md/preview:py-2.5",
           content.headerBg
         )}
       >
-        <DemoBrandLogo
-          slug={slug}
-          size="sm"
-          theme={content.isLight ? "light" : "dark"}
-        />
+        <div className="min-w-0 shrink">
+          <DemoBrandLogo
+            slug={slug}
+            size="sm"
+            theme={content.isLight ? "light" : "dark"}
+          />
+        </div>
 
         <nav
           className={cn(
             "items-center gap-3.5 text-[10px] font-medium",
-            isMobileFull ? "hidden" : "hidden sm:flex",
+            isMobileFull ? "hidden" : "hidden @xl/preview:flex",
             content.bodyText
           )}
         >
           {content.navLinks.map((item) => (
-            <span key={item} className="opacity-85">
+            <span key={item} className="whitespace-nowrap opacity-85">
               {item}
             </span>
           ))}
@@ -536,7 +540,7 @@ export function ScrollableSiteBlockPreview({
 
         <span
           className={cn(
-            "shrink-0 rounded-full px-3 py-1 text-[9px] font-bold shadow-sm",
+            "shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[8.5px] font-bold shadow-sm @sm/preview:px-3 @sm/preview:text-[9px]",
             content.ctaBg,
             content.ctaText
           )}
@@ -547,7 +551,7 @@ export function ScrollableSiteBlockPreview({
 
       {/* 2. Flagship Hero Section with HD Photography */}
       <section className="relative overflow-hidden">
-        <div className="relative h-[225px] w-full sm:h-[250px]">
+        <div className="relative min-h-[215px] w-full @sm/preview:min-h-[235px] @md/preview:min-h-[250px]">
           <Image
             src={project.image}
             alt={project.imageAlt}
@@ -557,32 +561,32 @@ export function ScrollableSiteBlockPreview({
             sizes="(max-width: 1024px) 92vw, 680px"
             className="object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#050814]/92 via-[#050814]/45 to-[#050814]/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#050814]/94 via-[#050814]/50 to-[#050814]/25" />
 
           <div
             className={cn(
-              "absolute inset-x-0 bottom-0 p-4",
-              isMobileFull ? "pr-4" : "pr-28 sm:p-5 sm:pr-36"
+              "relative z-10 flex min-h-[215px] flex-col justify-end p-3.5 @sm/preview:min-h-[235px] @sm/preview:p-4 @md/preview:min-h-[250px] @md/preview:p-5",
+              hasFloatingPhoneOverlay && !isMobileFull && "xl:pr-36"
             )}
           >
-            <span className="inline-flex rounded-full border border-white/25 bg-black/55 px-2.5 py-0.5 font-mono text-[8.5px] tracking-[0.16em] text-[#FFF1C6] uppercase backdrop-blur-md">
+            <span className="inline-flex w-fit max-w-full truncate rounded-full border border-white/25 bg-black/55 px-2.5 py-0.5 font-mono text-[8px] tracking-[0.14em] text-[#FFF1C6] uppercase backdrop-blur-md @sm/preview:text-[8.5px]">
               {content.heroBadge}
             </span>
-            <h3 className="mt-2 font-display text-lg font-bold leading-[1.15] text-white sm:text-xl">
+            <h3 className="mt-2 font-display text-base font-bold leading-[1.16] text-white @sm/preview:text-lg @md/preview:text-xl">
               {content.heroTitle}
             </h3>
-            <p className="mt-1.5 line-clamp-2 max-w-md text-[10.5px] leading-relaxed text-[#E2E8F8]/90">
+            <p className="mt-1.5 line-clamp-2 max-w-md text-[10px] leading-relaxed text-[#E2E8F8]/90 @sm/preview:text-[10.5px]">
               {content.heroDesc}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span
-                className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[9.5px] font-bold text-[#05070D] shadow-md"
+                className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[9px] font-bold text-[#05070D] shadow-md @sm/preview:text-[9.5px]"
                 style={{ backgroundColor: project.accentHex }}
               >
                 {content.primaryCta}
                 <ArrowRight className="h-2.5 w-2.5" />
               </span>
-              <span className="rounded-full border border-white/25 bg-black/45 px-3 py-1 text-[9.5px] font-medium text-white backdrop-blur-sm">
+              <span className="rounded-full border border-white/25 bg-black/45 px-3 py-1 text-[9px] font-medium text-white backdrop-blur-sm @sm/preview:text-[9.5px]">
                 {content.secondaryCta}
               </span>
             </div>
@@ -591,21 +595,21 @@ export function ScrollableSiteBlockPreview({
       </section>
 
       {/* 3. Trust Metrics Strip */}
-      <section className={cn("border-b px-4 py-3.5", content.surfaceBorder)}>
-        <div className="grid grid-cols-3 gap-2.5">
+      <section className={cn("border-b px-3 py-3 @md/preview:px-4 @md/preview:py-3.5", content.surfaceBorder)}>
+        <div className="grid grid-cols-3 gap-1.5 @sm/preview:gap-2.5">
           {content.stats.map((st) => (
             <div
               key={st.label}
               className={cn(
-                "rounded-xl border px-3 py-2 text-center",
+                "min-w-0 rounded-xl border px-1.5 py-2 text-center @sm/preview:px-3",
                 content.surfaceBg,
                 content.surfaceBorder
               )}
             >
-              <div className={cn("font-display text-sm font-bold sm:text-base", content.headingText)}>
+              <div className={cn("truncate font-display text-xs font-bold @sm/preview:text-sm @lg/preview:text-base", content.headingText)}>
                 {st.value}
               </div>
-              <div className={cn("text-[9px] font-medium", content.mutedText)}>
+              <div className={cn("truncate text-[8px] font-medium @sm/preview:text-[9px]", content.mutedText)}>
                 {st.label}
               </div>
             </div>
@@ -614,17 +618,17 @@ export function ScrollableSiteBlockPreview({
       </section>
 
       {/* 4. Core Services / Offerings Grid */}
-      <section className="px-4 py-5">
+      <section className="px-3 py-4 @md/preview:px-4 @md/preview:py-5">
         <div className="flex items-center justify-between gap-2">
-          <div>
+          <div className="min-w-0">
             <span className={cn("inline-block rounded-full px-2 py-0.5 font-mono text-[8px] font-semibold tracking-[0.16em] uppercase", content.accentBg, content.accentText)}>
               Core Offerings
             </span>
-            <h4 className={cn("mt-1 font-display text-sm font-bold sm:text-base", content.headingText)}>
+            <h4 className={cn("mt-1 font-display text-sm font-bold @md/preview:text-base", content.headingText)}>
               {content.servicesTitle}
             </h4>
           </div>
-          <span className={cn("hidden text-[9px] font-semibold sm:inline", content.accentText)}>
+          <span className={cn("hidden shrink-0 text-[9px] font-semibold @md/preview:inline", content.accentText)}>
             View All →
           </span>
         </div>
@@ -632,14 +636,14 @@ export function ScrollableSiteBlockPreview({
         <div
           className={cn(
             "mt-3 grid gap-2.5",
-            isMobileFull ? "grid-cols-1" : "sm:grid-cols-3"
+            isMobileFull ? "grid-cols-1" : "grid-cols-1 @md/preview:grid-cols-2 @xl/preview:grid-cols-3"
           )}
         >
           {content.services.map((svc) => (
             <div
               key={svc.title}
               className={cn(
-                "rounded-xl border p-3",
+                "min-w-0 rounded-xl border p-3",
                 content.surfaceBg,
                 content.surfaceBorder
               )}
@@ -659,7 +663,7 @@ export function ScrollableSiteBlockPreview({
       </section>
 
       {/* 5. 3-Step Client Process & Conversion Architecture */}
-      <section className={cn("border-t px-4 py-5", content.surfaceBorder)}>
+      <section className={cn("border-t px-3 py-4 @md/preview:px-4 @md/preview:py-5", content.surfaceBorder)}>
         <div className={cn("font-mono text-[8px] font-semibold tracking-[0.18em] uppercase", content.accentText)}>
           How It Works
         </div>
@@ -669,14 +673,14 @@ export function ScrollableSiteBlockPreview({
         <div
           className={cn(
             "mt-3 grid gap-2.5",
-            isMobileFull ? "grid-cols-1" : "sm:grid-cols-3"
+            isMobileFull ? "grid-cols-1" : "grid-cols-1 @md/preview:grid-cols-3"
           )}
         >
           {content.processSteps.map((step) => (
             <div
               key={step.num}
               className={cn(
-                "rounded-xl border p-3",
+                "min-w-0 rounded-xl border p-3",
                 content.surfaceBg,
                 content.surfaceBorder
               )}
@@ -696,17 +700,17 @@ export function ScrollableSiteBlockPreview({
       </section>
 
       {/* 6. Verified Client Review + Conversion CTA Strip */}
-      <section className="px-4 pb-5">
+      <section className="px-3 pb-4 @md/preview:px-4 @md/preview:pb-5">
         <div
           className={cn(
             "grid gap-3",
-            isMobileFull ? "grid-cols-1" : "sm:grid-cols-12"
+            isMobileFull ? "grid-cols-1" : "grid-cols-1 @lg/preview:grid-cols-12"
           )}
         >
           <div
             className={cn(
-              "rounded-xl border p-3.5",
-              !isMobileFull && "sm:col-span-7",
+              "min-w-0 rounded-xl border p-3.5",
+              !isMobileFull && "@lg/preview:col-span-7",
               content.surfaceBg,
               content.surfaceBorder
             )}
@@ -730,8 +734,8 @@ export function ScrollableSiteBlockPreview({
 
           <div
             className={cn(
-              "flex flex-col justify-between rounded-xl border p-3.5",
-              !isMobileFull && "sm:col-span-5",
+              "flex min-w-0 flex-col justify-between rounded-xl border p-3.5",
+              !isMobileFull && "@lg/preview:col-span-5",
               content.surfaceBg,
               content.surfaceBorder
             )}

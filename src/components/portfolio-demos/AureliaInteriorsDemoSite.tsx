@@ -53,8 +53,8 @@ export function AureliaInteriorsDemoSite() {
   return (
     <div className="min-h-screen bg-[#0D0B0A] font-sans text-[#F4EFEA]">
       {/* Minimalist Gallery Header */}
-      <header className="sticky top-[49px] z-30 border-b border-[#B8956A]/20 bg-[#0D0B0A]/94 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="sticky top-[var(--demo-ribbon-h,49px)] z-30 border-b border-[#B8956A]/20 bg-[#0D0B0A]/94 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4">
           <DemoBrandLogo slug="aurelia-interiors" size="md" theme="dark" />
           <nav className="hidden items-center gap-7 text-xs tracking-[0.14em] text-[#C7BEB4] uppercase md:flex">
             <a href="#ai-lookbook" className="hover:text-[#C8A478]">Lookbook</a>
@@ -66,6 +66,12 @@ export function AureliaInteriorsDemoSite() {
               Private Brief
             </a>
           </nav>
+          <a
+            href="#ai-commission"
+            className="shrink-0 whitespace-nowrap rounded-full border border-[#C8A478] px-3.5 py-1.5 text-[11px] font-semibold text-[#F4EFEA] md:hidden"
+          >
+            Brief
+          </a>
         </div>
       </header>
 

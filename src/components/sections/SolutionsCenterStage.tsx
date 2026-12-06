@@ -33,7 +33,7 @@ export function SolutionsCenterStage() {
   return (
     <div
       ref={containerRef}
-      className="relative mx-auto h-[380px] w-full max-w-[460px] sm:h-[440px] lg:col-span-4"
+      className="relative mx-auto h-[290px] w-full max-w-[460px] sm:h-[390px] lg:col-span-4 lg:h-[440px]"
     >
       <div
         aria-hidden="true"

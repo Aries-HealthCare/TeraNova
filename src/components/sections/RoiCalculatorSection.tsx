@@ -63,16 +63,15 @@ export function RoiCalculatorSection() {
       id="roi-calculator"
       data-testid="roi-calculator-section"
       data-currency={pricing.currencyCode}
-      className="relative overflow-hidden border-t border-[#F5F7FF]/8 bg-[#070B18] py-24 sm:py-28 lg:py-32"
+      className="relative overflow-x-clip border-t border-[#F5F7FF]/8 bg-[#070B18] py-20 sm:py-28 lg:py-32"
     >
       <div
         aria-hidden="true"
         className="bg-architectural-grid pointer-events-none absolute inset-0 opacity-40"
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-24 bottom-12 h-80 w-80 rounded-full bg-[#00D9FF]/10 blur-3xl"
-      />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -left-24 bottom-12 h-80 w-80 rounded-full bg-[#00D9FF]/10 blur-3xl" />
+      </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">

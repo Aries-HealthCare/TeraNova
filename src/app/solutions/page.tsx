@@ -140,7 +140,7 @@ export default function SolutionsPage() {
   return (
     <div className="bg-[#05070D]">
       {/* Cosmic 3D Holographic TN-Shield Cube Stage — matching uploaded Solutions visual */}
-      <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-24 pb-7 lg:pt-28">
+      <section className="relative flex min-h-[100svh] flex-col justify-between overflow-x-clip pt-24 pb-20 sm:pb-10 lg:pt-28">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0"
@@ -169,7 +169,7 @@ export default function SolutionsPage() {
               <span className="h-[1.5px] w-12 bg-gradient-to-l from-transparent via-[#D4AF37] to-[#FFD36A]" />
             </div>
 
-            <h1 className="mt-3 font-display text-4xl font-bold tracking-[-0.03em] text-[#F5F7FF] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] text-[#F5F7FF] min-[380px]:text-4xl sm:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
               End-to-End Digital Solutions{" "}
               <span className="text-gradient-signature block">
                 for Modern Businesses
@@ -186,16 +186,16 @@ export default function SolutionsPage() {
           {/* 3-Column Orbital Stage: 3 Left 3D Perspective Cards + Center Live Official TN-Shield 3D Cube + 3 Right Cards */}
           <div className="mt-7 grid items-center gap-5 lg:grid-cols-12">
             {/* Left 3 Wing Cards */}
-            <div className="space-y-4 lg:col-span-4">
+            <div className="min-w-0 space-y-3.5 sm:space-y-4 lg:col-span-4">
               {leftOrbitalCards.map((card) => {
                 const Icon = card.icon;
                 return (
                   <Link
                     key={card.slug}
                     href={`/services/${card.slug}`}
-                    className="gold-glass-card gold-star-flare gold-light-sweep solutions-wing-left group flex items-center gap-3.5 rounded-2xl p-3 sm:p-3.5"
+                    className="gold-glass-card gold-star-flare gold-light-sweep solutions-wing-left group flex w-full min-w-0 items-center gap-2.5 rounded-2xl p-2.5 min-[380px]:gap-3.5 min-[380px]:p-3 sm:p-3.5"
                   >
-                    <div className="relative h-[86px] w-[112px] shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/50 bg-[#081326] shadow-[0_0_20px_-4px_rgba(0,217,255,0.42)]">
+                    <div className="relative h-[68px] w-[78px] shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/50 bg-[#081326] shadow-[0_0_20px_-4px_rgba(0,217,255,0.42)] min-[380px]:h-[80px] min-[380px]:w-[96px] sm:h-[86px] sm:w-[112px]">
                       <Image
                         src={card.image}
                         alt={card.title}
@@ -207,20 +207,20 @@ export default function SolutionsPage() {
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5 sm:gap-2">
                         <span className="gold-icon-tile inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg">
                           <Icon className="h-3.5 w-3.5 text-[#FFD36A]" />
                         </span>
-                        <h2 className="font-display text-sm font-bold leading-snug text-[#F5F7FF] group-hover:text-[#FFD36A] sm:text-[15px]">
+                        <h2 className="truncate font-display text-[13px] font-bold leading-snug text-[#F5F7FF] group-hover:text-[#FFD36A] min-[380px]:text-sm sm:text-[15px]">
                           {card.title}
                         </h2>
                       </div>
-                      <p className="mt-1.5 text-[11px] leading-relaxed text-[#D8DEE8]/88 sm:text-xs">
+                      <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[#D8DEE8]/88 sm:mt-1.5 sm:text-xs">
                         {card.desc}
                       </p>
                     </div>
 
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/70 bg-[#081326]/85 text-[#FFD36A] shadow-[0_0_14px_rgba(212,175,55,0.42)] transition-transform group-hover:translate-x-1">
+                    <span className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/70 bg-[#081326]/85 text-[#FFD36A] shadow-[0_0_14px_rgba(212,175,55,0.42)] transition-transform group-hover:translate-x-1 min-[360px]:inline-flex sm:h-8 sm:w-8">
                       <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </Link>
@@ -232,16 +232,16 @@ export default function SolutionsPage() {
             <SolutionsCenterStage />
 
             {/* Right 3 Wing Cards */}
-            <div className="space-y-4 lg:col-span-4">
+            <div className="min-w-0 space-y-3.5 sm:space-y-4 lg:col-span-4">
               {rightOrbitalCards.map((card) => {
                 const Icon = card.icon;
                 return (
                   <Link
                     key={card.slug}
                     href={`/services/${card.slug}`}
-                    className="gold-glass-card gold-star-flare gold-light-sweep solutions-wing-right group flex items-center gap-3.5 rounded-2xl p-3 sm:p-3.5"
+                    className="gold-glass-card gold-star-flare gold-light-sweep solutions-wing-right group flex w-full min-w-0 items-center gap-2.5 rounded-2xl p-2.5 min-[380px]:gap-3.5 min-[380px]:p-3 sm:p-3.5"
                   >
-                    <div className="relative h-[86px] w-[112px] shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/50 bg-[#081326] shadow-[0_0_20px_-4px_rgba(135,88,245,0.48)]">
+                    <div className="relative h-[68px] w-[78px] shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/50 bg-[#081326] shadow-[0_0_20px_-4px_rgba(135,88,245,0.48)] min-[380px]:h-[80px] min-[380px]:w-[96px] sm:h-[86px] sm:w-[112px]">
                       <Image
                         src={card.image}
                         alt={card.title}
@@ -253,20 +253,20 @@ export default function SolutionsPage() {
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5 sm:gap-2">
                         <span className="gold-icon-tile inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg">
                           <Icon className="h-3.5 w-3.5 text-[#00D9FF]" />
                         </span>
-                        <h2 className="font-display text-sm font-bold leading-snug text-[#F5F7FF] group-hover:text-[#00D9FF] sm:text-[15px]">
+                        <h2 className="truncate font-display text-[13px] font-bold leading-snug text-[#F5F7FF] group-hover:text-[#00D9FF] min-[380px]:text-sm sm:text-[15px]">
                           {card.title}
                         </h2>
                       </div>
-                      <p className="mt-1.5 text-[11px] leading-relaxed text-[#D8DEE8]/88 sm:text-xs">
+                      <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[#D8DEE8]/88 sm:mt-1.5 sm:text-xs">
                         {card.desc}
                       </p>
                     </div>
 
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/70 bg-[#081326]/85 text-[#FFD36A] shadow-[0_0_14px_rgba(212,175,55,0.42)] transition-transform group-hover:translate-x-1">
+                    <span className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/70 bg-[#081326]/85 text-[#FFD36A] shadow-[0_0_14px_rgba(212,175,55,0.42)] transition-transform group-hover:translate-x-1 min-[360px]:inline-flex sm:h-8 sm:w-8">
                       <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </Link>

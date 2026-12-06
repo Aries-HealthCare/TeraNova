@@ -234,9 +234,9 @@ export function DemoReviewPortalClient({ reviewToken }: { reviewToken: string })
 
   const frameWidthClass =
     viewport === "mobile"
-      ? "max-w-[390px]"
+      ? "max-w-[min(100%,390px)]"
       : viewport === "tablet"
-        ? "max-w-[768px]"
+        ? "max-w-[min(100%,768px)]"
         : "max-w-full";
 
   return (
@@ -302,7 +302,7 @@ export function DemoReviewPortalClient({ reviewToken }: { reviewToken: string })
       {/* Preview Controls + Sandboxed Isolated Preview */}
       <div className="mt-6 rounded-3xl border border-white/12 bg-[#070D1D]/90 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
-          <div className="inline-flex rounded-full border border-white/15 bg-[#05070D] p-1">
+          <div className="inline-flex max-w-full flex-wrap rounded-full border border-white/15 bg-[#05070D] p-1">
             {(
               [
                 ["desktop", "Desktop", Monitor],
@@ -314,7 +314,7 @@ export function DemoReviewPortalClient({ reviewToken }: { reviewToken: string })
                 key={mode}
                 type="button"
                 onClick={() => setViewport(mode)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold sm:px-3.5 ${
                   viewport === mode
                     ? "bg-[#D4AF37] text-[#05070D]"
                     : "text-[#C8D1E3] hover:text-white"
@@ -342,7 +342,7 @@ export function DemoReviewPortalClient({ reviewToken }: { reviewToken: string })
             src={review.version.previewUrl}
             sandbox="allow-scripts allow-forms allow-popups allow-same-origin"
             referrerPolicy="no-referrer"
-            className={`h-[640px] w-full transition-all duration-300 ${frameWidthClass}`}
+            className={`h-[clamp(360px,68svh,640px)] w-full transition-all duration-300 ${frameWidthClass}`}
           />
         </div>
       </div>
