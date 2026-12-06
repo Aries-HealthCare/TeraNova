@@ -179,14 +179,14 @@ Implemented in [src/lib/demo-storage.server.ts](file:///Volumes/Personal/TeraNov
 | 40-Country Pricing & Cache Sim | `npm run pricing:simulate` | **VERIFIED PASS** | **40/40 countries** + `FJ` fallback + manual cookie override + forged geo rejection + fail-closed `401` + cache/privacy headers |
 | Multi-Process Concurrency | `npm run security:concurrency` | **VERIFIED PASS** | 2 live Next.js processes sharing 1 DB: cross-instance workflow, 8 concurrent accepts → 1 obligation, 10 concurrent webhooks → 1 processed / 9 deduped |
 | International SEO Audit | `npm run seo:audit` | **VERIFIED PASS** | **68/68 sitemap URLs** (including `/free-demo`, excluding `/admin/*` & `/demo/*`), **`0` errors, `0` warnings** |
-| Live Local HTTP & SSR Smoke | `curl --noproxy '*'` vs `next start` | **VERIFIED PASS** | `/`, `/pricing`, `/free-demo`, `/admin/demo-requests`, `/demo/track`, `/contact` all `200 OK`; unauth `/api/admin/demo-requests` `401`; `/free-demo` UK geo SSR emits `£1,799 GBP` on first byte |
+| Live Interactive Browser QA (Desktop `1440×900` & Mobile `390×844`) | Chrome DevTools vs `next start` | **VERIFIED PASS** | Clicked `/pricing` Business Accelerator CTA → `/free-demo?package=business-accelerator`, filled Step 1 → Next Step → Step 2 rendered cleanly, verified `/admin/demo-requests` `401` RBAC gate, verified `/` 3D WebGL homepage + CTA, verified mobile `390×844` zero horizontal overflow (`0` JS/runtime errors) |
 | Dependency & Secret Scan | `npm audit` + regex scan | **VERIFIED PASS** | `found 0 vulnerabilities`; `CLEAN: 0 live secrets found` |
 
 ### Requirement-by-Requirement Status Matrix
 | Requirement Area | Status | Notes |
 |---|---|---|
 | Sitewide Free Demo CTA replacement → `/free-demo?package=...` | **VERIFIED PASS** | Verified across Pricing, Hero, Navbar, Mobile Nav, Footer, Services, Industries, Markets, ROI Calculator, Cost Estimator, Pay Portal; `/contact` preserved. |
-| Premium `/free-demo` Hero + 12-step Wizard + Package Summary | **VERIFIED PASS** | Visually inspected on desktop (`1440×900`, `1440×1600`) & mobile (`390×844`) — caught & fixed GSAP opacity & mobile CSS Grid `min-w-0` issues. |
+| Premium `/free-demo` Hero + 12-step Wizard + Package Summary | **VERIFIED PASS** | Visually and interactively verified in Chrome (`1440×900` desktop & `390×844` mobile) including CTA preselection, Step 1 → Step 2 navigation, and zero horizontal overflow. |
 | Save/Resume Drafts, Validation, Deduplication, Healthcare PHI Guardrail | **VERIFIED PASS** | Tested end-to-end in `demo-conversion-system.test.ts`. |
 | Private Asset Uploads (Magic-Bytes, Size, Executable & SVG XSS Blocking) | **VERIFIED PASS** | Verified with local-test storage; live S3/R2 bucket upload is **BLOCKED** pending founder S3/R2 env provisioning. |
 | Admin RBAC Dashboard (`/admin/demo-requests`) & 21-State Machine | **VERIFIED PASS** | Unauthenticated `401` + visual login gate verified; role restrictions (`sales_ops` vs `founder`), KPIs, filters, notes, & quote conversion verified in tests. |
@@ -199,10 +199,10 @@ Implemented in [src/lib/demo-storage.server.ts](file:///Volumes/Personal/TeraNov
 
 ## 11. Desktop & Mobile Screenshots
 
-Captured against the production `next start` build via headless Chrome and saved in `docs/screenshots/free-demo/`:
-- **Desktop `/free-demo` Hero & Wizard Fold (`1440×900`):** `docs/screenshots/free-demo/free-demo-desktop-hero.png`
-- **Desktop `/free-demo` Full Discovery Studio & Selected Package Summary (`1440×1600`):** `docs/screenshots/free-demo/free-demo-desktop-full.png`
-- **Mobile `/free-demo` Responsive Layout (`390×844`):** `docs/screenshots/free-demo/free-demo-mobile.png`
+Captured interactively against the production `next start` build in Chrome (`1440×900` desktop & `390×844` mobile) and saved in `docs/screenshots/free-demo/`:
+- **Desktop `/free-demo` Hero & Package Summary (`1440×900`):** `docs/screenshots/free-demo/free-demo-desktop-hero.png`
+- **Desktop `/free-demo` Interactive Step 1 → Step 2 Wizard (`1440×900`):** `docs/screenshots/free-demo/free-demo-desktop-wizard.png`
+- **Mobile `/free-demo?package=business-launch` Responsive Layout (`390×844`):** `docs/screenshots/free-demo/free-demo-mobile.png`
 - **Desktop `/admin/demo-requests` Unauthenticated RBAC Gate (`1440×900`):** `docs/screenshots/free-demo/admin-demo-auth-gate.png`
 - **Desktop `/` 3D Homepage with Updated Free Demo CTAs (`1440×900`):** `docs/screenshots/free-demo/homepage-free-demo-cta.png`
 
@@ -211,7 +211,7 @@ Captured against the production `next start` build via headless Chrome and saved
 ## 12. Known Limitations, Remaining Blockers & Founder Actions Required
 
 ### Known Limitations
-- Interactive multi-step form clicks in a live Chromium session were verified via our automated backend/API suite + static headless Chrome captures (`chrome_devtools` navigation tools were disabled in the browser subagent environment); a quick manual click-through on the Vercel Preview deployment is recommended before merging to `main`.
+- Interactive browser QA verified `/pricing` → `/free-demo?package=...`, Step 1 → Step 2 form progression, `/admin/demo-requests` RBAC gate, `/` 3D WebGL homepage, and mobile `390×844` responsiveness against local `next start` + SQLite; full 12-step browser submission against live Vercel Postgres + S3/R2 + Resend should be validated once on the Vercel Preview deployment before merging to `main`.
 - AI-assisted brief enhancement is intentionally disabled by default (`DEMO_BRIEF_AI_ENHANCEMENT=0`) so the deterministic brief generator requires zero paid API keys.
 
 ### Founder Actions Required Before Production Merge

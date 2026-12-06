@@ -415,8 +415,8 @@ export function AdminDemoDashboardClient() {
             Demo Request Administration
           </h1>
           <p className="mt-1.5 text-xs text-[#9FAAC0]">
-            Sign in with your authorised TeraNova commercial account (`sales_ops`,
-            `commercial_manager`, or `founder`).
+            Sign in with your authorised TeraNova commercial account (Sales Ops,
+            Commercial Manager, or Founder).
           </p>
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>

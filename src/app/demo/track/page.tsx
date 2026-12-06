@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DemoTrackingClient } from "@/components/free-demo/DemoTrackingClient";
 
 export const metadata: Metadata = {
-  title: "Track Your Demo Request | TeraNova Infotech",
+  title: "Track Your Demo Request",
   robots: { index: false, follow: false },
 };
 

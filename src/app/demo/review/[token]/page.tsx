@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DemoReviewPortalClient } from "@/components/free-demo/DemoReviewPortalClient";
 
 export const metadata: Metadata = {
-  title: "Private Homepage Demo Review | TeraNova Infotech",
+  title: "Private Homepage Demo Review",
   robots: { index: false, follow: false },
 };
 
