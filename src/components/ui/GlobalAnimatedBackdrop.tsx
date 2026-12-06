@@ -26,9 +26,10 @@ export function GlobalAnimatedBackdrop() {
     if (!ctx) return;
 
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const motes: DustMote[] = [];
     const pointer = { x: -9999, y: -9999, active: false };
@@ -38,14 +39,14 @@ export function GlobalAnimatedBackdrop() {
 
     const buildMotes = (w: number, h: number) => {
       motes.length = 0;
-      const count = w < 768 ? 30 : 64;
+      const count = w < 768 ? 16 : 34;
       for (let i = 0; i < count; i++) {
         motes.push({
           x: Math.random() * w,
           y: Math.random() * h,
           vx: (Math.random() - 0.5) * 0.24,
           vy: (Math.random() - 0.5) * 0.2 - 0.04,
-          radius: 0.9 + Math.random() * 1.9,
+          radius: 0.9 + Math.random() * 1.8,
           color: PALETTE[i % PALETTE.length],
           alpha: 0.28 + Math.random() * 0.52,
           phase: Math.random() * Math.PI * 2,
@@ -56,7 +57,7 @@ export function GlobalAnimatedBackdrop() {
     const handleResize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       canvas.style.width = `${width}px`;
@@ -88,10 +89,11 @@ export function GlobalAnimatedBackdrop() {
       ctx.clearRect(0, 0, width, height);
 
       if (animate) {
-        scrollImpulse *= 0.92;
+        scrollImpulse *= 0.9;
       }
 
-      const maxDist = width < 768 ? 95 : 132;
+      const maxDist = width < 768 ? 85 : 124;
+      const maxDistSq = maxDist * maxDist;
       const parallaxMod = (scrollY * 0.12) % height;
 
       for (let i = 0; i < motes.length; i++) {
@@ -135,9 +137,9 @@ export function GlobalAnimatedBackdrop() {
           const ny = (n.y - parallaxMod * (0.18 + (j % 3) * 0.07) + height * 2) % height;
           const dx = m.x - n.x;
           const dy = renderY - ny;
-          const dist = Math.hypot(dx, dy);
-          if (dist < maxDist) {
-            const lineAlpha = (1 - dist / maxDist) * 0.14;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < maxDistSq) {
+            const lineAlpha = (1 - Math.sqrt(distSq) / maxDist) * 0.14;
             ctx.globalAlpha = lineAlpha;
             ctx.strokeStyle = i % 2 === 0 ? "#FFD36A" : "#00D9FF";
             ctx.lineWidth = 0.65;
@@ -161,32 +163,44 @@ export function GlobalAnimatedBackdrop() {
     }
 
     let rafId = 0;
+    let lastDraw = 0;
     const renderLoop = (now: number) => {
-      if (!document.hidden) {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+      if (now - lastDraw >= 32) {
+        lastDraw = now;
         drawFrame(now, true);
       }
       rafId = window.requestAnimationFrame(renderLoop);
     };
 
     const handleVisibility = () => {
-      if (!document.hidden) {
-        drawFrame(performance.now(), true);
+      if (!document.hidden && !rafId) {
+        lastDraw = performance.now();
+        drawFrame(lastDraw, true);
+        rafId = window.requestAnimationFrame(renderLoop);
       }
     };
 
     rafId = window.requestAnimationFrame(renderLoop);
     window.addEventListener("resize", handleResize, { passive: true });
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
-    window.addEventListener("pointerleave", handlePointerLeave, { passive: true });
+    if (finePointer) {
+      window.addEventListener("pointermove", handlePointerMove, { passive: true });
+      window.addEventListener("pointerleave", handlePointerLeave, { passive: true });
+    }
     document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerleave", handlePointerLeave);
+      if (finePointer) {
+        window.removeEventListener("pointermove", handlePointerMove);
+        window.removeEventListener("pointerleave", handlePointerLeave);
+      }
       document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);

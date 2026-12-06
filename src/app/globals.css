@@ -694,7 +694,6 @@ input[type="range"].teranova-range::-moz-range-thumb {
 .aurora-ribbon-c {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(110px);
   will-change: transform;
   pointer-events: none;
 }
@@ -704,8 +703,8 @@ input[type="range"].teranova-range::-moz-range-thumb {
   left: -8%;
   width: 62vw;
   height: 58vh;
-  background: radial-gradient(circle, rgba(255, 211, 106, 0.16) 0%, transparent 72%);
-  animation: auroraOrbitalA 24s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(255, 211, 106, 0.14) 0%, rgba(255, 211, 106, 0.04) 42%, transparent 72%);
+  animation: auroraOrbitalA 28s ease-in-out infinite;
 }
 
 .aurora-ribbon-b {
@@ -713,8 +712,8 @@ input[type="range"].teranova-range::-moz-range-thumb {
   right: -12%;
   width: 60vw;
   height: 60vh;
-  background: radial-gradient(circle, rgba(0, 217, 255, 0.13) 0%, transparent 72%);
-  animation: auroraOrbitalB 28s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(0, 217, 255, 0.12) 0%, rgba(0, 217, 255, 0.03) 44%, transparent 72%);
+  animation: auroraOrbitalB 32s ease-in-out infinite;
 }
 
 .aurora-ribbon-c {
@@ -722,8 +721,21 @@ input[type="range"].teranova-range::-moz-range-thumb {
   left: 18%;
   width: 64vw;
   height: 54vh;
-  background: radial-gradient(circle, rgba(135, 88, 245, 0.14) 0%, transparent 72%);
-  animation: auroraOrbitalC 32s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(135, 88, 245, 0.13) 0%, rgba(135, 88, 245, 0.04) 44%, transparent 72%);
+  animation: auroraOrbitalC 36s ease-in-out infinite;
+}
+
+@media (max-width: 1023px) {
+  .gold-glass-card,
+  .gold-glass-bar,
+  .gold-hero-panel,
+  .glass-panel,
+  .glass-panel-elevated,
+  .optical-card,
+  .nav-glass {
+    backdrop-filter: blur(10px) saturate(135%);
+    -webkit-backdrop-filter: blur(10px) saturate(135%);
+  }
 }
 
 .backdrop-blueprint-grid {
@@ -750,6 +762,8 @@ main > div.min-h-screen.bg-\[\#05070D\] {
 main section:not(#hero):not(#about-hero):not(#founder) {
   isolation: isolate;
   overflow-x: clip;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 680px;
 }
 
 main section.bg-\[\#05070D\]:not(#hero):not(#about-hero):not(#founder) {
@@ -766,7 +780,6 @@ main section:not(#hero):not(#about-hero):not(#founder)::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  animation: sectionAmbientPulse 16s ease-in-out infinite;
 }
 
 main section:not(#hero):not(#about-hero):not(#founder):nth-of-type(3n + 1)::before {
@@ -796,6 +809,7 @@ main section:not(#hero):not(#about-hero):not(#founder)::after {
   height: 1px;
   z-index: 2;
   pointer-events: none;
+  opacity: 0.72;
   background: linear-gradient(
     90deg,
     transparent 0%,
@@ -804,7 +818,6 @@ main section:not(#hero):not(#about-hero):not(#founder)::after {
     rgba(135, 88, 245, 0.48) 65%,
     transparent 100%
   );
-  animation: goldHorizonSweep 9s ease-in-out infinite;
 }
 
 /* Sleek internal scrollbar for scrollable portfolio block & mobile preview screens */
