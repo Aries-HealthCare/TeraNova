@@ -7,6 +7,9 @@ import {
   buildRegionalBudgetOptions,
   createEmptyDemoBrief,
   getAuthoritativeDemoPackageSnapshot,
+  isSafeHttpUrl,
+  normalizeOptionalPublicUrl,
+  sanitizeAndValidateDemoBrief,
   switchPackageWithPreservation,
   validateApprovedPreviewUrl,
 } from "@/lib/demo-validation";
@@ -556,5 +559,54 @@ describe("Free Personalised Homepage Demo & Client Conversion System", () => {
     );
     expect(launchBrief?.markdownBrief).toContain("Additional Requested Pages");
     expect(launchBrief?.markdownBrief).toContain("Need online appointment booking in Phase 2");
+  });
+
+  it("normalizes bare public domain URLs in draft mode while strictly blocking SSRF and XSS URLs", async () => {
+    const bareDomainBrief = createEmptyDemoBrief("business-accelerator", "IN");
+    bareDomainBrief.company.existingWebsiteUrl = "arieshealthcare.example.com";
+    bareDomainBrief.references.referenceSites = [
+      {
+        id: "ref-1",
+        url: "www.stripe.com/payments",
+        likes: "",
+        dislikes: "",
+        preferredSections: "",
+        preferredAnimations: "",
+        preferredColors: "",
+        preferredFunctionality: "",
+      },
+    ];
+
+    const normalizedDraft = await saveDemoDraft({
+      brief: bareDomainBrief,
+      ip: "203.0.113.91",
+    });
+    expect(normalizedDraft.ok).toBe(true);
+    if (!normalizedDraft.ok) throw new Error(normalizedDraft.error);
+
+    const resumed = await resumeDemoDraft({ draftToken: normalizedDraft.draftToken });
+    expect(resumed.ok).toBe(true);
+    if (resumed.ok) {
+      expect(resumed.brief.company.existingWebsiteUrl).toBe("https://arieshealthcare.example.com");
+      expect(resumed.brief.references.referenceSites[0]?.url).toBe("https://www.stripe.com/payments");
+    }
+
+    const unsafeInputs = [
+      "javascript:alert(1)",
+      "http://localhost:3000",
+      "http://192.168.1.1/admin",
+      "ftp://files.example.com",
+    ];
+    for (const unsafeUrl of unsafeInputs) {
+      expect(isSafeHttpUrl(normalizeOptionalPublicUrl(unsafeUrl))).toBe(false);
+    }
+
+    const unsafeDraftBrief = createEmptyDemoBrief("business-launch", "US");
+    unsafeDraftBrief.company.existingWebsiteUrl = "javascript:alert(1)";
+    const rejected = sanitizeAndValidateDemoBrief(unsafeDraftBrief, "draft");
+    expect(rejected.ok).toBe(false);
+    if (!rejected.ok) {
+      expect(rejected.fieldErrors["company.existingWebsiteUrl"]).toBeDefined();
+    }
   });
 });

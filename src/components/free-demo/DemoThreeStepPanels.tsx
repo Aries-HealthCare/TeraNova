@@ -972,6 +972,23 @@ export function DemoThreeStepPanels({
   // =========================================================================
   // STEP 3 — DESIGN & BRANDING (Filtered strictly by selected package!)
   // =========================================================================
+  async function runUploadAttempt(
+    tempId: string,
+    file: File,
+    category: DemoAssetCategory
+  ) {
+    const res = await onUploadFile(file, category);
+    if (res.ok) {
+      setUploadsQueue((prev) => prev.filter((item) => item.tempId !== tempId));
+    } else {
+      setUploadsQueue((prev) =>
+        prev.map((item) =>
+          item.tempId === tempId ? { ...item, progress: 0, error: res.error } : item
+        )
+      );
+    }
+  }
+
   async function processFiles(files: FileList | File[]) {
     for (const file of Array.from(files)) {
       const tempId = `up-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -979,17 +996,17 @@ export function DemoThreeStepPanels({
         ...prev,
         { tempId, file, category: uploadCategory, progress: 40 },
       ]);
-      const res = await onUploadFile(file, uploadCategory);
-      if (res.ok) {
-        setUploadsQueue((prev) => prev.filter((item) => item.tempId !== tempId));
-      } else {
-        setUploadsQueue((prev) =>
-          prev.map((item) =>
-            item.tempId === tempId ? { ...item, progress: 0, error: res.error } : item
-          )
-        );
-      }
+      await runUploadAttempt(tempId, file, uploadCategory);
     }
+  }
+
+  async function retryUploadItem(item: UploadingFileState) {
+    setUploadsQueue((prev) =>
+      prev.map((entry) =>
+        entry.tempId === item.tempId ? { ...entry, progress: 40, error: undefined } : entry
+      )
+    );
+    await runUploadAttempt(item.tempId, item.file, item.category);
   }
 
   const refUrl = brief.references.referenceSites[0]?.url || "";
@@ -1270,7 +1287,7 @@ export function DemoThreeStepPanels({
                 {item.error}
                 <button
                   type="button"
-                  onClick={() => void processFiles([item.file])}
+                  onClick={() => void retryUploadItem(item)}
                   className="inline-flex items-center gap-1 rounded border border-[#D4AF37]/40 px-2 py-0.5 text-[#FFD36A]"
                 >
                   <RefreshCw className="h-3 w-3" /> Retry

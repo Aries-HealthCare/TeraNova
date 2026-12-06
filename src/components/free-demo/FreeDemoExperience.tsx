@@ -25,7 +25,9 @@ import {
 import {
   createEmptyDemoBrief,
   isHealthcareIndustry,
+  isSafeHttpUrl,
   normalizeDemoPackageId,
+  normalizeOptionalPublicUrl,
   switchPackageWithPreservation,
 } from "@/lib/demo-validation";
 import type {
@@ -223,6 +225,13 @@ export function FreeDemoExperience({
         errs["company.description"] =
           "Please share a short business description (at least 15 characters).";
       }
+      if (
+        brief.company.existingWebsiteUrl.trim() &&
+        !isSafeHttpUrl(normalizeOptionalPublicUrl(brief.company.existingWebsiteUrl))
+      ) {
+        errs["company.existingWebsiteUrl"] =
+          "Existing website URL must be a valid public HTTP/HTTPS address.";
+      }
     }
     if (currentStep === 3) {
       if (uploadedAssets.length > 0 && !brief.branding.assetOwnershipConfirmed) {
@@ -245,23 +254,45 @@ export function FreeDemoExperience({
     return Object.keys(errs).length === 0;
   }
 
-  async function ensureServerDraft(): Promise<string | null> {
-    if (draftToken) return draftToken;
-    const res = await fetch("/api/demo-requests/draft", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "save",
-        brief,
-        attribution: getStoredAttribution(),
-      }),
-    });
-    const data = (await res.json()) as { ok?: boolean; draftToken?: string };
-    if (res.ok && data.ok && data.draftToken) {
-      setDraftToken(data.draftToken);
-      return data.draftToken;
+  async function ensureServerDraft(): Promise<
+    { ok: true; draftToken: string } | { ok: false; error: string }
+  > {
+    if (draftToken) return { ok: true, draftToken };
+    try {
+      const res = await fetch("/api/demo-requests/draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save",
+          brief,
+          attribution: getStoredAttribution(),
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        draftToken?: string;
+        error?: string;
+        fieldErrors?: Record<string, string>;
+      };
+      if (res.ok && data.ok && data.draftToken) {
+        setDraftToken(data.draftToken);
+        return { ok: true, draftToken: data.draftToken };
+      }
+      if (data.fieldErrors && Object.keys(data.fieldErrors).length > 0) {
+        setFieldErrors((prev) => ({ ...prev, ...data.fieldErrors }));
+      }
+      return {
+        ok: false,
+        error:
+          data.error ||
+          "Could not initialize draft session. Please review your details and try again.",
+      };
+    } catch {
+      return {
+        ok: false,
+        error: "Network error while initializing draft session. Please try again.",
+      };
     }
-    return null;
   }
 
   async function handleSaveDraft() {
@@ -303,13 +334,14 @@ export function FreeDemoExperience({
       };
     }
 
-    const token = await ensureServerDraft();
-    if (!token) {
+    const draftRes = await ensureServerDraft();
+    if (!draftRes.ok) {
       return {
         ok: false,
-        error: "Could not initialize draft session (database storage may be unconfigured).",
+        error: draftRes.error,
       };
     }
+    const token = draftRes.draftToken;
 
     const fd = new FormData();
     fd.append("file", file);

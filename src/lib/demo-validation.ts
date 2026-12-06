@@ -175,6 +175,23 @@ export function getAuthoritativeDemoPackageSnapshot(
 }
 
 /**
+ * Prepends https:// when a user enters a bare public domain like "example.com" without a scheme,
+ * while leaving explicit schemes (including unsafe ones like javascript:/ftp:) intact for strict validation.
+ */
+export function normalizeOptionalPublicUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (
+    !trimmed.includes("://") &&
+    !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) &&
+    /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:[/:?#].*)?$/.test(trimmed)
+  ) {
+    return `https://${trimmed}`;
+  }
+  return trimmed;
+}
+
+/**
  * Validates customer-submitted or admin-attached URLs strictly against SSRF and XSS vectors.
  */
 export function isSafeHttpUrl(raw: string): boolean {
@@ -727,7 +744,7 @@ export function sanitizeAndValidateDemoBrief(
   const sanitizedRefs = Array.isArray(referencesRaw.referenceSites)
     ? referencesRaw.referenceSites.slice(0, 12).map((ref, idx) => ({
         id: cleanText(ref?.id, 40) || `ref-${idx + 1}`,
-        url: cleanText(ref?.url, 300),
+        url: normalizeOptionalPublicUrl(cleanText(ref?.url, 300)),
         likes: cleanText(ref?.likes, 600),
         dislikes: cleanText(ref?.dislikes, 600),
         preferredSections: cleanText(ref?.preferredSections, 400),
@@ -872,9 +889,11 @@ export function sanitizeAndValidateDemoBrief(
       companySize: cleanText(companyRaw.companySize, 60),
       numberOfLocations: cleanText(companyRaw.numberOfLocations, 40),
       businessAddress: cleanText(companyRaw.businessAddress, 300),
-      existingWebsiteUrl: cleanText(companyRaw.existingWebsiteUrl, 300),
+      existingWebsiteUrl: normalizeOptionalPublicUrl(cleanText(companyRaw.existingWebsiteUrl, 300)),
       socialProfiles: cleanText(companyRaw.socialProfiles, 1000),
-      googleBusinessProfileUrl: cleanText(companyRaw.googleBusinessProfileUrl, 300),
+      googleBusinessProfileUrl: normalizeOptionalPublicUrl(
+        cleanText(companyRaw.googleBusinessProfileUrl, 300)
+      ),
       geographicServiceAreas: cleanText(companyRaw.geographicServiceAreas, 500),
       mission: cleanText(companyRaw.mission, 1000),
       vision: cleanText(companyRaw.vision, 1000),
