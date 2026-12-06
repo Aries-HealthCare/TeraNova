@@ -748,6 +748,11 @@ export const EXISTING_TECH_ITEMS = [
   "Existing content management system",
 ] as const;
 
+import type {
+  PackageCapabilityFeatureId,
+  WebsitePageTypeId,
+} from "@/config/package-capabilities";
+
 export interface DemoProductServiceItem {
   id: string;
   name: string;
@@ -778,6 +783,36 @@ export interface DemoFeatureSelection {
   priority: "essential" | "preferred" | "future";
 }
 
+export interface DemoSelectedWebsitePage {
+  pageId: WebsitePageTypeId;
+  label: string;
+  customName?: string;
+}
+
+export interface DemoAdditionalRequestedPage {
+  pageId: WebsitePageTypeId;
+  label: string;
+  customName?: string;
+  classification: "optional_paid_addon" | "requires_upgrade" | "custom_quote";
+  reason: string;
+}
+
+export interface DemoAdditionalRequestedFeature {
+  featureId: string;
+  label: string;
+  classification: "optional_paid_addon" | "requires_upgrade" | "custom_quote";
+  reason: string;
+}
+
+export interface DemoPackageRequirements {
+  includedPages: DemoSelectedWebsitePage[];
+  additionalPages: DemoAdditionalRequestedPage[];
+  includedFunctionality: PackageCapabilityFeatureId[];
+  additionalFunctionalityRequest: string;
+  additionalRequestedFeatures: DemoAdditionalRequestedFeature[];
+  customSoftwareAndIntegrations: string;
+}
+
 export interface DemoUploadedAssetSummary {
   assetId: string;
   category: DemoAssetCategory;
@@ -792,6 +827,9 @@ export interface DemoProjectBrief {
   // Package & Regional Context
   selectedPackageId: DemoPackageChoiceId;
   countryCode: string;
+
+  // Authoritative Package-Aware Website Requirements (Step 2)
+  packageRequirements: DemoPackageRequirements;
 
   // Step 1 — Contact Information
   contact: {

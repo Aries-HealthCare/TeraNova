@@ -6,8 +6,11 @@ import { closePersistenceForTests, dbQuery } from "@/lib/persistence.server";
 import {
   buildRegionalBudgetOptions,
   createEmptyDemoBrief,
+  getAuthoritativeDemoPackageSnapshot,
+  switchPackageWithPreservation,
   validateApprovedPreviewUrl,
 } from "@/lib/demo-validation";
+import { PACKAGE_CAPABILITIES } from "@/config/package-capabilities";
 import { validateAndScanUploadedAsset } from "@/lib/demo-storage.server";
 import {
   attachDemoPreviewVersion,
@@ -427,5 +430,127 @@ describe("Free Personalised Homepage Demo & Client Conversion System", () => {
     expect(detail?.linkedQuoteId).toBe(converted.quoteId);
     expect(detail?.versions.length).toBe(2);
     expect(detail?.feedback.length).toBe(2); // changes_requested + approve
+  });
+
+  it("enforces package-specific page limits, capabilities, design filters, preservation on switch, and API manipulation rejection", async () => {
+    // 1. Authoritative package capabilities match Business Launch (5), Accelerator (10), Transformation (Unlimited)
+    expect(PACKAGE_CAPABILITIES["business-launch"].maxIncludedPages).toBe(5);
+    expect(PACKAGE_CAPABILITIES["business-accelerator"].maxIncludedPages).toBe(10);
+    expect(PACKAGE_CAPABILITIES["digital-transformation"].maxIncludedPages).toBeNull();
+
+    const launchSnap = getAuthoritativeDemoPackageSnapshot("GB", "business-launch");
+    const accelSnap = getAuthoritativeDemoPackageSnapshot("GB", "business-accelerator");
+    const transSnap = getAuthoritativeDemoPackageSnapshot("GB", "digital-transformation");
+
+    expect(launchSnap.includedFeatures.some((f) => f.id === "scoped-ecommerce-payments")).toBe(false);
+    expect(launchSnap.supportedDesignStyles.some((s) => s.id === "interactive-3d")).toBe(false);
+    expect(accelSnap.includedFeatures.some((f) => f.id === "booking-or-quote-workflow")).toBe(true);
+    expect(accelSnap.includedFeatures.some((f) => f.id === "scoped-ecommerce-payments")).toBe(false);
+    expect(transSnap.includedFeatures.some((f) => f.id === "scoped-ecommerce-payments")).toBe(true);
+    expect(transSnap.supportedDesignStyles.some((s) => s.id === "interactive-3d")).toBe(true);
+
+    // 2. Dynamic package switching preserves customer info, assets & moves incompatible selections cleanly
+    const accBrief = createEmptyDemoBrief("business-accelerator", "DE");
+    accBrief.contact.fullName = "Lukas Weber";
+    accBrief.contact.businessEmail = "lukas@weber-arch.de";
+    accBrief.company.companyName = "Weber Architektur GmbH";
+    accBrief.company.description = "Architectural planning and commercial fitouts across Munich and Bavaria.";
+    accBrief.branding.assetOwnershipConfirmed = true;
+    accBrief.branding.uploadedAssetIds = ["AST-123456"];
+    accBrief.packageRequirements.includedPages = [
+      { pageId: "home", label: "Home" },
+      { pageId: "about-us", label: "About Us" },
+      { pageId: "services", label: "Services" },
+      { pageId: "portfolio", label: "Portfolio" },
+      { pageId: "blog", label: "Blog" },
+      { pageId: "pricing", label: "Pricing" },
+      { pageId: "contact-us", label: "Contact Us" },
+    ];
+    accBrief.packageRequirements.includedFunctionality = [
+      "responsive-design",
+      "booking-or-quote-workflow",
+      "crm-webhook-routing",
+    ];
+    accBrief.design.preferredStyles = ["premium-luxurious"];
+
+    const downgraded = switchPackageWithPreservation(accBrief, "business-launch");
+    expect(downgraded.nextBrief.selectedPackageId).toBe("business-launch");
+    expect(downgraded.nextBrief.company.companyName).toBe("Weber Architektur GmbH");
+    expect(downgraded.nextBrief.branding.uploadedAssetIds).toEqual(["AST-123456"]);
+    // Included pages clamped strictly <= 5 with Home preserved
+    expect(downgraded.nextBrief.packageRequirements.includedPages.length).toBeLessThanOrEqual(5);
+    expect(downgraded.nextBrief.packageRequirements.includedPages[0]?.pageId).toBe("home");
+    // Portfolio/Blog/Pricing/extra pages preserved separately under additionalPages (never silently lost!)
+    expect(downgraded.nextBrief.packageRequirements.additionalPages.length).toBeGreaterThanOrEqual(3);
+    // Booking/CRM features preserved separately under additionalRequestedFeatures
+    expect(
+      downgraded.nextBrief.packageRequirements.additionalRequestedFeatures.some(
+        (f) => f.featureId === "booking-or-quote-workflow"
+      )
+    ).toBe(true);
+    expect(downgraded.notice).toContain("Business Launch");
+
+    // 3. Server API manipulation: submitting tampered Business Launch brief with 6 included pages or e-commerce/3D fails closed
+    const tamperedPages = createEmptyDemoBrief("business-launch", "US");
+    tamperedPages.contact.fullName = "Tamper Test";
+    tamperedPages.contact.businessEmail = "tamper@example.com";
+    tamperedPages.company.companyName = "Tamper Co";
+    tamperedPages.company.description = "Testing server-side package boundary enforcement.";
+    tamperedPages.finalNotes.privacyAndDemoTermsAccepted = true;
+    tamperedPages.packageRequirements.includedPages = [
+      { pageId: "home", label: "Home" },
+      { pageId: "about-us", label: "About Us" },
+      { pageId: "services", label: "Services" },
+      { pageId: "testimonials", label: "Testimonials" },
+      { pageId: "faq", label: "FAQ" },
+      { pageId: "contact-us", label: "Contact Us" },
+    ];
+    const rejectedPageCap = await submitDemoRequest({
+      brief: tamperedPages,
+      ip: "203.0.113.88",
+    });
+    expect(rejectedPageCap.ok).toBe(false);
+    if (!rejectedPageCap.ok) {
+      expect(rejectedPageCap.code).toBe("PACKAGE_CAPABILITY_VIOLATION");
+    }
+
+    const tamperedFeature = createEmptyDemoBrief("business-launch", "US");
+    tamperedFeature.contact.fullName = "Tamper Feature";
+    tamperedFeature.contact.businessEmail = "tamper2@example.com";
+    tamperedFeature.company.companyName = "Tamper Co 2";
+    tamperedFeature.company.description = "Testing server-side feature capability enforcement.";
+    tamperedFeature.finalNotes.privacyAndDemoTermsAccepted = true;
+    tamperedFeature.packageRequirements.includedFunctionality = [
+      "responsive-design",
+      "scoped-ecommerce-payments",
+    ];
+    const rejectedFeature = await submitDemoRequest({
+      brief: tamperedFeature,
+      ip: "203.0.113.89",
+    });
+    expect(rejectedFeature.ok).toBe(false);
+    if (!rejectedFeature.ok) {
+      expect(rejectedFeature.code).toBe("PACKAGE_CAPABILITY_VIOLATION");
+    }
+
+    // 4. Legitimate downgraded Business Launch submission succeeds & generates package-respecting Antigravity brief
+    downgraded.nextBrief.finalNotes.privacyAndDemoTermsAccepted = true;
+    downgraded.nextBrief.packageRequirements.additionalFunctionalityRequest =
+      "Need online appointment booking in Phase 2";
+    const legitLaunch = await submitDemoRequest({
+      brief: downgraded.nextBrief,
+      idempotencyKey: "idem-weber-launch-001",
+      ip: "203.0.113.90",
+    });
+    expect(legitLaunch.ok).toBe(true);
+    if (!legitLaunch.ok) throw new Error(legitLaunch.error);
+
+    const launchBrief = await generateAdminDemoBrief(legitLaunch.requestId);
+    expect(launchBrief).not.toBeNull();
+    expect(launchBrief?.antigravityPrompt).toContain(
+      "STRICT TIER BOUNDARY (Business Launch — Up to 5 Pages)"
+    );
+    expect(launchBrief?.markdownBrief).toContain("Additional Requested Pages");
+    expect(launchBrief?.markdownBrief).toContain("Need online appointment booking in Phase 2");
   });
 });

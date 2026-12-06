@@ -87,6 +87,15 @@ interface AdminDetailResponse {
   linkedQuoteId: string | null;
   approvedDemoVersionId: string | null;
   demoCostEstimateMajor: number;
+  pricingSnapshot: {
+    packageId?: string;
+    packageName?: string;
+    countryCode?: string;
+    countryName?: string;
+    currencyCode?: string;
+    formattedStartingPrice?: string;
+    maxPagesLabel?: string;
+  };
   brief: DemoProjectBrief;
   assets: {
     assetId: string;
@@ -1010,35 +1019,131 @@ export function AdminDemoDashboardClient() {
                 </div>
               )}
 
-              {/* Brief Snapshot & Notifications */}
-              <div className="grid gap-4 sm:grid-cols-2 text-xs">
-                <div className="rounded-2xl border border-white/10 bg-[#05070D]/70 p-4 space-y-1.5">
-                  <div className="font-semibold text-[#FFD36A]">Submitted Brief Highlights</div>
-                  <p className="text-[#C8D1E3]">{detail.brief.company.description}</p>
-                  <div className="text-[#94A3B8]">
-                    Primary Goal: {detail.brief.audience.primaryObjective}
+              {/* Complete Package-Aware Commercial & Project Brief Breakdown (Section 11) */}
+              <div className="space-y-4 rounded-2xl border border-[#D4AF37]/25 bg-[#05070D]/80 p-4 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                  <div className="font-semibold text-[#FFD36A] uppercase">
+                    Package-Aware Commercial & Scope Breakdown
                   </div>
-                  <div className="text-[#94A3B8]">
-                    Timeline / Budget: {detail.brief.commercial.urgency} ·{" "}
-                    {detail.brief.commercial.budgetRange}
+                  <div className="font-mono text-[#E5EBF7]">
+                    {detail.pricingSnapshot?.packageName || detail.brief.selectedPackageId} ·{" "}
+                    {detail.pricingSnapshot?.countryName || detail.brief.countryCode} (
+                    {detail.pricingSnapshot?.formattedStartingPrice || detail.brief.countryCode})
                   </div>
-                  {detail.linkedQuoteId && (
-                    <div className="text-emerald-300 font-mono">
-                      Linked Quotation: {detail.linkedQuoteId}
-                    </div>
-                  )}
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-[#05070D]/70 p-4 space-y-1.5">
-                  <div className="font-semibold text-[#FFD36A]">
-                    Notifications ({detail.notifications.length})
-                  </div>
-                  {detail.notifications.slice(0, 5).map((n) => (
-                    <div key={n.notificationId} className="text-[11px] text-[#B8C2D8]">
-                      <span className="font-mono text-[#FFD36A]">[{n.status}]</span> {n.eventType}{" "}
-                      → {n.recipientEmail}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-emerald-400/20 bg-emerald-500/8 p-3 space-y-1">
+                    <div className="font-semibold text-emerald-300">
+                      Included Website Pages (
+                      {detail.brief.packageRequirements?.includedPages?.length ?? 0})
                     </div>
-                  ))}
+                    <ul className="space-y-0.5 text-[#E5EBF7]">
+                      {(detail.brief.packageRequirements?.includedPages || []).map((p, idx) => (
+                        <li key={`${p.pageId}-${idx}`}>
+                          • {p.customName ? `${p.label}: ${p.customName}` : p.label}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-xl border border-amber-400/25 bg-amber-500/8 p-3 space-y-1">
+                    <div className="font-semibold text-amber-200">
+                      Additional Requested Pages (
+                      {detail.brief.packageRequirements?.additionalPages?.length ?? 0})
+                    </div>
+                    {(detail.brief.packageRequirements?.additionalPages || []).length === 0 ? (
+                      <p className="text-[#94A3B8]">None beyond included package cap.</p>
+                    ) : (
+                      <ul className="space-y-1 text-amber-100">
+                        {(detail.brief.packageRequirements?.additionalPages || []).map((p, idx) => (
+                          <li key={`${p.pageId}-${idx}`}>
+                            • {p.customName ? `${p.label}: ${p.customName}` : p.label}{" "}
+                            <span className="font-mono text-[10px] text-amber-300 uppercase">
+                              [{p.classification}]
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  <div className="rounded-xl border border-emerald-400/20 bg-emerald-500/8 p-3 space-y-1">
+                    <div className="font-semibold text-emerald-300">Included Functionality</div>
+                    <ul className="space-y-0.5 text-[#E5EBF7]">
+                      {(detail.brief.packageRequirements?.includedFunctionality || []).map((fid) => (
+                        <li key={fid}>• {fid}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-xl border border-amber-400/25 bg-amber-500/8 p-3 space-y-1">
+                    <div className="font-semibold text-amber-200">
+                      Additional / Custom Functionality
+                    </div>
+                    {detail.brief.packageRequirements?.additionalFunctionalityRequest && (
+                      <p className="text-amber-100">
+                        {detail.brief.packageRequirements.additionalFunctionalityRequest}
+                      </p>
+                    )}
+                    {(detail.brief.packageRequirements?.additionalRequestedFeatures || []).map(
+                      (af) => (
+                        <div key={af.featureId} className="text-amber-100">
+                          • {af.label} ({af.classification})
+                        </div>
+                      )
+                    )}
+                    {detail.brief.packageRequirements?.customSoftwareAndIntegrations && (
+                      <p className="text-[#00D9FF]">
+                        Custom Software/Integrations:{" "}
+                        {detail.brief.packageRequirements.customSoftwareAndIntegrations}
+                      </p>
+                    )}
+                    {!detail.brief.packageRequirements?.additionalFunctionalityRequest &&
+                      (detail.brief.packageRequirements?.additionalRequestedFeatures || [])
+                        .length === 0 &&
+                      !detail.brief.packageRequirements?.customSoftwareAndIntegrations && (
+                        <p className="text-[#94A3B8]">None requested beyond package scope.</p>
+                      )}
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2 pt-1">
+                  <div className="space-y-1">
+                    <div className="font-semibold text-[#FFD36A]">
+                      Business, Design & Customer Expectations
+                    </div>
+                    <p className="text-[#C8D1E3]">{detail.brief.company.description}</p>
+                    <div className="text-[#94A3B8]">
+                      Objective: {detail.brief.audience.primaryObjective}
+                    </div>
+                    <div className="text-[#94A3B8]">
+                      Design Styles: {detail.brief.design.preferredStyles.join(", ") || "Recommended"} ·{" "}
+                      Animation: {detail.brief.design.animationPreference}
+                    </div>
+                    {detail.brief.design.lookAndFeelDescription && (
+                      <div className="text-[#C8D1E3]">
+                        Expectations: {detail.brief.design.lookAndFeelDescription}
+                      </div>
+                    )}
+                    {detail.linkedQuoteId && (
+                      <div className="text-emerald-300 font-mono">
+                        Linked Quotation: {detail.linkedQuoteId}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="font-semibold text-[#FFD36A]">
+                      Notifications ({detail.notifications.length})
+                    </div>
+                    {detail.notifications.slice(0, 5).map((n) => (
+                      <div key={n.notificationId} className="text-[11px] text-[#B8C2D8]">
+                        <span className="font-mono text-[#FFD36A]">[{n.status}]</span>{" "}
+                        {n.eventType} → {n.recipientEmail}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>

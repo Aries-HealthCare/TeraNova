@@ -847,7 +847,7 @@ export async function submitDemoRequest(input: {
     return {
       ok: false,
       status: 400,
-      code: "VALIDATION_ERROR",
+      code: validated.code,
       error: validated.error,
       fieldErrors: validated.fieldErrors,
     };

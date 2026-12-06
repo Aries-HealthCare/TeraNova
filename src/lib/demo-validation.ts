@@ -4,14 +4,32 @@ import {
 } from "@/config/pricing-engine";
 import { formatRegionalMoney } from "@/lib/quotation";
 import {
+  AUTHORITATIVE_DESIGN_STYLES,
+  PACKAGE_FEATURE_CATALOG,
+  WEBSITE_PAGE_CATALOG,
+  getDefaultIncludedFeaturesForPackage,
+  getDefaultIncludedPagesForPackage,
+  getPackageCapabilities,
+  isAnimationSupportedForPackage,
+  isDesignStyleSupportedForPackage,
+  isFeatureIncludedInPackage,
+  isPageTypeSupportedForPackage,
+  type DemoSelectablePackageId,
+  type PackageCapabilityFeatureId,
+  type WebsitePageTypeId,
+} from "@/config/package-capabilities";
+import {
   DEMO_INDUSTRIES,
   DEMO_REQUEST_STATUSES,
+  type DemoAdditionalRequestedFeature,
+  type DemoAdditionalRequestedPage,
   type DemoAssetCategory,
   type DemoFeedbackPayload,
   type DemoIndustryId,
   type DemoPackageChoiceId,
   type DemoProjectBrief,
   type DemoRequestStatus,
+  type DemoSelectedWebsitePage,
 } from "@/lib/demo-types";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -104,72 +122,52 @@ export function getAuthoritativeDemoPackageSnapshot(
   const normalizedCountry = normalizeDemoCountryCode(countryCode);
   const config = getCountryPricingByIso(normalizedCountry);
   const fmt = (n: number) => formatRegionalMoney(n, config, { includeCode: true });
+  const spec = getPackageCapabilities(packageChoice);
 
-  const packageMeta: Record<
-    DemoPackageChoiceId,
-    {
-      name: string;
-      startingPrice: number;
-      formattedStartingPrice: string;
-      inclusions: string[];
-    }
-  > = {
-    "business-launch": {
-      name: "Business Launch",
-      startingPrice: config.packages.businessLaunch,
-      formattedStartingPrice: fmt(config.packages.businessLaunch),
-      inclusions: [
-        "High-converting bespoke multi-page business website (up to 6 pages)",
-        "Mobile-first responsive architecture & Core Web Vitals tuning",
-        "Technical SEO foundation, schema markup & lead capture integration",
-        "50% kickoff deposit + 50% balance only after written quotation acceptance",
-      ],
-    },
-    "business-accelerator": {
-      name: "Business Accelerator",
-      startingPrice: config.packages.businessAccelerator,
-      formattedStartingPrice: fmt(config.packages.businessAccelerator),
-      inclusions: [
-        "Growth-engineered custom brand website (up to 15 pages) with GSAP motion",
-        "Conversion architecture, interactive calculators/lead funnels & CRM hooks",
-        "International/local SEO content structure & analytics readiness",
-        "50% kickoff deposit + 50% balance only after written quotation acceptance",
-      ],
-    },
-    "digital-transformation": {
-      name: "Digital Transformation",
-      startingPrice: config.packages.digitalTransformation,
-      formattedStartingPrice: `${fmt(config.packages.digitalTransformation)}+`,
-      inclusions: [
-        "Bespoke web platform, interactive 3D/storytelling & custom web applications",
-        "Role-based portals, custom APIs, booking/e-commerce & automation workflows",
-        "Enterprise security architecture, technical SEO & performance engineering",
-        "50% kickoff deposit + 50% balance only after written quotation acceptance",
-      ],
-    },
-    "not-sure": {
-      name: "Not Sure — Help Me Choose",
-      startingPrice: config.packages.businessLaunch,
-      formattedStartingPrice: `Starting from ${fmt(config.packages.businessLaunch)}`,
-      inclusions: [
-        "TeraNova reviews your project brief and recommends the optimal package tier",
-        "Free personalised homepage concept prepared before any commercial commitment",
-        "Transparent regional pricing with zero surprise conversions",
-        "No payment or credit card required to start",
-      ],
-    },
-  };
+  const startingPrice =
+    packageChoice === "digital-transformation"
+      ? config.packages.digitalTransformation
+      : packageChoice === "business-accelerator"
+        ? config.packages.businessAccelerator
+        : config.packages.businessLaunch;
 
-  const chosen = packageMeta[packageChoice];
+  const formattedStartingPrice =
+    packageChoice === "digital-transformation"
+      ? `${fmt(startingPrice)}+`
+      : packageChoice === "not-sure"
+        ? `Starting from ${fmt(startingPrice)}`
+        : fmt(startingPrice);
+
+  const formattedAddOns = spec.availableAddOns.map((addon) => ({
+    ...addon,
+    formattedPrice: fmt(config.additionalServices[addon.pricingKey]),
+  }));
+
   return {
     packageId: packageChoice,
-    packageName: chosen.name,
+    packageName: spec.name,
     countryCode: config.isoCode,
     countryName: config.countryName,
     currencyCode: config.currencyCode,
-    startingPrice: chosen.startingPrice,
-    formattedStartingPrice: chosen.formattedStartingPrice,
-    inclusions: chosen.inclusions,
+    startingPrice,
+    formattedStartingPrice,
+    maxIncludedPages: spec.maxIncludedPages,
+    maxPagesLabel: spec.maxPagesLabel,
+    revisionRoundsLabel: spec.revisionRoundsLabel,
+    inclusions: spec.cardFeatureBullets,
+    includedFeatures: spec.includedFeatureIds.map((id) => PACKAGE_FEATURE_CATALOG[id]),
+    supportedPageTypes: WEBSITE_PAGE_CATALOG.filter((p) =>
+      spec.supportedPageTypes.includes(p.id)
+    ),
+    supportedDesignStyles: AUTHORITATIVE_DESIGN_STYLES.filter((s) =>
+      spec.supportedDesignStyleIds.includes(s.id)
+    ),
+    supportedAnimationLevels: spec.supportedAnimationLevels,
+    limitations: spec.limitations,
+    scopeClarification: spec.scopeClarification,
+    availableAddOns: formattedAddOns,
+    upgradeRecommendation: spec.upgradeRecommendation,
+    requiresCustomQuotationDisclosure: spec.requiresCustomQuotationDisclosure,
     taxDisclosure: config.taxDisplay.detailNote,
     pricingEffectiveDate: config.effectiveDate,
     isFallbackBenchmark: config.isoCode === "INTL",
@@ -287,10 +285,32 @@ export function createEmptyDemoBrief(
   packageId: DemoPackageChoiceId = "business-accelerator",
   countryCode = "US"
 ): DemoProjectBrief {
+  const normPkg = normalizeDemoPackageId(packageId);
   const normCountry = normalizeDemoCountryCode(countryCode);
+  const defaultPages: DemoSelectedWebsitePage[] = getDefaultIncludedPagesForPackage(
+    normPkg
+  ).map((pageId) => ({
+    pageId,
+    label: WEBSITE_PAGE_CATALOG.find((p) => p.id === pageId)?.label || pageId,
+  }));
+  const defaultStyle =
+    normPkg === "digital-transformation"
+      ? "interactive-3d"
+      : normPkg === "business-accelerator"
+        ? "premium-luxurious"
+        : "modern-corporate";
+
   return {
-    selectedPackageId: normalizeDemoPackageId(packageId),
+    selectedPackageId: normPkg,
     countryCode: normCountry,
+    packageRequirements: {
+      includedPages: defaultPages,
+      additionalPages: [],
+      includedFunctionality: getDefaultIncludedFeaturesForPackage(normPkg),
+      additionalFunctionalityRequest: "",
+      additionalRequestedFeatures: [],
+      customSoftwareAndIntegrations: "",
+    },
     contact: {
       fullName: "",
       businessEmail: "",
@@ -375,9 +395,12 @@ export function createEmptyDemoBrief(
       uploadedAssetIds: [],
     },
     design: {
-      preferredStyles: ["premium-luxurious"],
-      preferredTheme: "Dark luxury with refined gold accents",
-      colorMode: "dark",
+      preferredStyles: [defaultStyle],
+      preferredTheme:
+        normPkg === "business-launch"
+          ? "Clean authoritative business identity"
+          : "Dark luxury with refined gold accents",
+      colorMode: normPkg === "business-launch" ? "light" : "dark",
       preferredColorScheme: "",
       preferredLayout: "Editorial spacious sections",
       animationPreference: "Smooth professional animations",
@@ -452,6 +475,177 @@ export function createEmptyDemoBrief(
 }
 
 /**
+ * Dynamically switches packages during the wizard while preserving all customer data
+ * and moving incompatible/over-limit pages or features cleanly into Additional Requirements
+ * instead of silently deleting them.
+ */
+export function switchPackageWithPreservation(
+  prev: DemoProjectBrief,
+  nextPackageId: DemoSelectablePackageId
+): { nextBrief: DemoProjectBrief; notice: string | null } {
+  if (prev.selectedPackageId === nextPackageId) {
+    return { nextBrief: prev, notice: null };
+  }
+
+  const nextSpec = getPackageCapabilities(nextPackageId);
+  const nextIncludedPages: DemoSelectedWebsitePage[] = [];
+  const nextAdditionalPages: DemoAdditionalRequestedPage[] = [];
+  const movedPageNames: string[] = [];
+
+  // Re-evaluate all previously selected pages (both included and previously additional)
+  const seenKeys = new Set<string>();
+  const addUniqueKey = (item: { pageId: WebsitePageTypeId; customName?: string; label: string }) =>
+    `${item.pageId}:${(item.customName || item.label).toLowerCase()}`;
+
+  // Ensure Home is always first and counted
+  nextIncludedPages.push({ pageId: "home", label: "Home" });
+  seenKeys.add("home:home");
+
+  const combinedPages: Array<{
+    pageId: WebsitePageTypeId;
+    label: string;
+    customName?: string;
+    wasAdditional: boolean;
+  }> = [
+    ...prev.packageRequirements.includedPages.map((p) => ({ ...p, wasAdditional: false })),
+    ...prev.packageRequirements.additionalPages.map((p) => ({ ...p, wasAdditional: true })),
+  ];
+
+  for (const p of combinedPages) {
+    const key = addUniqueKey(p);
+    if (seenKeys.has(key)) continue;
+    seenKeys.add(key);
+
+    const typeSupported = isPageTypeSupportedForPackage(nextPackageId, p.pageId);
+    const underLimit =
+      nextSpec.maxIncludedPages === null ||
+      nextIncludedPages.length < nextSpec.maxIncludedPages;
+
+    if (typeSupported && underLimit) {
+      nextIncludedPages.push({
+        pageId: p.pageId,
+        label: p.label,
+        customName: p.customName,
+      });
+    } else {
+      const displayName = p.customName ? `${p.label}: ${p.customName}` : p.label;
+      if (!p.wasAdditional) movedPageNames.push(displayName);
+      nextAdditionalPages.push({
+        pageId: p.pageId,
+        label: p.label,
+        customName: p.customName,
+        classification: typeSupported ? "optional_paid_addon" : "requires_upgrade",
+        reason: typeSupported
+          ? `Exceeds the ${nextSpec.maxIncludedPages}-page allowance in ${nextSpec.name}.`
+          : `Requires a package tier supporting "${p.label}".`,
+      });
+    }
+  }
+
+  // Re-evaluate included + additional functionality without silent deletion
+  const nextIncludedFeatures: PackageCapabilityFeatureId[] = [];
+  const nextAdditionalFeatures: DemoAdditionalRequestedFeature[] = [];
+  const movedFeatureNames: string[] = [];
+  const seenFeatureIds = new Set<string>();
+
+  for (const fid of prev.packageRequirements.includedFunctionality) {
+    if (seenFeatureIds.has(fid)) continue;
+    seenFeatureIds.add(fid);
+    if (isFeatureIncludedInPackage(nextPackageId, fid)) {
+      nextIncludedFeatures.push(fid);
+    } else {
+      const label = PACKAGE_FEATURE_CATALOG[fid]?.label || fid;
+      movedFeatureNames.push(label);
+      nextAdditionalFeatures.push({
+        featureId: fid,
+        label,
+        classification: "requires_upgrade",
+        reason: `Previously selected, moved to Additional Requirements because "${label}" is not included in ${nextSpec.name}.`,
+      });
+    }
+  }
+
+  for (const prevAdd of prev.packageRequirements.additionalRequestedFeatures) {
+    if (seenFeatureIds.has(prevAdd.featureId)) continue;
+    seenFeatureIds.add(prevAdd.featureId);
+    if (
+      prevAdd.featureId in PACKAGE_FEATURE_CATALOG &&
+      isFeatureIncludedInPackage(
+        nextPackageId,
+        prevAdd.featureId as PackageCapabilityFeatureId
+      )
+    ) {
+      nextIncludedFeatures.push(prevAdd.featureId as PackageCapabilityFeatureId);
+    } else {
+      nextAdditionalFeatures.push(prevAdd);
+    }
+  }
+
+  if (nextIncludedFeatures.length === 0) {
+    nextIncludedFeatures.push(...getDefaultIncludedFeaturesForPackage(nextPackageId));
+  }
+
+  // Re-evaluate design style & animation preferences safely
+  const supportedStyles = prev.design.preferredStyles.filter((s) =>
+    isDesignStyleSupportedForPackage(nextPackageId, s)
+  );
+  const incompatibleStyles = prev.design.preferredStyles.filter(
+    (s) => !isDesignStyleSupportedForPackage(nextPackageId, s)
+  );
+
+  const nextAnimation = isAnimationSupportedForPackage(
+    nextPackageId,
+    prev.design.animationPreference
+  )
+    ? prev.design.animationPreference
+    : "Smooth professional animations";
+
+  let updatedAdditionalNote = prev.packageRequirements.additionalFunctionalityRequest;
+  if (incompatibleStyles.length > 0) {
+    const styleNote = `Preferred style (${incompatibleStyles.join(", ")}) moved here as additional request for ${nextSpec.name}.`;
+    if (!updatedAdditionalNote.includes(styleNote)) {
+      updatedAdditionalNote = updatedAdditionalNote
+        ? `${updatedAdditionalNote}\n${styleNote}`
+        : styleNote;
+    }
+  }
+
+  const nextBrief: DemoProjectBrief = {
+    ...prev,
+    selectedPackageId: nextPackageId,
+    packageRequirements: {
+      ...prev.packageRequirements,
+      includedPages: nextIncludedPages,
+      additionalPages: nextAdditionalPages,
+      includedFunctionality: nextIncludedFeatures,
+      additionalRequestedFeatures: nextAdditionalFeatures,
+      additionalFunctionalityRequest: updatedAdditionalNote,
+    },
+    design: {
+      ...prev.design,
+      preferredStyles: supportedStyles.length > 0 ? supportedStyles : ["recommend"],
+      animationPreference: nextAnimation,
+    },
+  };
+
+  const parts: string[] = [
+    `Switched to ${nextSpec.name} (${nextSpec.maxPagesLabel}).`,
+  ];
+  if (movedPageNames.length > 0) {
+    parts.push(
+      `Preserved ${movedPageNames.join(", ")} separately under Additional Requested Pages.`
+    );
+  }
+  if (movedFeatureNames.length > 0) {
+    parts.push(
+      `Moved ${movedFeatureNames.join(", ")} to Additional Requirements.`
+    );
+  }
+
+  return { nextBrief, notice: parts.join(" ") };
+}
+
+/**
  * Sanitizes and validates a complete or draft DemoProjectBrief on the server.
  * Never trusts client-supplied pricing amounts or statuses.
  */
@@ -460,21 +654,27 @@ export function sanitizeAndValidateDemoBrief(
   mode: "draft" | "submit"
 ):
   | { ok: true; brief: DemoProjectBrief }
-  | { ok: false; fieldErrors: Record<string, string>; error: string } {
+  | { ok: false; code: string; fieldErrors: Record<string, string>; error: string } {
   if (!raw || typeof raw !== "object") {
     return {
       ok: false,
+      code: "VALIDATION_ERROR",
       fieldErrors: { _root: "Project brief payload must be a valid object." },
       error: "Invalid project brief payload.",
     };
   }
 
   const input = raw as Partial<DemoProjectBrief>;
+  const normPkg = normalizeDemoPackageId(input.selectedPackageId);
+  const spec = getPackageCapabilities(normPkg);
   const defaults = createEmptyDemoBrief(
-    normalizeDemoPackageId(input.selectedPackageId),
+    normPkg,
     normalizeDemoCountryCode(input.countryCode)
   );
 
+  const pkgReqRaw = (input.packageRequirements || {}) as Partial<
+    DemoProjectBrief["packageRequirements"]
+  >;
   const contactRaw = (input.contact || {}) as Partial<DemoProjectBrief["contact"]>;
   const companyRaw = (input.company || {}) as Partial<DemoProjectBrief["company"]>;
   const offeringsRaw = (input.offerings || {}) as Partial<DemoProjectBrief["offerings"]>;
@@ -563,9 +763,83 @@ export function sanitizeAndValidateDemoBrief(
     ? cleanText(brandingRaw.accentColor, 16)
     : defaults.branding.accentColor;
 
+  const rawIncludedPages = Array.isArray(pkgReqRaw.includedPages)
+    ? pkgReqRaw.includedPages
+        .slice(0, 40)
+        .filter((p) => p && typeof p.pageId === "string")
+        .map((p) => ({
+          pageId: cleanText(p.pageId, 40) as WebsitePageTypeId,
+          label: cleanText(p.label, 80) || cleanText(p.pageId, 40),
+          customName: cleanText(p.customName, 80) || undefined,
+        }))
+    : defaults.packageRequirements.includedPages;
+
+  // Ensure Home page is always counted once when pages are listed
+  const hasHome = rawIncludedPages.some((p) => p.pageId === "home");
+  const normalizedIncludedPages: DemoSelectedWebsitePage[] = hasHome
+    ? rawIncludedPages
+    : [{ pageId: "home", label: "Home" }, ...rawIncludedPages];
+
+  const sanitizedAdditionalPages: DemoAdditionalRequestedPage[] = Array.isArray(
+    pkgReqRaw.additionalPages
+  )
+    ? pkgReqRaw.additionalPages
+        .slice(0, 25)
+        .filter((p) => p && typeof p.pageId === "string")
+        .map((p) => ({
+          pageId: cleanText(p.pageId, 40) as WebsitePageTypeId,
+          label: cleanText(p.label, 80) || cleanText(p.pageId, 40),
+          customName: cleanText(p.customName, 80) || undefined,
+          classification:
+            p.classification === "optional_paid_addon" ||
+            p.classification === "requires_upgrade"
+              ? p.classification
+              : ("custom_quote" as const),
+          reason: cleanText(p.reason, 300),
+        }))
+    : [];
+
+  const sanitizedIncludedFunctionality = Array.isArray(
+    pkgReqRaw.includedFunctionality
+  )
+    ? cleanStringArray(pkgReqRaw.includedFunctionality, 30, 60) as PackageCapabilityFeatureId[]
+    : defaults.packageRequirements.includedFunctionality;
+
+  const sanitizedAdditionalFeatures: DemoAdditionalRequestedFeature[] = Array.isArray(
+    pkgReqRaw.additionalRequestedFeatures
+  )
+    ? pkgReqRaw.additionalRequestedFeatures
+        .slice(0, 25)
+        .filter((f) => f && typeof f.featureId === "string" && typeof f.label === "string")
+        .map((f) => ({
+          featureId: cleanText(f.featureId, 60),
+          label: cleanText(f.label, 120),
+          classification:
+            f.classification === "optional_paid_addon" ||
+            f.classification === "requires_upgrade"
+              ? f.classification
+              : ("custom_quote" as const),
+          reason: cleanText(f.reason, 300),
+        }))
+    : [];
+
   const brief: DemoProjectBrief = {
-    selectedPackageId: normalizeDemoPackageId(input.selectedPackageId),
+    selectedPackageId: normPkg,
     countryCode: normalizeDemoCountryCode(input.countryCode),
+    packageRequirements: {
+      includedPages: normalizedIncludedPages,
+      additionalPages: sanitizedAdditionalPages,
+      includedFunctionality: sanitizedIncludedFunctionality,
+      additionalFunctionalityRequest: cleanText(
+        pkgReqRaw.additionalFunctionalityRequest,
+        2000
+      ),
+      additionalRequestedFeatures: sanitizedAdditionalFeatures,
+      customSoftwareAndIntegrations: cleanText(
+        pkgReqRaw.customSoftwareAndIntegrations,
+        2000
+      ),
+    },
     contact: {
       fullName: cleanText(contactRaw.fullName, 120),
       businessEmail: cleanText(contactRaw.businessEmail, 160).toLowerCase(),
@@ -756,6 +1030,43 @@ export function sanitizeAndValidateDemoBrief(
   }
 
   if (mode === "submit") {
+    // Enforce server-side package capabilities against tampered client API requests
+    for (const p of brief.packageRequirements.includedPages) {
+      if (!isPageTypeSupportedForPackage(normPkg, p.pageId)) {
+        fieldErrors["packageRequirements.includedPages"] =
+          `Page type "${p.label}" is not included in ${spec.name}.`;
+        break;
+      }
+    }
+    if (
+      spec.maxIncludedPages !== null &&
+      brief.packageRequirements.includedPages.length > spec.maxIncludedPages
+    ) {
+      fieldErrors["packageRequirements.includedPages"] =
+        `${spec.name} includes up to ${spec.maxIncludedPages} website pages (selected ${brief.packageRequirements.includedPages.length}). Extra pages must be recorded separately under additional pages.`;
+    }
+    for (const fid of brief.packageRequirements.includedFunctionality) {
+      if (!isFeatureIncludedInPackage(normPkg, fid)) {
+        fieldErrors["packageRequirements.includedFunctionality"] =
+          `Functionality "${fid}" is not included in ${spec.name} and cannot be submitted as an included feature.`;
+        break;
+      }
+    }
+    for (const styleId of brief.design.preferredStyles) {
+      if (!isDesignStyleSupportedForPackage(normPkg, styleId)) {
+        fieldErrors["design.preferredStyles"] =
+          `Design style "${styleId}" requires a higher package tier than ${spec.name}.`;
+        break;
+      }
+    }
+    if (
+      brief.design.animationPreference &&
+      !isAnimationSupportedForPackage(normPkg, brief.design.animationPreference)
+    ) {
+      fieldErrors["design.animationPreference"] =
+        `Animation level "${brief.design.animationPreference}" is not included in ${spec.name}.`;
+    }
+
     if (brief.contact.fullName.length < 2) {
       fieldErrors["contact.fullName"] = "Please enter your full name.";
     }
@@ -803,8 +1114,17 @@ export function sanitizeAndValidateDemoBrief(
   }
 
   if (Object.keys(fieldErrors).length > 0) {
+    const isCapabilityViolation = Boolean(
+      fieldErrors["packageRequirements.includedPages"] ||
+        fieldErrors["packageRequirements.includedFunctionality"] ||
+        fieldErrors["design.preferredStyles"] ||
+        fieldErrors["design.animationPreference"]
+    );
     return {
       ok: false,
+      code: isCapabilityViolation
+        ? "PACKAGE_CAPABILITY_VIOLATION"
+        : "VALIDATION_ERROR",
       fieldErrors,
       error: Object.values(fieldErrors)[0] || "Please review the highlighted fields.",
     };

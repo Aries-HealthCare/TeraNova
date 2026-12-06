@@ -5,6 +5,10 @@ import {
   type MaintenancePlanId,
   type PackageTierId,
 } from "@/config/pricing-engine";
+import {
+  AUTHORITATIVE_COMPARISON_ROWS,
+  PACKAGE_CAPABILITIES,
+} from "@/config/package-capabilities";
 
 export interface LocalizedPackageOffer {
   id: PackageTierId;
@@ -40,50 +44,7 @@ export interface ComparisonRow {
   transformation: string;
 }
 
-export const PACKAGE_COMPARISON_ROWS: ComparisonRow[] = [
-  {
-    feature: "Custom Pages / Templates",
-    launch: "Up to 5 custom pages",
-    accelerator: "Up to 10 custom pages",
-    transformation: "Unlimited / Custom architecture",
-  },
-  {
-    feature: "Free Personalised Homepage Concept",
-    launch: "Included (design concept)",
-    accelerator: "Included (design concept)",
-    transformation: "Included (concept & architecture)",
-  },
-  {
-    feature: "Design & Brand Authority",
-    launch: "Bespoke responsive UI",
-    accelerator: "Full brand design system & motion",
-    transformation: "Cinematic 3D / WebGL + design system",
-  },
-  {
-    feature: "Conversion & Enquiry Workflows",
-    launch: "Validated enquiry & spam protection",
-    accelerator: "Booking, quoting & CRM webhooks",
-    transformation: "Custom portals, AI triage & APIs",
-  },
-  {
-    feature: "Technical SEO & Performance",
-    launch: "On-page SEO & schema basics",
-    accelerator: "Core Web Vitals & event tracking",
-    transformation: "Multi-region SEO & security hardening",
-  },
-  {
-    feature: "Revision Rounds & Handover",
-    launch: "2 rounds · Full repo ownership",
-    accelerator: "3 rounds · Full repo ownership",
-    transformation: "Milestone QA · Full IP & docs",
-  },
-  {
-    feature: "Payment Structure (After Approval)",
-    launch: "50% kickoff / 50% on approval",
-    accelerator: "50% kickoff / 50% on approval",
-    transformation: "50% kickoff / milestone / handover",
-  },
-];
+export const PACKAGE_COMPARISON_ROWS: ComparisonRow[] = AUTHORITATIVE_COMPARISON_ROWS;
 
 /**
  * Exact 13-step customer journey (zero upfront payment for the personalised homepage concept).
@@ -454,81 +415,56 @@ export function getLocalizedPackages(
   return [
     {
       id: "business-launch",
-      name: "Business Launch",
+      name: PACKAGE_CAPABILITIES["business-launch"].name,
       amount: pricing.packages.businessLaunch,
-      isStartingPlus: false,
+      isStartingPlus: PACKAGE_CAPABILITIES["business-launch"].isStartingPlus,
       formattedPrice: launchFormatted,
       formattedStartingLabel: launchFormatted,
       exactDeposit50: launchSplit.depositMajor,
       formattedDeposit50: formatRegionalMoney(launchSplit.depositMajor, pricing, {
         includeCode: true,
       }),
-      tagline:
-        "A sharp, credible flagship website for clinics, specialist practices, and ambitious service businesses.",
-      features: [
-        "Free personalised homepage concept before commitment",
-        "Up to five custom-designed responsive pages",
-        "Validated enquiry forms with spam protection",
-        "On-page technical SEO & structured schema setup",
-        "Two structured revision rounds",
-        "Clean deployment & 100% ownership handover",
-      ],
+      tagline: PACKAGE_CAPABILITIES["business-launch"].tagline,
+      features: PACKAGE_CAPABILITIES["business-launch"].cardFeatureBullets,
       ctaLabel: "Get Your Free Personalised Homepage Demo",
-      idealFor: "Specialist clinics, consultants & growing practices",
-      timeline: "2 – 3 weeks",
+      idealFor: PACKAGE_CAPABILITIES["business-launch"].idealFor,
+      timeline: PACKAGE_CAPABILITIES["business-launch"].timeline,
     },
     {
       id: "business-accelerator",
-      name: "Business Accelerator",
+      name: PACKAGE_CAPABILITIES["business-accelerator"].name,
       amount: pricing.packages.businessAccelerator,
-      isStartingPlus: false,
+      isStartingPlus: PACKAGE_CAPABILITIES["business-accelerator"].isStartingPlus,
       formattedPrice: accelFormatted,
       formattedStartingLabel: accelFormatted,
       exactDeposit50: accelSplit.depositMajor,
       formattedDeposit50: formatRegionalMoney(accelSplit.depositMajor, pricing, {
         includeCode: true,
       }),
-      tagline:
-        "Elevated custom design, interactive visual polish, and integrated booking or quoting workflows for scaling brands.",
-      highlighted: true,
-      badge: "Most Popular for High-Value Brands",
-      features: [
-        "Free personalised homepage concept before commitment",
-        "Up to ten custom-designed conversion pages",
-        "Bespoke brand design system & smooth motion",
-        "Appointment booking or quotation workflow integration",
-        "Analytics, Consent Mode v2 & event tracking",
-        "Core Web Vitals performance optimization",
-        "Three structured revision rounds & full IP handover",
-      ],
+      tagline: PACKAGE_CAPABILITIES["business-accelerator"].tagline,
+      highlighted: PACKAGE_CAPABILITIES["business-accelerator"].highlighted,
+      badge: PACKAGE_CAPABILITIES["business-accelerator"].badge,
+      features: PACKAGE_CAPABILITIES["business-accelerator"].cardFeatureBullets,
       ctaLabel: "Get Your Free Personalised Homepage Demo",
-      idealFor: "Dental/healthcare groups, luxury real estate, law & architecture",
-      timeline: "3 – 5 weeks",
+      idealFor: PACKAGE_CAPABILITIES["business-accelerator"].idealFor,
+      timeline: PACKAGE_CAPABILITIES["business-accelerator"].timeline,
     },
     {
       id: "digital-transformation",
-      name: "Digital Transformation",
+      name: PACKAGE_CAPABILITIES["digital-transformation"].name,
       amount: pricing.packages.digitalTransformation,
-      isStartingPlus: true,
+      isStartingPlus: PACKAGE_CAPABILITIES["digital-transformation"].isStartingPlus,
       formattedPrice: `${transformFormatted}+`,
       formattedStartingLabel: `${transformFormatted}+`,
       exactDeposit50: transformSplit.depositMajor,
       formattedDeposit50: formatRegionalMoney(transformSplit.depositMajor, pricing, {
         includeCode: true,
       }),
-      tagline:
-        "Bespoke 3D interactive WebGL showcases, full-stack web architecture, and scoped AI or CRM automation systems.",
-      features: [
-        "Free personalised homepage concept & technical blueprint",
-        "Custom software & scalable full-stack web architecture",
-        "Advanced 3D & interactive WebGL visual experiences",
-        "Scoped CRM, booking, ERP or payment integrations",
-        "AI-assisted lead triage & business automation workflows",
-        "Comprehensive QA, security hardening & full handover",
-      ],
+      tagline: PACKAGE_CAPABILITIES["digital-transformation"].tagline,
+      features: PACKAGE_CAPABILITIES["digital-transformation"].cardFeatureBullets,
       ctaLabel: "Get Your Free Personalised Homepage Demo",
-      idealFor: "Enterprise B2B, construction groups, hospitality & multi-site brands",
-      timeline: "5 – 8+ weeks",
+      idealFor: PACKAGE_CAPABILITIES["digital-transformation"].idealFor,
+      timeline: PACKAGE_CAPABILITIES["digital-transformation"].timeline,
     },
   ];
 }

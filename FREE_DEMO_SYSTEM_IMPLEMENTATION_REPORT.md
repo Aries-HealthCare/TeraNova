@@ -1,241 +1,115 @@
-# TeraNova Infotech — Free Personalised Homepage Demo & Client Conversion System Implementation Report
-
-**Repository:** `https://github.com/Aries-HealthCare/TeraNova.git`  
-**Website:** `https://teranovainfotech.com`  
-**Compatible Security Baseline Branch & SHA:** `fix/pricing-payment-security-hardening` (`e49e0cbd6f1dee8f0ddcc51fe49fe24b6c247670`)  
-**Feature Branch:** `feat/personalised-demo-conversion-system`  
-**Report Date:** 2026-12-06  
-**Code Review & Preview Branch Gate:** **GO**  
-**Live Production Go-Live Gate:** **NO-GO** (Blocked on founder provisioning of PostgreSQL `DATABASE_URL`, private S3/R2 object storage credentials, commercial RBAC secrets, and Resend/SMTP credentials on Vercel — all code, schema, security controls, and local/automated end-to-end tests are verified).
-
----
+# TeraNova Infotech — Dynamic Package-Specific Free Demo System Implementation Report
 
 ## 1. Executive Summary
 
-We replaced TeraNova Infotech's generic contact-page redirect with a complete, production-grade **Free Personalised Homepage Demo & Client Conversion System** built directly on top of the hardened `fix/pricing-payment-security-hardening` security foundation (`e49e0cbd6f1dee8f0ddcc51fe49fe24b6c247670`).
+The `/free-demo` workflow on **TeraNova Infotech** (`https://teranovainfotech.com`) has been refactored from a uniform 12-step intake questionnaire into a **dynamic, package-aware 3-step website discovery experience** built on a single authoritative package capability matrix.
 
-Every Free Demo CTA across the website now funnels visitors into **`/free-demo`** (carrying validated `?package=` parameters without ever trusting client-supplied pricing), where prospective clients complete an executive 12-step interactive discovery studio, upload private brand assets, save & resume drafts, track status via **`/demo/track`**, review private versioned previews on **`/demo/review/[opaque-token]`**, submit structured 11-field revision feedback, and approve a specific demo version before the TeraNova team converts the approved concept into a hardened regional quotation via **`/admin/demo-requests`**.
-
-### Strict Safety & Preservation Guarantees
-- **Git & Production Safety:** No force-push, no history rewrite, no merge into `main`, no production deployment initiated, no live Razorpay credentials or Vercel production environment variables altered.
-- **Preserved Architecture:** All 40 country pricing configurations, international fallback benchmark, EUR-zone independence, profitability floors, discount caps, 50%/50% deposit/balance model, black-and-gold 3D cinematic homepage, GSAP choreography, `/contact` general enquiry form, and international SEO (`68/68` sitemap URLs, `0` errors, `0` warnings) remain intact.
-
----
-
-## 2. Previous Customer Journey vs. New Customer Journey
-
-### Previous Customer Journey
-1. Visitor selected a package and clicked Free Demo.
-2. Redirected to generic `/contact?intent=free-homepage-demo` form with minimal text box.
-3. No brand assets, homepage structure, design style preferences, functionality priorities, or structured discovery brief were collected — forcing slow manual back-and-forth before design could begin.
-4. No internal demo pipeline, Antigravity brief generator, versioned private review portal, or structured revision tracking existed.
-
-### New Customer Journey (End-to-End Implemented)
-1. Visitor explores packages on `/`, `/pricing`, `/markets/[slug]`, `/services/[slug]`, `/industries/[slug]`, ROI Calculator, Cost Estimator, Navbar, or Footer.
-2. Clicks **Get My Free Personalised Demo** → opens `/free-demo?package=<validated-tier>`.
-3. Regional country, currency, starting price, and inclusions load on first byte from the authoritative 40-country pricing engine (`resolveServerPricingContext()`).
-4. Visitor completes the progressive **12-Step Interactive Discovery Wizard** (with Save & Resume Draft, conditional industry questions, dynamic services builder, drag-and-drop asset uploads, 12 visual style cards, 27-section homepage builder, 27-feature priority selector, and regional budget ranges).
-5. Upon durable database persistence, visitor sees **"Your Website Journey Has Officially Begun."** with reference ID (`TN-DEMO-...`), secure `/demo/track#token=...` link, and confirmation email.
-6. TeraNova team signs into RBAC-protected **`/admin/demo-requests`**, reviews brief & downloaded assets, qualifies lead, and clicks **Generate Website Development Brief** to copy/export a deterministic Antigravity-ready prompt (`.md` / `.json`).
-7. Team builds the personalised homepage in Antigravity on an isolated preview domain and attaches the preview URL in `/admin/demo-requests` (domain-allowlisted, expiring, revocable).
-8. Customer receives a private **`/demo/review/[opaque-token]`** link, verifies their business email, explores Desktop / Tablet / Mobile previews + new tab, and chooses: **I Love It — Let's Build My Website**, **Request Design Changes** (11-field structured feedback + screenshot upload), **Schedule a Discussion**, or **Not Ready Yet**.
-9. Approving a demo version notifies the team and records version-specific approval **without** creating a binding contract or charging a card.
-10. Authorised commercial manager/founder generates a hardened written quotation via **Create Authorised Quotation** (invoking `createQuotationDraft()` from `src/lib/quotation.server.ts`, preserving all payment security gates).
+Key outcomes:
+- **Short 3-step intake (~2–3 minutes):** Step 1 (*Your Business*), Step 2 (*Website Requirements*), and Step 3 (*Design & Branding*).
+- **Single source of truth:** All page allowances, feature inclusions, animation limits, design capabilities, and comparison tables live in `src/config/package-capabilities.ts` and feed both `src/lib/quotation.ts` (`PACKAGE_COMPARISON_ROWS`, `getLocalizedPackages`) and the `/free-demo` UI + backend validation.
+- **Commercial alignment & client/server enforcement:** Customers only select pages and functionality aligned with their chosen tier (`Business Launch` max 5 pages, `Business Accelerator` max 10 pages, `Digital Transformation` unlimited/custom scope, or `Not Sure — Help Me Choose` guided 5-page baseline). Custom pages count toward the package limit, the locked `Home` page is automatically included in the count, over-limit or extra capabilities are captured cleanly for quotation review, and API payloads violating tier boundaries are rejected with `PACKAGE_CAPABILITY_VIOLATION`.
+- **Dynamic package switching without data loss:** Switching packages updates limits, included pages, features, and visual capabilities immediately via `switchPackageWithPreservation` while preserving business details and compatible user selections.
+- **Security & pricing integrity preserved:** All 40 country pricing matrices, discount floors, profitability rules, signed quotations, Razorpay payment verification, and security controls remain intact.
 
 ---
 
-## 3. Implemented Form Steps & All Collected Fields (`/free-demo`)
+## 2. Dynamic 3-Step Customer Flow (`/free-demo`)
 
-| Step | Title | Collected Fields & Controls |
+| Step | Title | Collected Data & Dynamic Behaviour |
 |---|---|---|
-| **Package Rail** | Selected Package Summary | `Business Launch`, `Business Accelerator`, `Digital Transformation`, `Not Sure — Help Me Choose` (switchable anytime without losing form data); live Country Selector; regional starting price, inclusions, tax disclosure, clear `100% FREE` demo vs eventual paid build distinction. |
-| **Step 1** | Contact Information | Full name (*req*), Business email (*req*), International dial code + Phone (*opt*), WhatsApp (*opt*), Designation, Preferred channel (`email`/`whatsapp`/`phone`/`video_call`), Country (*req*), City, Time zone, Preferred language, Preferred contact time, **separate optional WhatsApp permission**, **separate optional promotional consent**. |
-| **Step 2** | About Your Company | **"Starting a new business"** toggle, Company/brand name (*req*), Tagline, Industry (*req* — 14 sectors with **conditional industry-specific questions** + Healthcare PHI warning), Business category, Business description (*req*), Year established, Company size, Number of locations, Address, Existing website URL, Social profiles, Google Business Profile URL, Geographic service areas, Mission, Vision, Core values, Verified major achievements, Awards & certifications, USPs. |
-| **Step 3** | Products & Services | Dynamic multi-item builder (Add, Edit, Delete, Reorder): Name, Priority (`high`/`medium`/`standard`), Short description, Detailed description, Target customer, Key benefits, Pricing display, Desired CTA; plus Homepage priority services, Top revenue offerings, Competitor differentiator, Special offers. |
-| **Step 4** | Target Audience & Objectives | Business model (`B2B`/`B2C`/`Both`), Ideal customer, Demographics, Target countries/cities, Customer problems, Expectations, Reasons customers choose business, Primary objective, Multi-select Secondary objectives (12 goals), **Single most important visitor action**. |
-| **Step 5** | Brand Identity & Asset Uploads | Logo readiness (`have_logo`, `need_new_logo` noted as paid add-on, `no_guidelines`, `recommend_identity`); Drag-and-drop uploader (15 asset categories, progress bar, retry, removal, ownership confirmation checkbox, **mandatory Healthcare no-PHI confirmation**); Primary/Secondary/Accent colour pickers + hex inputs; Preferred typography; Brand guidelines notes; 12 Brand personality tags. |
-| **Step 6** | Website Design Expectations | 12 interactive visual style preview cards (multi-select), Colour mode (`light`/`dark`/`both`), Animation preference (6 options), Theme/atmosphere, Layout style, Photography & typography direction, Mobile expectations, Large "look and feel" narrative textarea, explicit package-scope disclosure. |
-| **Step 7** | Reference Websites & Competitors | Dynamic multi-URL Reference Builder (URL, likes, dislikes, preferred sections/animations/colours/functionality), Competitor websites, Outperform-competitors notes, Things to avoid, explicit inspiration-only copyright notice. |
-| **Step 8** | Homepage Structure & Content | Interactive **27-section Homepage Builder** (add, remove, reorder up/down + **one-click industry preset**), Content readiness (4 options), Specific headlines/slogans, Specific offers/messages, anti-fabrication integrity guarantee. |
-| **Step 9** | Website Functionality | **27 selectable functionality cards** with per-feature `Essential` / `Preferred` / `Future` priority pills, Custom customer journey description, explicit illustrative-demo vs production-scope notice. |
-| **Step 10** | Existing Website & Technical Context | 11 existing technical asset toggles (Domain, Hosting, Existing site, Business email, GA4, GSC, CRM, Booking, E-commerce, Payment gateway, CMS); conditional redesign questions (reasons, problems, features to preserve, content migration, SEO migration); **explicit zero-passwords/API-keys security policy**. |
-| **Step 11** | Timeline & Commercial Qualification | Urgency (6 options), Preferred launch date, **Country-dynamic regional budget range** computed from `pricing-engine.ts` (never hardcoded USD) + `Not Sure` & `Discuss With Your Team`, Decision-maker status, Other stakeholders, Optional interest in Care retainers / SEO / Custom dev. |
-| **Step 12** | Final Expectations, Review & Consent | Success definition, Top 3 expectations, Avoid list, Additional requirements, Designer notes, **Complete Editable Brief Summary** (with Jump-to-Edit buttons), required Privacy Policy & Free Demo Terms acknowledgement, **separate optional marketing consent**, anti-spam honeypot, submit button **"Create My Free Personalised Homepage Demo"**. |
+| **Step 1** | **Your Business** | Full name, company/brand name, business email, phone/WhatsApp (optional), industry, short description/products/services, existing website (optional). Selected package, country, currency, and regional starting price are carried forward automatically and editable cleanly. |
+| **Step 2** | **Website Requirements** | Displays selected package name, regional starting price, maximum included pages, live selected page counter (`Selected pages: X of Y`), remaining count, included functionality, and primary website objective. Includes locked counted `Home` page, custom named page entry, upgrade banner + additional requested pages capture if expanding beyond allowance, and a compact additional functionality request section with regional add-on context. |
+| **Step 3** | **Design & Branding** | Displays strictly package-supported design styles plus `"Let TeraNova Recommend"`, package-bounded animation/visual capability notes, and optional logo/brand asset uploads. |
 
 ---
 
-## 4. Database Architecture
+## 3. Authoritative Package Capability Matrix (`src/config/package-capabilities.ts`)
 
-Migration file: [db/migrations/002_free_demo_conversion_system.sql](file:///Volumes/Personal/TeraNova/db/migrations/002_free_demo_conversion_system.sql) (also registered in [src/lib/persistence.server.ts](file:///Volumes/Personal/TeraNova/src/lib/persistence.server.ts) for PostgreSQL 14+ & local-test SQLite).
-
-| Table | Purpose & Constraints |
-|---|---|
-| `demo_requests` | Durable 12-step brief (`brief_json`), authoritative regional pricing snapshot, 21-state lifecycle status, `UNIQUE (dedupe_key)`, hashed `draft_token_hash` & `tracking_token_hash`, consent snapshot, attribution, assignee, priority, follow-up date, linked quote/payment refs, cost estimate. |
-| `demo_assets` | Asset metadata (`asset_id`, `request_id`, category, sanitized filename, MIME, byte size, SHA-256 digest, `storage_provider`, `storage_key`, `scan_status`, ownership flag, soft delete). |
-| `demo_versions` | Versioned isolated preview URLs (`UNIQUE (request_id, version_number)`), hashed `review_token_hash`, `expires_at`, `revoked_at`, `shared_at`, `first_viewed_at`, `view_count`, `approved_at`. |
-| `demo_feedback` | Version-bound structured 11-field customer feedback (`changes_requested`, `discussion_requested`, `not_ready`, `approved`) + attachment asset IDs. |
-| `demo_status_history` | Append-only audit log of every status transition (`previous_status`, `new_status`, `actor_id`, `actor_role`, `note`, `demo_version_id`, timestamp). |
-| `demo_internal_notes` | Private administrator notes and follow-up reminders (never returned to customer endpoints). |
-| `demo_notifications` | Durable email dispatch ledger (`UNIQUE (dedupe_key)`, status: `pending` \| `delivered` \| `failed_preserved`, retry count, error log). |
-| `demo_funnel_events` | Privacy-safe non-PII funnel telemetry (step completions, package/country/industry/UTM attribution — zero names, emails, or descriptions). |
-
----
-
-## 5. File Storage Architecture
-
-Implemented in [src/lib/demo-storage.server.ts](file:///Volumes/Personal/TeraNova/src/lib/demo-storage.server.ts):
-- **Production Provider:** S3-compatible private object storage (AWS S3 / Cloudflare R2 via native AWS SigV4 signed `PUT`/`GET` requests — zero bloated external SDKs).
-- **Serverless Safety:** Fails closed (`HTTP 503 STORAGE_NOT_CONFIGURED`) on Vercel (`VERCEL=1`) if private S3/R2 credentials are missing — **never** stores uploads on ephemeral serverless filesystems. Local disk (`DEMO_ASSET_LOCAL_DIR`) is permitted strictly outside Vercel for automated testing.
-- **Upload Security Pipeline:**
-  - Format & size caps: Images ≤ 10 MB, Safe SVG ≤ 2 MB, Docs (PDF/DOCX/PPTX) ≤ 15 MB, Video (MP4/WebM/MOV) ≤ 50 MB.
-  - Real magic-byte verification (blocks renamed HTML/scripts disguised as PNG/PDF).
-  - Executable signature blocking (`ELF`, Windows `MZ`, `#!` scripts).
-  - SVG active-content inspection rejecting `<script>`, inline `on*=` event handlers, `javascript:`, `<foreignObject>`, `<iframe>`, `<object>`, `<embed>`, and `<!ENTITY>` XXE vectors.
-  - Admin asset download ([assets/[assetId]/route.ts](file:///Volumes/Personal/TeraNova/src/app/api/admin/demo-requests/%5BrequestId%5D/assets/%5BassetId%5D/route.ts)) requires RBAC `demo:read` and responds with `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox; default-src 'none'`, `Cache-Control: private, no-store`, and `Referrer-Policy: no-referrer`.
-
----
-
-## 6. Administration Dashboard, Antigravity Brief Generator, Demo Review & Notifications
-
-- **Admin Dashboard (`/admin/demo-requests`):** Reuses TeraNova's fail-closed RBAC session system (`/api/commercial/auth/session` with `sales_ops`, `commercial_manager`, `founder` roles). Displays all 14 pipeline KPI cards, conversion funnel metrics, search + 5-axis filters, full 12-step brief view, authorized asset downloads, role-validated 21-state transitions, internal notes/follow-ups, preview attachment/revocation, notification logs, and one-click conversion to hardened draft quotation.
-- **Antigravity-Ready Brief Generator ([src/lib/demo-brief-generator.ts](file:///Volumes/Personal/TeraNova/src/lib/demo-brief-generator.ts)):** Deterministic zero-paid-API template engine outputting copyable Antigravity Prompt, `.md`, and `.json`. Escapes markdown fences (` ``` → ''' `), fences all client content inside `BEGIN/END UNTRUSTED CUSTOMER PROJECT DATA`, enforces anti-fabrication placeholder rules, and supports an admin-controlled optional AI flag (`DEMO_BRIEF_AI_ENHANCEMENT`, off by default).
-- **Private Demo Review Portal (`/demo/review/[opaque-token]`):** Headline **"Your Vision. Brought to Life."**, email verification challenge, isolated domain validation (`validateApprovedPreviewUrl` rejects HTTP, localhost, private IPs, metadata IPs, and same-origin `teranovainfotech.com`), Desktop/Tablet/Mobile sandboxed preview switcher + Open in New Tab, all 4 customer actions, 11-field structured feedback form with configurable `DEMO_MAX_FREE_REVISIONS` limit, and version-specific approval that never auto-accepts a quotation or charges a customer.
-- **Branded Lifecycle Notifications ([src/lib/demo-notifications.server.ts](file:///Volumes/Personal/TeraNova/src/lib/demo-notifications.server.ts)):** Responsive black-and-gold HTML + plain-text templates for all 10 lifecycle events directed to customer / `Teranova.infotech@gmail.com` via Resend or SMTP, persisted in `demo_notifications` with `UNIQUE (dedupe_key)` and honest delivery status (`pending` / `failed_preserved` / `delivered`).
-
----
-
-## 7. Security Controls & Conversion Analytics Summary
-
-- **Security:** Server-side input sanitization & validation, fail-closed RBAC (`401`/`403`/`503`), rate limiting on all public endpoints, anti-spam honeypot, duplicate submission prevention (`dedupe_key`), private storage & magic-byte/SVG/executable upload scanning, SSRF & same-origin preview URL blocking, 192-bit opaque HMAC-hashed tokens (`tn_draft_`, `tn_track_`, `tn_rev_`) with expiry & revocation, URL-hash token scrubbing, `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex, nofollow` on `/admin/*` & `/demo/*`, Healthcare PHI prohibition enforcement, and append-only audit logging.
-- **Conversion Analytics:** Privacy-safe non-PII event tracking in `demo_funnel_events` + consent-gated GA4/Clarity events (`analytics.ts`) covering CTA click, package selection, form start, step completion, draft resume, submission, view, feedback, approval, and conversion — with zero PII ever transmitted to third-party analytics.
-
----
-
-## 8. Modified and Added Files
-
-### Added Files
-- [db/migrations/002_free_demo_conversion_system.sql](file:///Volumes/Personal/TeraNova/db/migrations/002_free_demo_conversion_system.sql)
-- [src/lib/demo-types.ts](file:///Volumes/Personal/TeraNova/src/lib/demo-types.ts)
-- [src/lib/demo-validation.ts](file:///Volumes/Personal/TeraNova/src/lib/demo-validation.ts)
-- [src/lib/demo-storage.server.ts](file:///Volumes/Personal/TeraNova/src/lib/demo-storage.server.ts)
-- [src/lib/demo-brief-generator.ts](file:///Volumes/Personal/TeraNova/src/lib/demo-brief-generator.ts)
-- [src/lib/demo-notifications.server.ts](file:///Volumes/Personal/TeraNova/src/lib/demo-notifications.server.ts)
-- [src/lib/demo-requests.server.ts](file:///Volumes/Personal/TeraNova/src/lib/demo-requests.server.ts)
-- [src/lib/demo-conversion-system.test.ts](file:///Volumes/Personal/TeraNova/src/lib/demo-conversion-system.test.ts)
-- [src/app/api/demo-requests/route.ts](file:///Volumes/Personal/TeraNova/src/app/api/demo-requests/route.ts)
-- [src/app/api/demo-requests/draft/route.ts](file:///Volumes/Personal/TeraNova/src/app/api/demo-requests/draft/route.ts)
-- [src/app/api/demo-requests/assets/route.ts](file:///Volumes/Personal/TeraNova/src/app/api/demo-requests/assets/route.ts)
-- [src/app/api/demo-requests/track/route.ts](file:///Volumes/Personal/TeraNova/src/app/api/demo-requests/track/route.ts)
-- [src/app/api/demo-requests/funnel/route.ts](file:///Volumes/Personal/TeraNova/src/app/api/demo-requests/funnel/route.ts)
-- [src/app/api/demo/review/[token]/route.ts](file:///Volumes/Personal/TeraNova/src/app/api/demo/review/%5Btoken%5D/route.ts)
-- [src/app/api/admin/demo-requests/route.ts](file:///Volumes/Personal/TeraNova/src/app/api/admin/demo-requests/route.ts)
-- [src/app/api/admin/demo-requests/[requestId]/route.ts](file:///Volumes/Personal/TeraNova/src/app/api/admin/demo-requests/%5BrequestId%5D/route.ts)
-- [src/app/api/admin/demo-requests/[requestId]/brief/route.ts](file:///Volumes/Personal/TeraNova/src/app/api/admin/demo-requests/%5BrequestId%5D/brief/route.ts)
-- [src/app/api/admin/demo-requests/[requestId]/versions/route.ts](file:///Volumes/Personal/TeraNova/src/app/api/admin/demo-requests/%5BrequestId%5D/versions/route.ts)
-- [src/app/api/admin/demo-requests/[requestId]/convert-quote/route.ts](file:///Volumes/Personal/TeraNova/src/app/api/admin/demo-requests/%5BrequestId%5D/convert-quote/route.ts)
-- [src/app/api/admin/demo-requests/[requestId]/assets/[assetId]/route.ts](file:///Volumes/Personal/TeraNova/src/app/api/admin/demo-requests/%5BrequestId%5D/assets/%5BassetId%5D/route.ts)
-- [src/app/free-demo/page.tsx](file:///Volumes/Personal/TeraNova/src/app/free-demo/page.tsx)
-- [src/app/demo/track/page.tsx](file:///Volumes/Personal/TeraNova/src/app/demo/track/page.tsx)
-- [src/app/demo/review/[token]/page.tsx](file:///Volumes/Personal/TeraNova/src/app/demo/review/%5Btoken%5D/page.tsx)
-- [src/app/admin/demo-requests/page.tsx](file:///Volumes/Personal/TeraNova/src/app/admin/demo-requests/page.tsx)
-- [src/components/free-demo/DemoPackageSummaryCard.tsx](file:///Volumes/Personal/TeraNova/src/components/free-demo/DemoPackageSummaryCard.tsx)
-- [src/components/free-demo/DemoWizardStepsPrimary.tsx](file:///Volumes/Personal/TeraNova/src/components/free-demo/DemoWizardStepsPrimary.tsx)
-- [src/components/free-demo/DemoWizardStepsSecondary.tsx](file:///Volumes/Personal/TeraNova/src/components/free-demo/DemoWizardStepsSecondary.tsx)
-- [src/components/free-demo/FreeDemoExperience.tsx](file:///Volumes/Personal/TeraNova/src/components/free-demo/FreeDemoExperience.tsx)
-- [src/components/free-demo/DemoTrackingClient.tsx](file:///Volumes/Personal/TeraNova/src/components/free-demo/DemoTrackingClient.tsx)
-- [src/components/free-demo/DemoReviewPortalClient.tsx](file:///Volumes/Personal/TeraNova/src/components/free-demo/DemoReviewPortalClient.tsx)
-- [src/components/admin/AdminDemoDashboardClient.tsx](file:///Volumes/Personal/TeraNova/src/components/admin/AdminDemoDashboardClient.tsx)
-- `docs/screenshots/free-demo/*.png` (5 desktop & mobile verification screenshots)
-- [FREE_DEMO_SYSTEM_IMPLEMENTATION_REPORT.md](file:///Volumes/Personal/TeraNova/FREE_DEMO_SYSTEM_IMPLEMENTATION_REPORT.md)
-
-### Modified Files
-- [src/lib/persistence.server.ts](file:///Volumes/Personal/TeraNova/src/lib/persistence.server.ts), [src/lib/commercial-auth.server.ts](file:///Volumes/Personal/TeraNova/src/lib/commercial-auth.server.ts), [src/lib/analytics.ts](file:///Volumes/Personal/TeraNova/src/lib/analytics.ts)
-- [src/proxy.ts](file:///Volumes/Personal/TeraNova/src/proxy.ts), [next.config.ts](file:///Volumes/Personal/TeraNova/next.config.ts), [src/app/sitemap.ts](file:///Volumes/Personal/TeraNova/src/app/sitemap.ts), [src/app/robots.ts](file:///Volumes/Personal/TeraNova/src/app/robots.ts), [.env.example](file:///Volumes/Personal/TeraNova/.env.example)
-- Sitewide CTA replacements: [PricingSection.tsx](file:///Volumes/Personal/TeraNova/src/components/sections/PricingSection.tsx), [PricingHeroStage.tsx](file:///Volumes/Personal/TeraNova/src/components/sections/PricingHeroStage.tsx), [HeroSection.tsx](file:///Volumes/Personal/TeraNova/src/components/sections/HeroSection.tsx), [Navbar.tsx](file:///Volumes/Personal/TeraNova/src/components/layout/Navbar.tsx), [Footer.tsx](file:///Volumes/Personal/TeraNova/src/components/layout/Footer.tsx), [RoiCalculatorSection.tsx](file:///Volumes/Personal/TeraNova/src/components/sections/RoiCalculatorSection.tsx), [InteractiveToolSuite.tsx](file:///Volumes/Personal/TeraNova/src/components/tools/InteractiveToolSuite.tsx), [RazorpayCheckoutPortal.tsx](file:///Volumes/Personal/TeraNova/src/components/payments/RazorpayCheckoutPortal.tsx), [src/app/markets/[slug]/page.tsx](file:///Volumes/Personal/TeraNova/src/app/markets/%5Bslug%5D/page.tsx), [src/app/services/[slug]/page.tsx](file:///Volumes/Personal/TeraNova/src/app/services/%5Bslug%5D/page.tsx), [src/app/industries/[slug]/page.tsx](file:///Volumes/Personal/TeraNova/src/app/industries/%5Bslug%5D/page.tsx).
-
----
-
-## 9. Environment Variable & External Infrastructure Requirements
-
-| Infrastructure / Variable | Status | Purpose |
-|---|---|---|
-| **PostgreSQL 14+ (`DATABASE_URL`)** | **BLOCKED (Founder Provisioning Required)** | Transactional persistence for `001_pricing_payment_security.sql` + `002_free_demo_conversion_system.sql`. Fails closed (`503`) on Vercel until provisioned. |
-| **Private S3 / Cloudflare R2 (`DEMO_S3_ENDPOINT`, `DEMO_S3_BUCKET`, `DEMO_S3_ACCESS_KEY_ID`, `DEMO_S3_SECRET_ACCESS_KEY`, `DEMO_S3_REGION`)** | **BLOCKED (Founder Provisioning Required)** | Private object storage for customer brand asset uploads & feedback screenshots. Fails closed (`503`) on Vercel until provisioned (brief text submission still succeeds without files). |
-| **Dedicated Secrets (`QUOTATION_SIGNING_SECRET`, `COMMERCIAL_AUTH_SECRET`, `COMMERCIAL_USERS_JSON`, optional `DEMO_TOKEN_SECRET`)** | **BLOCKED (Founder Provisioning Required)** | Fail-closed RBAC authentication and HMAC token hashing. |
-| **Email Transport (`RESEND_API_KEY` or `SMTP_*`, `LEAD_NOTIFICATION_TO=Teranova.infotech@gmail.com`)** | **BLOCKED (Founder Provisioning Required)** | Live delivery of all 10 lifecycle email notifications. Notifications are durably queued in `demo_notifications` until configured. |
-| **Preview Policy (`DEMO_ALLOWED_PREVIEW_DOMAINS`, `DEMO_MAX_FREE_REVISIONS`, `DEMO_REVIEW_LINK_DAYS`, `DEMO_TURNAROUND_NOTICE`, `DEMO_BRIEF_AI_ENHANCEMENT`)** | **Optional / Sensible Defaults** | Configurable preview hosting domain allowlist, free revision cap (`1`), expiry (`14` days), and honest turnaround notice. |
-
----
-
-## 10. Actual Test Results & Requirement Classification
-
-### Automated & Live Local Verification Gates
-| Verification Gate | Command | Result | Evidence |
+| Package ID | Package Name | Page Allowance | Capability & Visual Scope |
 |---|---|---|---|
-| TypeScript | `npm run typecheck` | **VERIFIED PASS** | `0` errors |
-| ESLint | `npm run lint` | **VERIFIED PASS** | `0` errors, `0` warnings |
-| Unit, Security & Demo E2E | `npm test` | **VERIFIED PASS** | **8/8 test files, 38/38 tests passed** (including full lifecycle in `demo-conversion-system.test.ts` + all 30 security tests in `security-remediation.test.ts`) |
-| Production Build | `npm run build` | **VERIFIED PASS** | Next.js 16.5.0 Turbopack, **99/99 routes** + `proxy.ts` compiled cleanly |
-| 40-Country Pricing & Cache Sim | `npm run pricing:simulate` | **VERIFIED PASS** | **40/40 countries** + `FJ` fallback + manual cookie override + forged geo rejection + fail-closed `401` + cache/privacy headers |
-| Multi-Process Concurrency | `npm run security:concurrency` | **VERIFIED PASS** | 2 live Next.js processes sharing 1 DB: cross-instance workflow, 8 concurrent accepts → 1 obligation, 10 concurrent webhooks → 1 processed / 9 deduped |
-| International SEO Audit | `npm run seo:audit` | **VERIFIED PASS** | **68/68 sitemap URLs** (including `/free-demo`, excluding `/admin/*` & `/demo/*`), **`0` errors, `0` warnings** |
-| Live Interactive Browser QA (Desktop `1440×900` & Mobile `390×844`) | Chrome DevTools vs `next start` | **VERIFIED PASS** | Clicked `/pricing` Business Accelerator CTA → `/free-demo?package=business-accelerator`, filled Step 1 → Next Step → Step 2 rendered cleanly, verified `/admin/demo-requests` `401` RBAC gate, verified `/` 3D WebGL homepage + CTA, verified mobile `390×844` zero horizontal overflow (`0` JS/runtime errors) |
-| Dependency & Secret Scan | `npm audit` + regex scan | **VERIFIED PASS** | `found 0 vulnerabilities`; `CLEAN: 0 live secrets found` |
+| `business-launch` | Business Launch | **Max 5 pages** (custom pages counted; `Home` locked & counted) | Core business pages (`Home`, `About Us`, `Services`, etc.), standard launch functionality, compatible design styles (no 3D/e-commerce/advanced portal options presented as included). |
+| `business-accelerator` | Business Accelerator | **Max 10 pages** | Expanded page catalog plus growth/booking functionality; excludes full custom e-commerce/enterprise capabilities reserved for Digital Transformation. |
+| `digital-transformation` | Digital Transformation | **Unlimited / scoped per brief** (`null` cap) | Full custom web architecture, e-commerce, advanced booking/integrations, and interactive 3D/motion design styles. |
+| `not-sure` | Not Sure — Help Me Choose | **Guided 5-page baseline** | Balanced recommendation baseline with `"Let TeraNova Recommend"` and guided qualification review. |
 
-### Requirement-by-Requirement Status Matrix
-| Requirement Area | Status | Notes |
+---
+
+## 4. Backend Enforcement, Antigravity Brief & Admin Dashboard
+
+- **Authoritative Server Validation (`src/lib/demo-validation.ts`, `src/lib/demo-requests.server.ts`):**
+  - `getAuthoritativeDemoPackageSnapshot` binds package metadata, country, currency, and starting price server-side.
+  - `sanitizeAndValidateDemoBrief` enforces page count limits, supported page types, included feature boundaries, and design/animation tiers, returning structured error code `PACKAGE_CAPABILITY_VIOLATION` propagated by `src/lib/demo-requests.server.ts`.
+- **Package-Respecting Antigravity Brief Generator (`src/lib/demo-brief-generator.ts`):**
+  - Separates **Included Website Pages** from **Additional Requested Pages** and **Included Package Functionality** from **Additional Requested Functionality** across `antigravityPrompt`, `markdownBrief`, and `structuredJson`.
+  - Injects `STRICT TIER BOUNDARY` rules and scopes the complimentary deliverable strictly to **ONE personalised homepage concept**.
+- **Admin Demo Dashboard (`src/components/admin/AdminDemoDashboardClient.tsx`):**
+  - Renders regional pricing snapshot alongside separated **Included Website Pages**, **Additional Requested Pages**, **Included Functionality**, **Additional / Custom Functionality**, design preferences, uploaded assets, and commercial expectations.
+
+---
+
+## 5. Modified, Added & Removed Files
+
+| File Path | Action | Summary |
 |---|---|---|
-| Sitewide Free Demo CTA replacement → `/free-demo?package=...` | **VERIFIED PASS** | Verified across Pricing, Hero, Navbar, Mobile Nav, Footer, Services, Industries, Markets, ROI Calculator, Cost Estimator, Pay Portal; `/contact` preserved. |
-| Premium `/free-demo` Hero + 12-step Wizard + Package Summary | **VERIFIED PASS** | Visually and interactively verified in Chrome (`1440×900` desktop & `390×844` mobile) including CTA preselection, Step 1 → Step 2 navigation, and zero horizontal overflow. |
-| Save/Resume Drafts, Validation, Deduplication, Healthcare PHI Guardrail | **VERIFIED PASS** | Tested end-to-end in `demo-conversion-system.test.ts`. |
-| Private Asset Uploads (Magic-Bytes, Size, Executable & SVG XSS Blocking) | **VERIFIED PASS** | Verified with local-test storage; live S3/R2 bucket upload is **BLOCKED** pending founder S3/R2 env provisioning. |
-| Admin RBAC Dashboard (`/admin/demo-requests`) & 21-State Machine | **VERIFIED PASS** | Unauthenticated `401` + visual login gate verified; role restrictions (`sales_ops` vs `founder`), KPIs, filters, notes, & quote conversion verified in tests. |
-| Deterministic Antigravity-Ready Brief Generator (`.md`, `.json`, Prompt) | **VERIFIED PASS** | Prompt-injection markdown-fence escaping & anti-fabrication guardrails verified in `demo-conversion-system.test.ts`. |
-| Private Demo Review Portal (`/demo/review/[token]`) & 11-Field Feedback | **VERIFIED PASS** | Isolated domain allowlist, email verification, view tracking, revision limit, revocation (`410`), and non-binding version approval verified in tests. |
-| Live Email Dispatch (`Teranova.infotech@gmail.com` + customer confirmations) | **BLOCKED** | Templates, durable `demo_notifications` ledger & dedupe verified; live delivery requires `RESEND_API_KEY` or `SMTP_*` on Vercel. |
-| Live Vercel Preview Multi-Region CDN + Real S3/R2 + Real PostgreSQL E2E | **FIXED BUT NOT VERIFIED** | Requires founder provisioning on Vercel Preview deployment (no live deployment triggered per Section 22). |
+| `src/config/package-capabilities.ts` | Created | Single authoritative package capabilities, page catalog, feature catalog, design styles, comparison rows, and helper guards |
+| `src/lib/quotation.ts` | Updated | Consumes `PACKAGE_CAPABILITIES` and `AUTHORITATIVE_COMPARISON_ROWS` directly |
+| `src/lib/demo-types.ts` | Updated | Added `DemoSelectedWebsitePage`, `DemoAdditionalRequestedPage`, `DemoAdditionalRequestedFeature`, `DemoPackageRequirements` |
+| `src/lib/demo-validation.ts` | Updated | Added `getAuthoritativeDemoPackageSnapshot`, `switchPackageWithPreservation`, and server-side `PACKAGE_CAPABILITY_VIOLATION` checks |
+| `src/lib/demo-requests.server.ts` | Updated | Propagates `validated.code` (`PACKAGE_CAPABILITY_VIOLATION`) instead of overwriting with `VALIDATION_ERROR` |
+| `src/lib/demo-brief-generator.ts` | Updated | Separates included vs. additional scope and enforces `STRICT TIER BOUNDARY` homepage demo rules |
+| `src/components/free-demo/DemoPackageSummaryCard.tsx` | Updated | Live regional price, `Page Allowance` (`X of 5` / `X of 10` / `Custom scope`), scope notes, and limitations |
+| `src/components/free-demo/DemoThreeStepPanels.tsx` | Created | Dynamic 3-step wizard panels with real-time counters, custom pages, upgrade prompts, and filtered design styles |
+| `src/components/free-demo/FreeDemoExperience.tsx` | Updated | Integrated 3-step panels, `switchPackageWithPreservation`, and GSAP `clearProps: "opacity,transform"` |
+| `src/components/free-demo/DemoWizardStepsPrimary.tsx` | Deleted | Removed obsolete 12-step UI component |
+| `src/components/free-demo/DemoWizardStepsSecondary.tsx` | Deleted | Removed obsolete 12-step UI component |
+| `src/components/admin/AdminDemoDashboardClient.tsx` | Updated | Commercial breakdown of included vs. additional pages/functionality |
+| `src/lib/demo-conversion-system.test.ts` | Updated | Expanded integration coverage for package capabilities, preservation on switch, API tamper rejection (`PACKAGE_CAPABILITY_VIOLATION`), and brief generation |
+| `docs/screenshots/free-demo/pkg-*.png` | Added | Interactive headless Chrome CDP screenshots across all 3 packages and mobile viewport |
+| `FREE_DEMO_SYSTEM_IMPLEMENTATION_REPORT.md` | Updated | Updated implementation, test, screenshot, and branch documentation |
 
 ---
 
-## 11. Desktop & Mobile Screenshots
+## 6. Verification & QA Evidence
 
-Captured interactively against the production `next start` build in Chrome (`1440×900` desktop & `390×844` mobile) and saved in `docs/screenshots/free-demo/`:
-- **Desktop `/free-demo` Hero & Package Summary (`1440×900`):** `docs/screenshots/free-demo/free-demo-desktop-hero.png`
-- **Desktop `/free-demo` Interactive Step 1 → Step 2 Wizard (`1440×900`):** `docs/screenshots/free-demo/free-demo-desktop-wizard.png`
-- **Mobile `/free-demo?package=business-launch` Responsive Layout (`390×844`):** `docs/screenshots/free-demo/free-demo-mobile.png`
-- **Desktop `/admin/demo-requests` Unauthenticated RBAC Gate (`1440×900`):** `docs/screenshots/free-demo/admin-demo-auth-gate.png`
-- **Desktop `/` 3D Homepage with Updated Free Demo CTAs (`1440×900`):** `docs/screenshots/free-demo/homepage-free-demo-cta.png`
+| Gate / Check | Status | Observed Result |
+|---|---|---|
+| `npm run typecheck` | PASS | 0 TypeScript errors |
+| `npm run lint` | PASS | 0 ESLint errors, 0 warnings |
+| `npm test` | PASS | **8/8 test files, 39/39 tests passed** |
+| `npm run build` | PASS | Next.js 16.5.0 Turbopack production build succeeded (**99/99 routes** + `proxy.ts`) |
+| `npm run pricing:simulate` | PASS | **40/40 countries** + `FJ` fallback, cookie override, forged geo rejection, fail-closed `401`, cache/privacy headers |
+| `npm run security:concurrency` | PASS | 2 live `next start` instances sharing 1 DB: cross-instance lifecycle, 8 concurrent accepts -> 1 obligation (`OBL-C8C957EBC9FD`), 10 concurrent webhooks -> 1 processed / 9 deduplicated |
+| `npm run seo:audit` | PASS | **68/68 sitemap URLs**, 0 errors, 0 warnings |
+| `npm audit` | PASS | `found 0 vulnerabilities` |
 
----
+### Interactive Browser Verification (Headless Chrome CDP against `next start` on `http://localhost:3099`)
+- Verified homepage pricing CTA links: `/free-demo?package=business-launch`, `/free-demo?package=business-accelerator`, `/free-demo?package=digital-transformation`.
+- Verified **Business Launch** Step 2: `Selected pages: 4 of 5 / Remaining pages: 1` -> adding custom `"Diagnostics"` page updated to `Selected pages: 5 of 5 / Remaining pages: 0`; upgrade banner visible; e-commerce & 3D styles excluded (`launchHasEcommerce: false`, `launchHas3DStyle: false`).
+- Switched dynamically to **Business Accelerator**: `Selected pages: 5 of 10 / Remaining pages: 5`; booking enabled (`accelHasBooking: true`), e-commerce excluded (`accelHasEcommerce: false`).
+- Switched dynamically to **Digital Transformation**: `Selected pages: 5 (Flexible Architecture) / Unlimited / scoped per brief`; e-commerce and 3D design styles available (`transHasEcommerce: true`, `transHas3DStyle: true`).
+- Switched back to Step 1 and confirmed customer data preservation (`preservedCompany: "Nair Specialist Clinic"`).
+- Verified responsive mobile viewport (`390x844`): zero horizontal overflow (`scrollWidth: 390`, `innerWidth: 390`), `consoleErrorCount: 0`, `exceptionCount: 0`.
 
-## 12. Known Limitations, Remaining Blockers & Founder Actions Required
-
-### Known Limitations
-- Interactive browser QA verified `/pricing` → `/free-demo?package=...`, Step 1 → Step 2 form progression, `/admin/demo-requests` RBAC gate, `/` 3D WebGL homepage, and mobile `390×844` responsiveness against local `next start` + SQLite; full 12-step browser submission against live Vercel Postgres + S3/R2 + Resend should be validated once on the Vercel Preview deployment before merging to `main`.
-- AI-assisted brief enhancement is intentionally disabled by default (`DEMO_BRIEF_AI_ENHANCEMENT=0`) so the deterministic brief generator requires zero paid API keys.
-
-### Founder Actions Required Before Production Merge
-1. Provision PostgreSQL (`DATABASE_URL`) and run both `db/migrations/001_pricing_payment_security.sql` and `db/migrations/002_free_demo_conversion_system.sql`.
-2. Provision a private S3 or Cloudflare R2 bucket and configure `DEMO_S3_ENDPOINT`, `DEMO_S3_BUCKET`, `DEMO_S3_ACCESS_KEY_ID`, `DEMO_S3_SECRET_ACCESS_KEY`, `DEMO_S3_REGION` in Vercel.
-3. Configure `QUOTATION_SIGNING_SECRET`, `COMMERCIAL_AUTH_SECRET`, `COMMERCIAL_USERS_JSON`, `DEMO_TOKEN_SECRET`, and `RESEND_API_KEY` (or `SMTP_*`) + `LEAD_NOTIFICATION_TO=Teranova.infotech@gmail.com` in Vercel.
-4. Test the complete flow (12-step submission → file upload → `/admin/demo-requests` brief generation → attach isolated preview URL → `/demo/review/[token]` feedback & approval → quotation creation) on a Vercel Preview deployment of `feat/personalised-demo-conversion-system`.
-5. Merge via Pull Request only after Preview validation passes and the payment security remediation review is signed off.
-
----
-
-## 13. Rollback Instructions
-
-- **Zero-Downtime Vercel Rollback:** Promote the previous known-good deployment from Vercel Dashboard → Deployments (`Instant Rollback`).
-- **Safe Git Rollback:** Never force-push `main`. Use `git revert <merge-commit-sha>` if ever reverting post-merge.
-- **Instant Feature Fail-Closed Kill Switch:** Clearing `DATABASE_URL` or `DEMO_S3_BUCKET` fails closed cleanly (`503`) without leaking customer records or breaking the public marketing site.
+### Saved Screenshots
+- `docs/screenshots/free-demo/pkg-business-launch-step2.png`
+- `docs/screenshots/free-demo/pkg-business-accelerator-step2.png`
+- `docs/screenshots/free-demo/pkg-digital-transformation-step2.png`
+- `docs/screenshots/free-demo/pkg-digital-transformation-step3.png`
+- `docs/screenshots/free-demo/pkg-mobile-step2.png`
 
 ---
 
-## 14. GitHub Branch, Commit & Final GO / NO-GO Recommendation
+## 7. Git Branch & Deployment Guardrails
 
-- **Feature Branch:** `feat/personalised-demo-conversion-system`
-- **GitHub Branch URL:** `https://github.com/Aries-HealthCare/TeraNova/tree/feat/personalised-demo-conversion-system`
-- **Baseline Commit SHA:** `e49e0cbd6f1dee8f0ddcc51fe49fe24b6c247670` (`fix/pricing-payment-security-hardening`)
-- **Main Branch Status:** Untouched (`42697f8b8ab9fe0a85e23c5eaf0ac6400bee9c2d`).
-- **Latest Feature Commit SHA:** Reported in the final delivery message immediately upon pushing.
-- **Final Recommendation:** **GO** for founder code review and Vercel Preview branch testing; **NO-GO** for live production launch until PostgreSQL (`DATABASE_URL`), private S3/R2 storage (`DEMO_S3_*`), RBAC/token secrets, and Resend/SMTP credentials are provisioned and verified on Preview.
+- **Branch:** `feat/dynamic-package-demo-form` (created from `feat/personalised-demo-conversion-system` commit `951265c59a397a60ea1d402ed13b9d755d1f120f`).
+- **Repository:** `https://github.com/Aries-HealthCare/TeraNova/tree/feat/dynamic-package-demo-form`
+- **No production merge/deploy performed:** Per project protocol, changes remain isolated on `feat/dynamic-package-demo-form` pending founder review.
+
+---
+
+## 8. Remaining Production Environment Blockers (External to Code)
+
+1. **PostgreSQL `DATABASE_URL`** configured in Vercel with migrations `001` and `002` applied.
+2. **Private S3 / Cloudflare R2 object storage** (`DEMO_S3_*`) configured for durable logo/brand asset storage.
+3. **Authentication & signing secrets** set on Vercel (`QUOTATION_SIGNING_SECRET`, `COMMERCIAL_AUTH_SECRET`, `COMMERCIAL_USERS_JSON`, `DEMO_TOKEN_SECRET`).
+4. **Transactional email transport** configured (`RESEND_API_KEY` or `SMTP_*`, with `LEAD_NOTIFICATION_TO=Teranova.infotech@gmail.com`).
