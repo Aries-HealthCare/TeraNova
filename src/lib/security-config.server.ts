@@ -24,7 +24,12 @@ export function getDatabaseConfig(): {
   connectionString?: string;
   sqlitePath?: string;
 } {
-  const pgUrl = readCleanSecret("DATABASE_URL");
+  const pgUrl =
+    readCleanSecret("DATABASE_URL") ||
+    readCleanSecret("POSTGRES_URL") ||
+    readCleanSecret("POSTGRES_PRISMA_URL") ||
+    readCleanSecret("POSTGRES_URL_NON_POOLING") ||
+    readCleanSecret("SUPABASE_POSTGRES_URL");
   if (pgUrl) {
     return { mode: "postgres", connectionString: pgUrl };
   }

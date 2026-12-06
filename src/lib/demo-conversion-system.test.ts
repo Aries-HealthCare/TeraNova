@@ -68,6 +68,10 @@ describe("Free Personalised Homepage Demo & Client Conversion System", () => {
       "teranova-dedicated-demo-token-secret-abcdef0123456789xyz";
     process.env.DEMO_MAX_FREE_REVISIONS = "1";
     delete process.env.DATABASE_URL;
+    delete process.env.POSTGRES_URL;
+    delete process.env.POSTGRES_PRISMA_URL;
+    delete process.env.POSTGRES_URL_NON_POOLING;
+    delete process.env.SUPABASE_POSTGRES_URL;
     delete process.env.RESEND_API_KEY;
     delete process.env.SMTP_HOST;
   });

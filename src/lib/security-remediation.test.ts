@@ -108,6 +108,10 @@ describe("Mandatory Security Testing Matrix (P0 & P1 Hardening)", () => {
     resetRateLimitStore();
     saveEnv([
       "DATABASE_URL",
+      "POSTGRES_URL",
+      "POSTGRES_PRISMA_URL",
+      "POSTGRES_URL_NON_POOLING",
+      "SUPABASE_POSTGRES_URL",
       "SECURITY_DB_SQLITE_PATH",
       "QUOTATION_SIGNING_SECRET",
       "QUOTATION_SIGNING_SECRET_PREVIOUS",
@@ -130,6 +134,10 @@ describe("Mandatory Security Testing Matrix (P0 & P1 Hardening)", () => {
       `teranova-sec-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.sqlite`
     );
     delete process.env.DATABASE_URL;
+    delete process.env.POSTGRES_URL;
+    delete process.env.POSTGRES_PRISMA_URL;
+    delete process.env.POSTGRES_URL_NON_POOLING;
+    delete process.env.SUPABASE_POSTGRES_URL;
     delete process.env.VERCEL;
     process.env.SECURITY_DB_SQLITE_PATH = tempDbPath;
     process.env.QUOTATION_SIGNING_SECRET = TEST_SIGNING_SECRET;
