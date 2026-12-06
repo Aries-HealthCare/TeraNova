@@ -328,10 +328,10 @@ export function HeroSection() {
 
           <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
             <Link
-              href="/audit"
+              href="/free-demo"
               className="btn-teranova-gradient gold-light-sweep group inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold sm:text-[15px]"
             >
-              Start Your Journey
+              Get My Free Personalised Demo
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
 

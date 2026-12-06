@@ -94,8 +94,6 @@ function WebsiteCostEstimatorWidget() {
   }
 
   const formattedLow = formatMoney(estimate.lowAmount);
-  const formattedHigh = formatMoney(estimate.highAmount, { includeCode: true });
-  const scopeSummary = `${pricing.countryName} (${pricing.currencyCode}) · ${siteType.toUpperCase()} · ${pages} pages · 3D: ${threeDTier} · Est. ${formattedLow}–${formattedHigh} (${estimate.recommendedPackage})`;
 
   return (
     <div className="grid gap-8 lg:grid-cols-12">
@@ -271,9 +269,7 @@ function WebsiteCostEstimatorWidget() {
           </p>
 
           <Link
-            href={`/contact?intent=free-homepage-demo&package=${encodeURIComponent(
-              scopeSummary
-            )}&country=${encodeURIComponent(pricing.countryName)}`}
+            href="/free-demo?package=business-accelerator"
             onClick={() =>
               trackAnalyticsEvent("tool_completed", {
                 tool_slug: "website-cost-estimator",

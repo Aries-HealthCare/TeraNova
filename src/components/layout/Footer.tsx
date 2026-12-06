@@ -265,6 +265,14 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/free-demo"
+                  className="text-sm font-semibold text-[#FFD36A] transition-colors hover:text-white"
+                >
+                  Free Personalised Demo
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/audit"
                   className="text-sm text-[#A4AEC4] transition-colors hover:text-[#F5F7FF]"
                 >

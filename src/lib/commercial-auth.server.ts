@@ -17,12 +17,19 @@ export type CommercialPermission =
   | "quotation:extend_90d"
   | "quotation:revoke"
   | "quotation:cancel"
-  | "audit:read";
+  | "audit:read"
+  | "demo:read"
+  | "demo:manage"
+  | "demo:qualify"
+  | "demo:attach_preview"
+  | "demo:convert_quote";
 
 const ROLE_PERMISSIONS: Record<CommercialRole, Set<CommercialPermission>> = {
   sales_ops: new Set<CommercialPermission>([
     "quotation:create_draft",
     "quotation:discount_5",
+    "demo:read",
+    "demo:manage",
   ]),
   commercial_manager: new Set<CommercialPermission>([
     "quotation:create_draft",
@@ -32,6 +39,11 @@ const ROLE_PERMISSIONS: Record<CommercialRole, Set<CommercialPermission>> = {
     "quotation:issue",
     "quotation:alt_settlement",
     "quotation:extend_30d",
+    "demo:read",
+    "demo:manage",
+    "demo:qualify",
+    "demo:attach_preview",
+    "demo:convert_quote",
   ]),
   founder: new Set<CommercialPermission>([
     "quotation:create_draft",
@@ -47,6 +59,11 @@ const ROLE_PERMISSIONS: Record<CommercialRole, Set<CommercialPermission>> = {
     "quotation:revoke",
     "quotation:cancel",
     "audit:read",
+    "demo:read",
+    "demo:manage",
+    "demo:qualify",
+    "demo:attach_preview",
+    "demo:convert_quote",
   ]),
 };
 

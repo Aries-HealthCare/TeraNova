@@ -512,9 +512,7 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
 
                 <div className="mt-6 flex flex-col gap-2">
                   <Link
-                    href={`/contact?intent=free-homepage-demo&package=${encodeURIComponent(
-                      `${tier.name} (${tier.formattedPrice})`
-                    )}&country=${encodeURIComponent(market.name)}`}
+                    href={`/free-demo?package=${encodeURIComponent(tier.id)}`}
                     className="btn-teranova-gradient inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-center text-xs font-semibold"
                   >
                     {tier.ctaLabel}

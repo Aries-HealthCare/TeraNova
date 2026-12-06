@@ -152,12 +152,10 @@ export default async function IndustryDetailPage({ params }: IndustryPageProps) 
 
             <div className="mt-7 flex flex-wrap gap-3.5">
               <Link
-                href={`/contact?package=${encodeURIComponent(
-                  `${industry.name} Website Solution`
-                )}`}
+                href="/free-demo"
                 className="btn-teranova-gradient gold-light-sweep inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
               >
-                Discuss Your {industry.shortName} Project
+                Get Free {industry.shortName} Homepage Demo
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
               <Link

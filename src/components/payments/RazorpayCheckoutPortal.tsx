@@ -921,9 +921,7 @@ export function RazorpayCheckoutPortal() {
                 )}
 
                 <Link
-                  href={`/contact?intent=free-homepage-demo&country=${encodeURIComponent(
-                    pricing.countryName
-                  )}`}
+                  href="/free-demo"
                   className="btn-teranova-gradient mt-6 flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-center text-sm font-semibold"
                 >
                   Get Your Free Personalised Homepage Demo

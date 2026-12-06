@@ -447,9 +447,7 @@ export function RoiCalculatorSection() {
                 </div>
 
                 <Link
-                  href={`/contact?intent=free-homepage-demo&country=${encodeURIComponent(
-                    pricing.countryName
-                  )}`}
+                  href="/free-demo"
                   className="btn-teranova-gradient flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-all hover:brightness-110"
                 >
                   Get Your Free Personalised Homepage Demo

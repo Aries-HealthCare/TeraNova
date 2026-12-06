@@ -49,6 +49,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/free-demo`,
+      lastModified: CONTENT_DATES.core,
+      changeFrequency: "weekly",
+      priority: 0.94,
+    },
+    {
       url: `${baseUrl}/pay`,
       lastModified: CONTENT_DATES.core,
       changeFrequency: "monthly",

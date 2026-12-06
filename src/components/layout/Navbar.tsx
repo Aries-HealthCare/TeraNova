@@ -575,11 +575,11 @@ export function Navbar() {
               </button>
 
               <Link
-                href="/audit"
-                aria-current={pathname === "/audit" ? "page" : undefined}
+                href="/free-demo"
+                aria-current={pathname === "/free-demo" ? "page" : undefined}
                 className="btn-teranova-gradient hidden items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-semibold sm:inline-flex"
               >
-                Get Free Audit
+                Get Free Demo
                 <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
               </Link>
 
@@ -785,11 +785,11 @@ export function Navbar() {
                 <div className="mt-3 space-y-3 border-t border-[#D4AF37]/25 pt-4">
                   <CountrySelector variant="mobile" />
                   <Link
-                    href="/audit"
+                    href="/free-demo"
                     onClick={() => setMobileOpen(false)}
                     className="btn-teranova-gradient flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold"
                   >
-                    Get Free Audit
+                    Get My Free Personalised Demo
                     <ArrowRight aria-hidden="true" className="h-4 w-4" />
                   </Link>
                 </div>

@@ -155,9 +155,7 @@ export function PricingSection() {
                   {/* Free Personalised Homepage Demo CTA (Zero Upfront Payment) */}
                   <div className="mt-8 space-y-2.5 pt-2">
                     <Link
-                      href={`/contact?intent=free-homepage-demo&package=${encodeURIComponent(
-                        `${tier.name} (${tier.formattedPrice})`
-                      )}&country=${encodeURIComponent(pricing.countryName)}`}
+                      href={`/free-demo?package=${encodeURIComponent(tier.id)}`}
                       data-testid={`pricing-demo-cta-${tier.id}`}
                       className={cn(
                         "flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-center text-sm font-semibold transition-all duration-200",

@@ -111,16 +111,28 @@ export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isSensitivePath =
     pathname.startsWith("/pay") ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/demo") ||
     pathname.startsWith("/api/quotations") ||
     pathname.startsWith("/api/payments") ||
     pathname.startsWith("/api/commercial") ||
-    pathname.startsWith("/api/pricing");
+    pathname.startsWith("/api/pricing") ||
+    pathname.startsWith("/api/demo-requests") ||
+    pathname.startsWith("/api/demo") ||
+    pathname.startsWith("/api/admin");
 
   if (isSensitivePath || hasValidManualCookie) {
     response.headers.set("Cache-Control", "private, no-store, max-age=0");
   }
 
-  if (pathname.startsWith("/pay") || pathname.startsWith("/api/quotations")) {
+  if (
+    pathname.startsWith("/pay") ||
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/demo") ||
+    pathname.startsWith("/api/quotations") ||
+    pathname.startsWith("/api/demo") ||
+    pathname.startsWith("/api/admin")
+  ) {
     response.headers.set("Referrer-Policy", "no-referrer");
   }
 

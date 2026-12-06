@@ -111,9 +111,7 @@ export function PricingHeroStage() {
             <ArrowUpRight className="h-4 w-4" />
           </a>
           <Link
-            href={`/contact?intent=free-homepage-demo&country=${encodeURIComponent(
-              pricing.countryName
-            )}`}
+            href="/free-demo"
             className="btn-gold-glass inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-medium"
           >
             Get Your Free Personalised Homepage Demo

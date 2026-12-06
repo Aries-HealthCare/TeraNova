@@ -30,7 +30,17 @@ export type AnalyticsEventName =
   | "whatsapp_click"
   | "email_click"
   | "tool_completed"
-  | "quote_requested";
+  | "quote_requested"
+  | "free_demo_cta_clicked"
+  | "package_selected"
+  | "discovery_form_started"
+  | "step_completed"
+  | "form_abandoned"
+  | "draft_resumed"
+  | "demo_request_submitted"
+  | "demo_viewed"
+  | "feedback_submitted"
+  | "demo_approved";
 
 declare global {
   interface Window {
