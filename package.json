@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "pricing:simulate": "node scripts/pricing/simulate-countries.mjs",
     "seo:audit": "node scripts/seo/validate-seo.mjs --mode=audit",
     "seo:validate": "node scripts/seo/validate-seo.mjs --mode=validate",
     "seo:links": "node scripts/seo/validate-seo.mjs --mode=links",

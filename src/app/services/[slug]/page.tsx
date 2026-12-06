@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowUpRight, CheckCircle2, Code2, Sparkles } from "lucide-r
 import { getServiceBySlug, servicesData } from "@/data/services";
 import { getPortfolioBySlug } from "@/data/portfolio";
 import { siteConfig } from "@/config/site";
+import { resolveServerPricingContext } from "@/lib/geo-pricing.server";
+import { formatRegionalMoney } from "@/lib/quotation";
 import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
@@ -49,12 +51,20 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
     .map((s) => getPortfolioBySlug(s))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
+  const serverPricing = await resolveServerPricingContext();
+  const regionalLaunch = formatRegionalMoney(
+    serverPricing.pricing.packages.businessLaunch,
+    serverPricing.pricing,
+    { includeCode: true }
+  );
+
   const serviceJsonLd = buildServiceJsonLd({
     name: service.title,
     description: service.heroDescription,
     path: `/services/${service.slug}`,
     serviceTypes: service.deliverables,
-    startingPriceUsd: 999,
+    startingPrice: serverPricing.pricing.packages.businessLaunch,
+    priceCurrency: serverPricing.pricing.currencyCode,
   });
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -106,21 +116,23 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
 
           <div className="mt-8 flex flex-wrap gap-3.5">
             <Link
-              href={`/contact?service=${encodeURIComponent(service.title)}`}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#3478F6] via-[#5E65FA] to-[#7957FF] px-6 py-3.5 text-sm font-semibold text-[#F5F7FF] hover:brightness-110"
+              href={`/contact?intent=free-homepage-demo&service=${encodeURIComponent(
+                service.title
+              )}&country=${encodeURIComponent(serverPricing.pricing.countryName)}`}
+              className="btn-teranova-gradient inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold"
             >
-              Request a Written Scope &amp; Quote
+              Get Your Free Personalised Homepage Demo
               <ArrowUpRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/audit"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#F5F7FF]/16 bg-[#0B1224] px-5 py-3.5 text-sm font-medium text-[#F5F7FF] hover:border-[#00D9FF]/45"
+              href="/pricing"
+              className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#081326] px-5 py-3.5 text-sm font-medium text-[#FFF1C6] hover:border-[#FFD36A]"
             >
-              Get Free Website Audit
+              View {serverPricing.pricing.shortName} Pricing (From {regionalLaunch})
             </Link>
             <Link
               href="/tools/website-cost-estimator"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#D4AF37]/35 bg-[#081326] px-5 py-3.5 text-sm font-medium text-[#FFF1C6] hover:border-[#FFD36A]"
+              className="inline-flex items-center gap-2 rounded-full border border-[#F5F7FF]/16 bg-[#0B1224] px-5 py-3.5 text-sm font-medium text-[#F5F7FF] hover:border-[#00D9FF]/45"
             >
               Estimate Project Cost
             </Link>

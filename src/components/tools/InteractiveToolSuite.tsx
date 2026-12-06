@@ -4,76 +4,88 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Calculator, CheckCircle2, ClipboardCheck, RotateCcw, Sparkles } from "lucide-react";
 import type { ToolSlug } from "@/data/tools";
+import { usePricing } from "@/components/pricing/PricingProvider";
 import { trackAnalyticsEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
-const CURRENCY_REF: Record<string, { symbol: string; approxRate: number; label: string }> = {
-  USD: { symbol: "$", approxRate: 1, label: "USD (Billing Currency)" },
-  GBP: { symbol: "£", approxRate: 0.79, label: "GBP (Indicative FX)" },
-  CAD: { symbol: "CA$", approxRate: 1.38, label: "CAD (Indicative FX)" },
-  AUD: { symbol: "A$", approxRate: 1.53, label: "AUD (Indicative FX)" },
-  EUR: { symbol: "€", approxRate: 0.92, label: "EUR (Indicative FX)" },
-  AED: { symbol: "AED ", approxRate: 3.67, label: "AED (Indicative FX)" },
-};
+type EstimatorModuleKey =
+  | "technicalSeoAddon"
+  | "crmAttributionAddon"
+  | "bookingFlowAddon"
+  | "aiLeadTriageAddon"
+  | "headlessCmsAddon"
+  | "multilingualHreflangAddon";
 
-const ESTIMATOR_MODULES = [
-  { id: "seo", label: "Technical SEO & Schema Setup", usd: 350 },
-  { id: "crm", label: "CRM Webhook & Lead Attribution", usd: 450 },
-  { id: "booking", label: "Interactive Booking / Quoting Flow", usd: 600 },
-  { id: "ai", label: "AI Lead Triage & Auto-Briefing", usd: 950 },
-  { id: "cms", label: "Headless CMS / Editorial Hub", usd: 750 },
-  { id: "multilingual", label: "Multi-Region / Hreflang Architecture", usd: 550 },
+const ESTIMATOR_MODULES: Array<{
+  id: string;
+  label: string;
+  pricingKey: EstimatorModuleKey;
+}> = [
+  { id: "seo", label: "Technical SEO & Schema Setup", pricingKey: "technicalSeoAddon" },
+  { id: "crm", label: "CRM Webhook & Lead Attribution", pricingKey: "crmAttributionAddon" },
+  { id: "booking", label: "Interactive Booking / Quoting Flow", pricingKey: "bookingFlowAddon" },
+  { id: "ai", label: "AI Lead Triage & Auto-Briefing", pricingKey: "aiLeadTriageAddon" },
+  { id: "cms", label: "Headless CMS / Editorial Hub", pricingKey: "headlessCmsAddon" },
+  { id: "multilingual", label: "Multi-Region / Hreflang Architecture", pricingKey: "multilingualHreflangAddon" },
 ];
 
 function WebsiteCostEstimatorWidget() {
+  const { pricing, formatMoney } = usePricing();
   const [siteType, setSiteType] = useState<"business" | "redesign" | "3d" | "ecommerce" | "saas">("business");
   const [pages, setPages] = useState(8);
   const [threeDTier, setThreeDTier] = useState<"none" | "hero" | "full">("none");
   const [modules, setModules] = useState<string[]>(["seo", "crm"]);
-  const [displayCurrency, setDisplayCurrency] = useState<string>("USD");
 
   const estimate = useMemo(() => {
+    const { packages, additionalServices, roiDefaults } = pricing;
     const baseByType: Record<typeof siteType, number> = {
-      business: 999,
-      redesign: 1499,
-      "3d": 3499,
-      ecommerce: 2999,
-      saas: 4999,
+      business: packages.businessLaunch,
+      redesign: additionalServices.redesignBase,
+      "3d": additionalServices.threeDSiteBase,
+      ecommerce: additionalServices.ecommerceBase,
+      saas: packages.digitalTransformation,
     };
 
-    const extraPages = Math.max(0, pages - 5) * 160;
+    const extraPages = Math.max(0, pages - 5) * additionalServices.extraPageRate;
     const threeDAddon =
       siteType === "3d"
         ? threeDTier === "full"
-          ? 2200
-          : 800
+          ? additionalServices.full3dWorldAddon
+          : Math.round(additionalServices.interactive3dHeroAddon * 0.6)
         : threeDTier === "hero"
-          ? 1400
+          ? additionalServices.interactive3dHeroAddon
           : threeDTier === "full"
-            ? 2800
+            ? additionalServices.full3dWorldAddon
             : 0;
     const modulesSum = ESTIMATOR_MODULES.filter((m) => modules.includes(m.id)).reduce(
-      (acc, m) => acc + m.usd,
+      (acc, m) => acc + additionalServices[m.pricingKey],
       0
     );
 
-    const lowUsd = Math.round((baseByType[siteType] + extraPages + threeDAddon + modulesSum) / 50) * 50;
-    const highUsd = Math.round((lowUsd * 1.25) / 50) * 50;
+    const roundStep = Math.max(10, roiDefaults.stepMaintenance * 2);
+    const rawLow = baseByType[siteType] + extraPages + threeDAddon + modulesSum;
+    const lowAmount = Math.round(rawLow / roundStep) * roundStep;
+    const highAmount = Math.round((lowAmount * 1.25) / roundStep) * roundStep;
+
+    const launchThreshold = packages.businessAccelerator * 0.85;
+    const accelThreshold = packages.digitalTransformation * 0.88;
 
     const recommendedPackage =
-      lowUsd < 2100
-        ? "Business Launch ($999+ USD)"
-        : lowUsd < 4400
-          ? "Business Accelerator ($2,499+ USD)"
-          : "Digital Transformation ($4,999+ USD)";
+      lowAmount < launchThreshold
+        ? `Business Launch (${formatMoney(packages.businessLaunch, { includeCode: true })})`
+        : lowAmount < accelThreshold
+          ? `Business Accelerator (${formatMoney(packages.businessAccelerator, { includeCode: true })})`
+          : `Digital Transformation (${formatMoney(packages.digitalTransformation, { includeCode: true })}+)`;
 
     const weeks =
-      lowUsd < 2100 ? "2 – 3 weeks" : lowUsd < 4400 ? "3 – 5 weeks" : "5 – 8 weeks";
+      lowAmount < launchThreshold
+        ? "2 – 3 weeks"
+        : lowAmount < accelThreshold
+          ? "3 – 5 weeks"
+          : "5 – 8 weeks";
 
-    return { lowUsd, highUsd, recommendedPackage, weeks };
-  }, [siteType, pages, threeDTier, modules]);
-
-  const fx = CURRENCY_REF[displayCurrency] ?? CURRENCY_REF.USD;
+    return { lowAmount, highAmount, recommendedPackage, weeks };
+  }, [siteType, pages, threeDTier, modules, pricing, formatMoney]);
 
   function toggleModule(id: string) {
     setModules((prev) =>
@@ -81,7 +93,9 @@ function WebsiteCostEstimatorWidget() {
     );
   }
 
-  const scopeSummary = `${siteType.toUpperCase()} · ${pages} pages · 3D: ${threeDTier} · Est. $${estimate.lowUsd.toLocaleString()}–$${estimate.highUsd.toLocaleString()} USD (${estimate.recommendedPackage})`;
+  const formattedLow = formatMoney(estimate.lowAmount);
+  const formattedHigh = formatMoney(estimate.highAmount, { includeCode: true });
+  const scopeSummary = `${pricing.countryName} (${pricing.currencyCode}) · ${siteType.toUpperCase()} · ${pages} pages · 3D: ${threeDTier} · Est. ${formattedLow}–${formattedHigh} (${estimate.recommendedPackage})`;
 
   return (
     <div className="grid gap-8 lg:grid-cols-12">
@@ -201,7 +215,7 @@ function WebsiteCostEstimatorWidget() {
                 >
                   <span className="font-medium">{mod.label}</span>
                   <span className="font-mono text-[10px] text-[#00D9FF]">
-                    +${mod.usd}
+                    +{formatMoney(pricing.additionalServices[mod.pricingKey])}
                   </span>
                 </button>
               );
@@ -216,36 +230,23 @@ function WebsiteCostEstimatorWidget() {
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.18em] text-[#FFD36A] uppercase">
               <Calculator className="h-3.5 w-3.5" />
-              Transparent Scope Estimate
+              {pricing.shortName} Scope Estimate
             </span>
-            <select
-              aria-label="Reference currency display"
-              value={displayCurrency}
-              onChange={(e) => setDisplayCurrency(e.target.value)}
-              className="rounded-lg border border-[#F5F7FF]/20 bg-[#050814] px-2 py-1 font-mono text-[10px] text-white"
-            >
-              {Object.keys(CURRENCY_REF).map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+            <span className="rounded-lg border border-[#D4AF37]/35 bg-[#050814] px-2.5 py-1 font-mono text-[10px] text-[#FFF1C6]">
+              {pricing.flag} {pricing.currencyCode}
+            </span>
           </div>
 
           <div className="mt-5 font-display text-3xl font-bold text-white sm:text-4xl">
-            ${estimate.lowUsd.toLocaleString()} – ${estimate.highUsd.toLocaleString()}{" "}
-            <span className="text-lg font-medium text-[#00D9FF]">USD</span>
+            {formattedLow} – {formatMoney(estimate.highAmount)}{" "}
+            <span className="text-lg font-medium text-[#00D9FF]">
+              {pricing.currencyCode}
+            </span>
           </div>
 
-          {displayCurrency !== "USD" && (
-            <div className="mt-1.5 font-mono text-xs text-[#FFD36A]">
-              Approx. {fx.symbol}
-              {Math.round(estimate.lowUsd * fx.approxRate).toLocaleString()} –{" "}
-              {fx.symbol}
-              {Math.round(estimate.highUsd * fx.approxRate).toLocaleString()}{" "}
-              ({fx.label}; invoices are settled in USD)
-            </div>
-          )}
+          <div className="mt-1.5 font-mono text-[11px] text-[#FFD36A]">
+            {pricing.taxDisplay.shortLabel}
+          </div>
 
           <div className="mt-5 space-y-2.5 border-y border-[#D4AF37]/20 py-4 text-xs">
             <div className="flex justify-between">
@@ -270,16 +271,20 @@ function WebsiteCostEstimatorWidget() {
           </p>
 
           <Link
-            href={`/contact?package=${encodeURIComponent(scopeSummary)}`}
+            href={`/contact?intent=free-homepage-demo&package=${encodeURIComponent(
+              scopeSummary
+            )}&country=${encodeURIComponent(pricing.countryName)}`}
             onClick={() =>
               trackAnalyticsEvent("tool_completed", {
                 tool_slug: "website-cost-estimator",
-                estimate_low_usd: estimate.lowUsd,
+                estimate_low_amount: estimate.lowAmount,
+                currency: pricing.currencyCode,
+                country: pricing.isoCode,
               })
             }
             className="btn-teranova-gradient mt-5 flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-xs font-semibold sm:text-sm"
           >
-            Request Fixed Written Quote With This Scope
+            Get Your Free Personalised Homepage Demo
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

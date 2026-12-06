@@ -47,6 +47,7 @@ export async function POST(request: Request) {
     razorpay_payment_id,
     razorpay_signature,
     planId,
+    countryCode,
     currency,
     amountMajor,
     customerName,
@@ -74,7 +75,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const catalogItem = getRazorpayCatalogItem(planId);
+  const catalogItem = getRazorpayCatalogItem(planId, countryCode);
   const verifiedAt = new Date().toISOString();
 
   // Best-effort internal notification via configured email/webhook channel (never blocks verified payment response)
@@ -82,6 +83,7 @@ export async function POST(request: Request) {
     conversionType: "razorpay_payment_verified",
     razorpayOrderId: razorpay_order_id,
     razorpayPaymentId: razorpay_payment_id,
+    countryCode,
     planLabel: catalogItem?.label ?? planId,
     amountPaid: `${currency} ${amountMajor}`,
     customerName,

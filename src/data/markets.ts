@@ -165,7 +165,7 @@ export const globalMarkets: GlobalMarket[] = [
     overlapWindow:
       "Full UK morning and early afternoon overlap (08:30 – 15:30 GMT/BST) for same-day written updates",
     currencyHint:
-      "Fixed USD billing ($999 / $2,499 / $4,999+ USD — approx. £780–£3,950 GBP depending on FX) with transparent milestone schedules",
+      "UK GBP packages (£799 / £1,799 / £3,999+ GBP) with transparent milestone schedules and zero upfront payment for concept review",
     keyCities: [
       "London",
       "Manchester",
@@ -192,7 +192,7 @@ export const globalMarkets: GlobalMarket[] = [
     seoTitle:
       "Bespoke Website Development, 3D Web & AI Automation for UK Businesses",
     seoDescription:
-      "Remote-first Next.js website development, cinematic 3D web experiences, full-stack software and AI automation for United Kingdom organisations. Transparent fixed USD pricing from $999.",
+      "Remote-first Next.js website development, cinematic 3D web experiences, full-stack software and AI automation for United Kingdom organisations. UK regional GBP packages from £799.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am reaching out from the UK regarding a bespoke website, 3D experience or AI automation project. Can we review scope and pricing?",
     topServices: [
@@ -251,7 +251,7 @@ export const globalMarkets: GlobalMarket[] = [
     overlapWindow:
       "Toronto, Ottawa & Montreal morning overlap plus structured daily async milestones for Vancouver, Calgary & Edmonton",
     currencyHint:
-      "Transparent USD fixed-scope billing ($999 / $2,499 / $4,999+ USD) with itemized deliverables and no surprise retainers",
+      "Canadian CAD fixed-scope packages (CA$1,399 / CA$3,299 / CA$6,999+ CAD) with itemized deliverables and no surprise retainers",
     keyCities: [
       "Toronto",
       "Vancouver",
@@ -314,7 +314,7 @@ export const globalMarkets: GlobalMarket[] = [
       {
         question: "How are projects billed for Canadian companies?",
         answer:
-          "All standard packages and custom scopes are clearly quoted and invoiced in USD with international bank/card options and milestone-based sign-off.",
+          "All Canadian packages and custom scopes are clearly quoted in CAD (CA$1,399 Business Launch, CA$3,299 Business Accelerator, CA$6,999+ Digital Transformation) with transparent settlement options and milestone sign-off.",
       },
     ],
   },
@@ -336,7 +336,7 @@ export const globalMarkets: GlobalMarket[] = [
     overlapWindow:
       "4.5 to 5.5 hours of direct daytime overlap daily across Sydney, Melbourne, Brisbane, Adelaide and Perth",
     currencyHint:
-      "Fixed USD scopes ($999 / $2,499 / $4,999+ USD) delivering senior engineering craft at a fraction of local agency retainers",
+      "Australian AUD fixed scopes (A$1,499 / A$3,499 / A$7,499+ AUD) delivering senior engineering craft without bloated local agency retainers",
     keyCities: [
       "Sydney",
       "Melbourne",
@@ -361,7 +361,7 @@ export const globalMarkets: GlobalMarket[] = [
     seoTitle:
       "Website Development, 3D Websites & AI Automation for Australian Businesses",
     seoDescription:
-      "Remote-first Next.js websites, interactive 3D web experiences, full-stack software and AI automation engineered for businesses in Sydney, Melbourne, Brisbane and Perth. Fixed USD pricing from $999.",
+      "Remote-first Next.js websites, interactive 3D web experiences, full-stack software and AI automation engineered for businesses in Sydney, Melbourne, Brisbane and Perth. Australian AUD packages from A$1,499.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am reaching out from Australia regarding a website, 3D web experience or AI automation build.",
     topServices: [
@@ -397,7 +397,7 @@ export const globalMarkets: GlobalMarket[] = [
       {
         question: "What currency are quotes issued in?",
         answer:
-          "Quotes and invoices are issued transparently in USD ($999 Business Launch, $2,499 Business Accelerator, $4,999+ Digital Transformation) with clear scope milestones agreed in writing upfront.",
+          "Quotes are issued transparently in Australian Dollars (A$1,499 Business Launch, A$3,499 Business Accelerator, A$7,499+ Digital Transformation) with clear scope milestones agreed in writing upfront.",
       },
     ],
   },
@@ -419,7 +419,7 @@ export const globalMarkets: GlobalMarket[] = [
     overlapWindow:
       "Nearly full workday overlap with Dubai, Abu Dhabi & Sharjah (only 1.5 hours difference)",
     currencyHint:
-      "Transparent fixed USD billing ($999 / $2,499 / $4,999+ USD; USD-pegged AED predictability)",
+      "UAE AED fixed-scope packages (AED 3,499 / AED 8,999 / AED 17,999+ AED, excl. 5% VAT)",
     keyCities: ["Dubai", "Abu Dhabi", "Sharjah"],
     complianceNote:
       "UAE PDPL-conscious data handling, WhatsApp-first executive lead flows, RTL-ready architecture for optional Arabic expansion and fast Middle East CDN delivery.",
@@ -495,7 +495,7 @@ export const globalMarkets: GlobalMarket[] = [
     overlapWindow:
       "Strong same-day business overlap with Singapore (only 2.5 hours difference)",
     currencyHint:
-      "Fixed USD pricing ($999 / $2,499 / $4,999+ USD) tailored for APAC SaaS, fintech and advisory teams",
+      "Singapore SGD packages (S$1,499 / S$3,499 / S$6,999+ SGD) tailored for APAC SaaS, clinics, and advisory teams",
     keyCities: ["Singapore CBD", "Marina Bay", "One-North", "Jurong East"],
     complianceNote:
       "PDPA-conscious data minimization, strict TypeScript/CSP security headers and low-latency Singapore edge rendering.",
@@ -513,7 +513,7 @@ export const globalMarkets: GlobalMarket[] = [
     seoTitle:
       "Next.js Website Development, 3D Web & AI Automation Services for Singapore",
     seoDescription:
-      "Remote-first Next.js web engineering, interactive 3D product showcases, full-stack SaaS portals and AI workflow automation for Singapore businesses. Transparent fixed USD pricing.",
+      "Remote-first Next.js web engineering, interactive 3D product showcases, full-stack SaaS portals and AI workflow automation for Singapore businesses. Regional SGD packages from S$1,499.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am contacting you from Singapore regarding a website, SaaS product or AI automation build.",
     topServices: [
@@ -571,7 +571,7 @@ export const globalMarkets: GlobalMarket[] = [
     overlapWindow:
       "Daily daytime overlap across Auckland, Wellington and Christchurch with reliable written staging handoffs",
     currencyHint:
-      "Transparent fixed USD packages ($999 / $2,499 / $4,999+ USD) with clear milestone invoicing",
+      "New Zealand NZD packages (NZ$1,599 / NZ$3,799 / NZ$7,999+ NZD) with clear written milestone quotations",
     keyCities: ["Auckland", "Wellington", "Christchurch"],
     complianceNote:
       "NZ Privacy Act 2020 aligned lead capture, clean accessibility standards and low-latency Australasian edge delivery.",
@@ -647,7 +647,7 @@ export const globalMarkets: GlobalMarket[] = [
     overlapWindow:
       "Full Dublin & Cork morning and early afternoon overlap (08:30 – 15:30 local time)",
     currencyHint:
-      "Fixed USD pricing ($999 / $2,499 / $4,999+ USD) with clear written scopes and international invoicing",
+      "Irish EUR packages (€999 / €2,499 / €4,999+ EUR, excl. VAT) with clear written scopes and international invoicing",
     keyCities: ["Dublin", "Cork"],
     complianceNote:
       "EU GDPR consent-first analytics and enquiry forms, WCAG 2.1 AA accessibility practices and fast Dublin/EU edge CDN routing.",
@@ -665,7 +665,7 @@ export const globalMarkets: GlobalMarket[] = [
     seoTitle:
       "Website Development, 3D Web & AI Automation Agency Serving Ireland",
     seoDescription:
-      "Remote-first Next.js websites, interactive 3D WebGL experiences, SaaS web apps and AI automation for businesses in Dublin, Cork and across Ireland. Fixed USD scopes from $999.",
+      "Remote-first Next.js websites, interactive 3D WebGL experiences, SaaS web apps and AI automation for businesses in Dublin, Cork and across Ireland. Irish EUR packages from €999.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am contacting you from Ireland regarding a website, Next.js build or AI automation project.",
     topServices: [
@@ -723,7 +723,7 @@ export const globalMarkets: GlobalMarket[] = [
     overlapWindow:
       "Direct morning and afternoon overlap with Zurich, Geneva and Basel (09:30 – 16:30 CET/CEST)",
     currencyHint:
-      "Transparent fixed USD packages ($999 / $2,499 / $4,999+ USD) offering exceptional value alongside Swiss-grade precision",
+      "Swiss CHF packages (CHF 1,299 / CHF 2,999 / CHF 6,499+ CHF) offering precision engineering calibrated to Switzerland",
     keyCities: ["Zurich", "Geneva", "Basel"],
     complianceNote:
       "Swiss FADP & EU GDPR-aligned privacy architecture, strict security headers, multilingual-ready routing (EN/DE/FR/IT when translated) and European edge CDN speed.",
@@ -741,7 +741,7 @@ export const globalMarkets: GlobalMarket[] = [
     seoTitle:
       "Bespoke Website Development, 3D Web & AI Engineering for Switzerland",
     seoDescription:
-      "Remote-first Next.js engineering, interactive 3D web showcases, custom software and AI automation for international businesses in Zurich, Geneva and Basel. Fixed USD scopes from $999.",
+      "Remote-first Next.js engineering, interactive 3D web showcases, custom software and AI automation for international businesses in Zurich, Geneva and Basel. Swiss CHF scopes from CHF 1,299.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am reaching out from Switzerland regarding a bespoke website, 3D product experience or AI automation scope.",
     topServices: [
@@ -799,7 +799,7 @@ export const globalMarkets: GlobalMarket[] = [
     overlapWindow:
       "Direct daytime overlap with Amsterdam, Rotterdam and Utrecht (09:30 – 16:30 CET/CEST)",
     currencyHint:
-      "Fixed USD pricing ($999 / $2,499 / $4,999+ USD) with transparent scope documents and milestone sign-off",
+      "German EUR packages (€999 / €2,499 / €4,999+ EUR netto) with transparent scope documents and milestone sign-off",
     keyCities: ["Amsterdam", "Rotterdam", "Utrecht"],
     complianceNote:
       "EU GDPR consent controls, WCAG 2.1 AA / European Accessibility Act awareness and ultra-fast Amsterdam edge CDN routing.",
@@ -875,7 +875,7 @@ export const globalMarkets: GlobalMarket[] = [
     overlapWindow:
       "Direct business-day overlap with Berlin, Munich, Hamburg and Frankfurt (09:30 – 16:30 CET/CEST)",
     currencyHint:
-      "Fixed USD project scopes ($999 / $2,499 / $4,999+ USD) with clear milestone documentation and full IP handover",
+      "Dutch EUR packages (€1,099 / €2,499 / €5,499+ EUR excl. BTW) with clear milestone documentation and full IP handover",
     keyCities: ["Berlin", "Munich", "Hamburg", "Frankfurt"],
     complianceNote:
       "Strict EU GDPR / DSGVO consent-first analytics, self-hosted fonts (zero Google Fonts external requests), Impressum/Datenschutz page readiness and EU edge hosting.",
@@ -951,7 +951,7 @@ export const globalMarkets: GlobalMarket[] = [
     overlapWindow:
       "Strong workday overlap with Riyadh, Jeddah and Dammam (only 2.5 hours difference)",
     currencyHint:
-      "Fixed USD pricing ($999 / $2,499 / $4,999+ USD; USD-pegged SAR predictability) with clear written milestones",
+      "Saudi SAR packages (SAR 3,999 / SAR 9,499 / SAR 19,999+ SAR, excl. 15% VAT) with clear written milestones",
     keyCities: ["Riyadh", "Jeddah", "Dammam"],
     complianceNote:
       "Saudi PDPL-conscious data handling, WhatsApp-ready executive lead capture, RTL-capable architecture for Arabic localization and fast Middle East edge routing.",
@@ -969,7 +969,7 @@ export const globalMarkets: GlobalMarket[] = [
     seoTitle:
       "3D Website Development, Next.js Engineering & AI Automation for Saudi Arabia",
     seoDescription:
-      "Remote-first cinematic 3D websites, bespoke Next.js corporate platforms, custom software and AI automation for businesses in Riyadh, Jeddah and Dammam. Fixed USD scopes from $999.",
+      "Remote-first cinematic 3D websites, bespoke Next.js corporate platforms, custom software and AI automation for businesses in Riyadh, Jeddah and Dammam. Saudi SAR scopes from SAR 3,999.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am contacting you from Saudi Arabia regarding a flagship website, 3D showcase or AI automation system.",
     topServices: [
@@ -1027,7 +1027,7 @@ export const globalMarkets: GlobalMarket[] = [
     overlapWindow:
       "Direct IST business hours (09:30 – 20:00 IST) with immediate written & WhatsApp access",
     currencyHint:
-      "International-grade engineering craft for export-focused Indian SaaS, D2C and B2B brands",
+      "Indian INR packages (₹49,999 / ₹1,19,999 / ₹2,49,999+ INR + 18% GST) for premium domestic & export-focused Indian brands",
     keyCities: [
       "Mumbai",
       "Bengaluru",

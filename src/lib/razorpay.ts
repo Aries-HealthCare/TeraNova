@@ -1,114 +1,64 @@
 import crypto from "crypto";
 import { z } from "zod";
+import { getCountryPricingByIso } from "@/config/pricing-engine";
+import { verifyQuotationToken } from "@/lib/quotation.server";
+import {
+  buildCountryPaymentCatalog,
+  getRazorpayCatalogItem,
+  RAZORPAY_CATALOG,
+  type PaymentCurrency,
+  type PaymentPlanId,
+  type RazorpayCatalogItem,
+} from "@/lib/payment-catalog";
 
-export type PaymentCurrency = "USD" | "INR";
-
-export interface RazorpayCatalogItem {
-  id: string;
-  label: string;
-  category: "Project Deposit (50%)" | "Full Package" | "Monthly Care Plan" | "Custom Milestone / Invoice";
-  description: string;
-  amountUsd: number | null; // null = custom invoice amount
-  amountInr: number | null;
-  badge?: string;
-}
+export {
+  buildCountryPaymentCatalog,
+  getRazorpayCatalogItem,
+  RAZORPAY_CATALOG,
+  type PaymentCurrency,
+  type PaymentPlanId,
+  type RazorpayCatalogItem,
+};
 
 /**
- * Authoritative server-side payment catalog.
- * Fixed catalog items enforce amounts strictly on the server so clients cannot tamper with totals.
+ * Returns the exact currencies enabled on the live Razorpay merchant account.
+ * Defaults strictly to ["USD", "INR"] until additional presentment currencies
+ * are verified and enabled on the Razorpay account.
  */
-export const RAZORPAY_CATALOG: RazorpayCatalogItem[] = [
-  {
-    id: "business-launch-deposit",
-    label: "Business Launch — 50% Kickoff Deposit",
-    category: "Project Deposit (50%)",
-    description:
-      "Reserves your sprint slot for the Business Launch website package ($999 USD total; 50% kickoff deposit).",
-    amountUsd: 500,
-    amountInr: 42500,
-    badge: "50% Kickoff",
-  },
-  {
-    id: "business-launch-full",
-    label: "Business Launch — Full Package",
-    category: "Full Package",
-    description:
-      "Complete 5-page responsive custom website with SEO foundations and validated lead capture.",
-    amountUsd: 999,
-    amountInr: 84900,
-  },
-  {
-    id: "business-accelerator-deposit",
-    label: "Business Accelerator — 50% Kickoff Deposit",
-    category: "Project Deposit (50%)",
-    description:
-      "Reserves your sprint slot for the Business Accelerator package ($2,499 USD total; 50% kickoff deposit).",
-    amountUsd: 1250,
-    amountInr: 106000,
-    badge: "Most Popular",
-  },
-  {
-    id: "business-accelerator-full",
-    label: "Business Accelerator — Full Package",
-    category: "Full Package",
-    description:
-      "Up to 10 bespoke pages, smooth interactive motion, booking/quoting flow and Core Web Vitals tuning.",
-    amountUsd: 2499,
-    amountInr: 212000,
-  },
-  {
-    id: "digital-transformation-deposit",
-    label: "Digital Transformation — Kickoff Deposit",
-    category: "Project Deposit (50%)",
-    description:
-      "Kickoff milestone deposit for bespoke 3D WebGL, full-stack web apps or AI automation builds ($4,999+ USD scope).",
-    amountUsd: 2500,
-    amountInr: 212500,
-    badge: "3D & Full-Stack",
-  },
-  {
-    id: "essential-care",
-    label: "Essential Care — Monthly Maintenance",
-    category: "Monthly Care Plan",
-    description:
-      "Monthly framework updates, SSL/uptime monitoring, form delivery checks and 1 hr content updates.",
-    amountUsd: 149,
-    amountInr: 12500,
-  },
-  {
-    id: "growth-care",
-    label: "Growth Care — Monthly SEO & Care Plan",
-    category: "Monthly Care Plan",
-    description:
-      "Quarterly Core Web Vitals & SEO audits, priority updates (4 hrs/mo) and ongoing conversion tuning.",
-    amountUsd: 349,
-    amountInr: 29500,
-  },
-  {
-    id: "custom-invoice",
-    label: "Custom Milestone / Written Quote Invoice",
-    category: "Custom Milestone / Invoice",
-    description:
-      "Pay any agreed milestone, custom software retainer or written quotation using your TeraNova reference ID.",
-    amountUsd: null,
-    amountInr: null,
-    badge: "Flexible",
-  },
-];
-
-export function getRazorpayCatalogItem(id: string): RazorpayCatalogItem | undefined {
-  return RAZORPAY_CATALOG.find((item) => item.id === id);
+export function getEnabledRazorpayCurrencies(): string[] {
+  const raw = process.env.RAZORPAY_ENABLED_CURRENCIES?.trim();
+  if (!raw) return ["USD", "INR"];
+  const list = raw
+    .split(",")
+    .map((c) => c.trim().toUpperCase())
+    .filter((c) => /^[A-Z]{3}$/.test(c));
+  return list.length > 0 ? Array.from(new Set(list)) : ["USD", "INR"];
 }
 
 export const createRazorpayOrderSchema = z.object({
   planId: z.string().trim().min(2).max(80),
-  currency: z.enum(["USD", "INR"]),
+  countryCode: z.string().trim().min(2).max(4).optional().default("US"),
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/, "Currency must be a valid 3-letter ISO code"),
   customerName: z.string().trim().min(2, "Please enter your full name").max(100),
-  customerEmail: z.string().trim().email("Please enter a valid email address").max(150),
+  customerEmail: z
+    .string()
+    .trim()
+    .email("Please enter a valid email address")
+    .max(150),
   customerPhone: z.string().trim().max(30).optional().default(""),
   company: z.string().trim().max(120).optional().default(""),
   invoiceRef: z.string().trim().max(80).optional().default(""),
   customAmount: z.number().positive().optional(),
+  quotationToken: z.string().trim().max(4000).optional(),
+  /**
+   * Required ONLY when a customer from a non-directly-enabled currency explicitly
+   * approves settling a written quotation in an enabled alternative settlement currency (e.g. USD).
+   */
+  approvedAlternativeSettlement: z.boolean().optional().default(false),
 });
 
 export const verifyRazorpayPaymentSchema = z.object({
@@ -116,7 +66,12 @@ export const verifyRazorpayPaymentSchema = z.object({
   razorpay_payment_id: z.string().trim().min(6).max(120),
   razorpay_signature: z.string().trim().min(32).max(256),
   planId: z.string().trim().min(2).max(80),
-  currency: z.enum(["USD", "INR"]),
+  countryCode: z.string().trim().min(2).max(4).optional().default("US"),
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/),
   amountMajor: z.number().positive(),
   customerName: z.string().trim().min(2).max(100),
   customerEmail: z.string().trim().email().max(150),
@@ -139,7 +94,9 @@ export function getRazorpayCredentials(): {
 
   const keyId = rawKeyId.startsWith("REPLACE_") ? "" : rawKeyId;
   const keySecret = rawKeySecret.startsWith("REPLACE_") ? "" : rawKeySecret;
-  const webhookSecret = rawWebhookSecret.startsWith("REPLACE_") ? "" : rawWebhookSecret;
+  const webhookSecret = rawWebhookSecret.startsWith("REPLACE_")
+    ? ""
+    : rawWebhookSecret;
 
   return {
     keyId,
@@ -149,55 +106,216 @@ export function getRazorpayCredentials(): {
   };
 }
 
+export type ResolvedOrderResult =
+  | {
+      ok: true;
+      amountSubunits: number;
+      amountMajor: number;
+      currency: string;
+      quotedCurrency: string;
+      countryCode: string;
+      item: RazorpayCatalogItem;
+      quoteId?: string;
+    }
+  | {
+      ok: false;
+      code:
+        | "INVALID_PLAN"
+        | "INVALID_AMOUNT"
+        | "INVALID_QUOTATION"
+        | "CURRENCY_MISMATCH"
+        | "CURRENCY_REQUIRES_SETTLEMENT_APPROVAL";
+      error: string;
+      enabledCurrencies?: string[];
+    };
+
 /**
- * Resolves authoritative integer subunit amount (cents for USD, paise for INR).
- * Enforces catalog totals on fixed items and strict bounds on custom invoices.
+ * Server-authoritative payment amount & currency resolver.
+ *
+ * Security invariants enforced:
+ * 1. Signed quotations are verified via HMAC-SHA256 and preserve exact agreed amounts & currencies.
+ * 2. Fixed country packages ignore tampered client `customAmount` values completely.
+ * 3. Exact 50% deposits are computed from integer subunits (`calculateExactSplitDeposit`).
+ * 4. Never silently substitutes currencies: rejects any currency not enabled on the merchant
+ *    account unless an explicit customer-approved alternative settlement quotation is supplied.
  */
 export function resolveOrderAmountSubunits(input: {
   planId: string;
   currency: PaymentCurrency;
+  countryCode?: string;
   customAmount?: number;
-}): { ok: true; amountSubunits: number; amountMajor: number; item: RazorpayCatalogItem } | { ok: false; error: string } {
-  const item = getRazorpayCatalogItem(input.planId);
-  if (!item) {
-    return { ok: false, error: "Invalid payment package selected." };
+  quotationToken?: string;
+  approvedAlternativeSettlement?: boolean;
+  enabledCurrenciesOverride?: string[];
+}): ResolvedOrderResult {
+  const enabledCurrencies =
+    input.enabledCurrenciesOverride ?? getEnabledRazorpayCurrencies();
+  const requestedCurrency = input.currency.trim().toUpperCase();
+
+  // 1. Signed Written Quotation Path (Immutable, tamper-proof preserved quote)
+  if (input.quotationToken) {
+    const verified = verifyQuotationToken(input.quotationToken);
+    if (!verified.ok) {
+      return {
+        ok: false,
+        code: "INVALID_QUOTATION",
+        error: verified.error,
+      };
+    }
+
+    const q = verified.quotation;
+    if (requestedCurrency !== q.settlementCurrency) {
+      return {
+        ok: false,
+        code: "CURRENCY_MISMATCH",
+        error: `Accepted quotation ${q.quoteId} is locked to settlement currency ${q.settlementCurrency}, not ${requestedCurrency}.`,
+      };
+    }
+
+    if (!enabledCurrencies.includes(q.settlementCurrency)) {
+      return {
+        ok: false,
+        code: "CURRENCY_REQUIRES_SETTLEMENT_APPROVAL",
+        error: `Direct online Razorpay settlement for ${q.settlementCurrency} is pending merchant activation. Please use local-currency wire transfer or request an approved ${enabledCurrencies.join("/")} settlement link.`,
+        enabledCurrencies,
+      };
+    }
+
+    const quotePricing = getCountryPricingByIso(q.countryCode);
+    const decimals =
+      q.settlementCurrency === "JPY" || q.settlementCurrency === "KRW" ? 0 : 2;
+    const factor = Math.pow(10, decimals);
+    const amountSubunits = Math.round(q.settlementDepositAmount * factor);
+
+    return {
+      ok: true,
+      amountMajor: q.settlementDepositAmount,
+      amountSubunits,
+      currency: q.settlementCurrency,
+      quotedCurrency: q.quotedCurrency,
+      countryCode: quotePricing.isoCode,
+      quoteId: q.quoteId,
+      item: {
+        id: "signed-quotation",
+        label: `Approved Quotation ${q.quoteId} — 50% Kickoff Advance`,
+        category: "Project Deposit (50%)",
+        description: `${q.countryName} written quotation (${q.packageId}) settled in ${q.settlementCurrency}.`,
+        amountMajor: q.settlementDepositAmount,
+        currencyCode: q.settlementCurrency,
+      },
+    };
   }
 
+  // 2. Country-Aware Pricing Resolution
+  // Backward-compatible default: if countryCode omitted and currency is INR, resolve India; else US.
+  const effectiveCountryCode =
+    input.countryCode ?? (requestedCurrency === "INR" ? "IN" : "US");
+  const pricing = getCountryPricingByIso(effectiveCountryCode);
+  const catalog = buildCountryPaymentCatalog(pricing);
+  const item = catalog.find((entry) => entry.id === input.planId);
+
+  if (!item) {
+    return {
+      ok: false,
+      code: "INVALID_PLAN",
+      error: "Invalid payment package selected.",
+    };
+  }
+
+  // 3. Enforce strict merchant currency validation (never silently charge a different currency)
+  if (!enabledCurrencies.includes(requestedCurrency)) {
+    return {
+      ok: false,
+      code: "CURRENCY_REQUIRES_SETTLEMENT_APPROVAL",
+      error: `Direct Razorpay online settlement is currently enabled for ${enabledCurrencies.join(
+        " and "
+      )} only. We never silently convert ${requestedCurrency} — please request a ${requestedCurrency} wire/Wise invoice or explicitly approve a written USD settlement quote.`,
+      enabledCurrencies,
+    };
+  }
+
+  // 4. Custom Approved Quotation / Milestone Invoice
   if (item.id === "custom-invoice") {
     const val = input.customAmount;
     if (typeof val !== "number" || !Number.isFinite(val)) {
-      return { ok: false, error: "Please enter a valid invoice amount." };
-    }
-    if (input.currency === "USD" && (val < 50 || val > 25000)) {
       return {
         ok: false,
-        error: "Custom USD invoice payments must be between $50 and $25,000 USD.",
+        code: "INVALID_AMOUNT",
+        error: "Please enter a valid approved invoice amount.",
       };
     }
-    if (input.currency === "INR" && (val < 1000 || val > 2000000)) {
+
+    if (
+      requestedCurrency !== pricing.currencyCode &&
+      !input.approvedAlternativeSettlement
+    ) {
       return {
         ok: false,
-        error: "Custom INR invoice payments must be between ₹1,000 and ₹20,00,000 INR.",
+        code: "CURRENCY_REQUIRES_SETTLEMENT_APPROVAL",
+        error: `Your selected region (${pricing.countryName}) quotes in ${pricing.currencyCode}. Confirm explicit customer approval before settling an invoice in ${requestedCurrency}.`,
+        enabledCurrencies,
       };
     }
+
+    if (requestedCurrency === "USD" && (val < 50 || val > 50000)) {
+      return {
+        ok: false,
+        code: "INVALID_AMOUNT",
+        error:
+          "Custom USD invoice payments must be between $50 and $50,000 USD.",
+      };
+    }
+    if (requestedCurrency === "INR" && (val < 1000 || val > 4000000)) {
+      return {
+        ok: false,
+        code: "INVALID_AMOUNT",
+        error:
+          "Custom INR invoice payments must be between ₹1,000 and ₹40,00,000 INR.",
+      };
+    }
+
     const roundedMajor = Math.round(val * 100) / 100;
     return {
       ok: true,
       amountMajor: roundedMajor,
       amountSubunits: Math.round(roundedMajor * 100),
+      currency: requestedCurrency,
+      quotedCurrency: pricing.currencyCode,
+      countryCode: pricing.isoCode,
       item,
     };
   }
 
-  const fixedMajor = input.currency === "USD" ? item.amountUsd : item.amountInr;
-  if (!fixedMajor || fixedMajor <= 0) {
-    return { ok: false, error: "Selected package does not support this currency." };
+  // 5. Fixed Regional Package / Deposit / Care Plan — must match the country's exact currency!
+  if (requestedCurrency !== pricing.currencyCode) {
+    return {
+      ok: false,
+      code: "CURRENCY_MISMATCH",
+      error: `${pricing.countryName} packages are priced in ${pricing.currencyCode}, not ${requestedCurrency}. Request a written quotation to confirm an approved alternative settlement currency.`,
+      enabledCurrencies,
+    };
   }
+
+  const fixedMajor = item.amountMajor;
+  if (!fixedMajor || fixedMajor <= 0) {
+    return {
+      ok: false,
+      code: "INVALID_AMOUNT",
+      error: "Selected package does not have a valid server amount.",
+    };
+  }
+
+  // Razorpay expects integer subunits (paise for INR, cents for USD/GBP/EUR/etc.)
+  const subunitFactor =
+    requestedCurrency === "JPY" || requestedCurrency === "KRW" ? 1 : 100;
 
   return {
     ok: true,
     amountMajor: fixedMajor,
-    amountSubunits: Math.round(fixedMajor * 100),
+    amountSubunits: Math.round(fixedMajor * subunitFactor),
+    currency: requestedCurrency,
+    quotedCurrency: pricing.currencyCode,
+    countryCode: pricing.isoCode,
     item,
   };
 }

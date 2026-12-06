@@ -15,7 +15,8 @@ export async function POST(request: Request) {
       {
         ok: false,
         code: "RATE_LIMITED",
-        error: "Too many payment attempts from this network. Please wait a few minutes.",
+        error:
+          "Too many payment attempts from this network. Please wait a few minutes.",
       },
       {
         status: 429,
@@ -67,6 +68,7 @@ export async function POST(request: Request) {
 
   const {
     planId,
+    countryCode,
     currency,
     customerName,
     customerEmail,
@@ -74,20 +76,46 @@ export async function POST(request: Request) {
     company,
     invoiceRef,
     customAmount,
+    quotationToken,
+    approvedAlternativeSettlement,
   } = parsed.data;
 
-  const resolved = resolveOrderAmountSubunits({ planId, currency, customAmount });
+  const resolved = resolveOrderAmountSubunits({
+    planId,
+    countryCode,
+    currency,
+    customAmount,
+    quotationToken,
+    approvedAlternativeSettlement,
+  });
+
   if (!resolved.ok) {
+    const status =
+      resolved.code === "CURRENCY_REQUIRES_SETTLEMENT_APPROVAL" ||
+      resolved.code === "CURRENCY_MISMATCH"
+        ? 422
+        : 400;
     return NextResponse.json(
-      { ok: false, code: "INVALID_AMOUNT", error: resolved.error },
-      { status: 400 }
+      {
+        ok: false,
+        code: resolved.code,
+        error: resolved.error,
+        ...(resolved.enabledCurrencies
+          ? { enabledCurrencies: resolved.enabledCurrencies }
+          : {}),
+      },
+      { status }
     );
   }
 
   const dateStamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const receipt = `TN-${dateStamp}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+  const receipt =
+    resolved.quoteId ??
+    `TN-${dateStamp}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 
-  const authHeader = Buffer.from(`${creds.keyId}:${creds.keySecret}`).toString("base64");
+  const authHeader = Buffer.from(
+    `${creds.keyId}:${creds.keySecret}`
+  ).toString("base64");
 
   try {
     const rzRes = await fetch("https://api.razorpay.com/v1/orders", {
@@ -98,16 +126,19 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         amount: resolved.amountSubunits,
-        currency,
+        currency: resolved.currency,
         receipt,
         notes: {
           planId: resolved.item.id,
           itemLabel: resolved.item.label,
+          countryCode: resolved.countryCode,
+          quotedCurrency: resolved.quotedCurrency,
+          settlementCurrency: resolved.currency,
+          quoteId: resolved.quoteId || invoiceRef || "Direct Portal Payment",
           customerName,
           customerEmail,
           customerPhone: customerPhone || "Not provided",
           company: company || "Not provided",
-          invoiceRef: invoiceRef || "Direct Portal Payment",
         },
       }),
     });
@@ -139,7 +170,9 @@ export async function POST(request: Request) {
         orderId: rzData.id,
         amountSubunits: rzData.amount ?? resolved.amountSubunits,
         amountMajor: resolved.amountMajor,
-        currency: rzData.currency ?? currency,
+        currency: rzData.currency ?? resolved.currency,
+        quotedCurrency: resolved.quotedCurrency,
+        countryCode: resolved.countryCode,
         receipt: rzData.receipt ?? receipt,
         keyId: creds.keyId,
         itemLabel: resolved.item.label,
@@ -152,7 +185,8 @@ export async function POST(request: Request) {
       {
         ok: false,
         code: "RAZORPAY_NETWORK_ERROR",
-        error: "Unable to reach Razorpay servers right now. Please retry shortly.",
+        error:
+          "Unable to reach Razorpay servers right now. Please retry shortly.",
       },
       { status: 502 }
     );

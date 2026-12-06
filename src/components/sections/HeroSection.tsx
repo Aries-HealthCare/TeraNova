@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { HomePortalScene } from "@/components/three/SceneWrappers";
 import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
+import { usePricing } from "@/components/pricing/PricingProvider";
 
 const rightCapabilities = [
   {
@@ -87,6 +88,17 @@ function getChapterIndex(p: number): number {
 }
 
 export function HeroSection() {
+  const { pricing, formatMoney } = usePricing();
+  const localizedBottomPillars = bottomPillars.map((pillar) =>
+    pillar.title === "Transparent Scope"
+      ? {
+          ...pillar,
+          subtitle: `${pricing.currencyCode} Packages ${formatMoney(
+            pricing.packages.businessLaunch
+          )}+`,
+        }
+      : pillar
+  );
   const sectionRef = useRef<HTMLElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const auraRef = useRef<HTMLDivElement>(null);
@@ -410,7 +422,7 @@ export function HeroSection() {
       <div className="relative z-10 mx-auto mt-6 w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <div className="gold-glass-bar relative overflow-hidden rounded-2xl px-5 py-4">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-center lg:divide-x lg:divide-[#D4AF37]/28">
-            {bottomPillars.map((pillar) => {
+            {localizedBottomPillars.map((pillar) => {
               const Icon = pillar.icon;
               return (
                 <div

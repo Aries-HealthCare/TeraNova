@@ -32,7 +32,12 @@ export const metadata: Metadata = {
 };
 
 interface ContactPageProps {
-  searchParams: Promise<{ package?: string; service?: string; country?: string }>;
+  searchParams: Promise<{
+    package?: string;
+    service?: string;
+    country?: string;
+    intent?: string;
+  }>;
 }
 
 const contactBottomBar = [
@@ -61,9 +66,13 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
   const initialService =
     typeof params.service === "string" ? params.service : "";
   const initialCountry =
-    typeof params.country === "string" ? params.country : "United Kingdom";
+    typeof params.country === "string" ? params.country : undefined;
+  const initialIntent =
+    typeof params.intent === "string" ? params.intent : "";
   const whatsappHref = getWhatsAppUrl(
-    `Hi TeraNova Infotech, I would like to discuss a digital project (${initialCountry}).`
+    `Hi TeraNova Infotech, I would like to discuss a digital project${
+      initialCountry ? ` (${initialCountry})` : ""
+    }.`
   );
 
   return (
@@ -244,6 +253,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                 initialPackage={initialPackage}
                 initialService={initialService}
                 initialCountry={initialCountry}
+                initialIntent={initialIntent}
                 compact
               />
             </div>

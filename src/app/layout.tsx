@@ -11,6 +11,8 @@ import { GlobalAnimatedBackdrop } from "@/components/ui/GlobalAnimatedBackdrop";
 import { ScrollProgressRail } from "@/components/ui/ScrollProgressRail";
 import { FloatingLeadDock } from "@/components/ui/FloatingLeadDock";
 import { AnalyticsConsentManager } from "@/components/analytics/AnalyticsConsentManager";
+import { PricingProvider } from "@/components/pricing/PricingProvider";
+import { resolveServerPricingContext } from "@/lib/geo-pricing.server";
 import { siteConfig } from "@/config/site";
 import { buildOrganizationGraphJsonLd, isPreviewDeployment } from "@/lib/seo";
 
@@ -86,12 +88,15 @@ export const metadata: Metadata = {
       },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const organizationGraph = buildOrganizationGraphJsonLd();
+  const [organizationGraph, serverPricing] = await Promise.all([
+    Promise.resolve(buildOrganizationGraphJsonLd()),
+    resolveServerPricingContext(),
+  ]);
 
   return (
     <html lang="en">
@@ -110,15 +115,27 @@ export default function RootLayout({
           }}
         />
 
-        <GlobalAnimatedBackdrop />
-        <Navbar />
-        <ScrollProgressRail />
-        <main id="main-content" className="relative z-10 min-h-screen">
-          {children}
-        </main>
-        <FloatingLeadDock />
-        <AnalyticsConsentManager />
-        <Footer />
+        <PricingProvider
+          initialState={{
+            activeIso: serverPricing.activeIso,
+            detectedIso: serverPricing.detectedIso,
+            detectedRawIso: serverPricing.detectedRawIso,
+            source: serverPricing.source,
+            isManualOverride: serverPricing.isManualOverride,
+            isRestricted: serverPricing.isRestricted,
+            enabledRazorpayCurrencies: serverPricing.enabledRazorpayCurrencies,
+          }}
+        >
+          <GlobalAnimatedBackdrop />
+          <Navbar />
+          <ScrollProgressRail />
+          <main id="main-content" className="relative z-10 min-h-screen">
+            {children}
+          </main>
+          <FloatingLeadDock />
+          <AnalyticsConsentManager />
+          <Footer />
+        </PricingProvider>
       </body>
     </html>
   );

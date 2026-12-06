@@ -8,6 +8,8 @@ import { getIndustryBySlug, industriesData } from "@/data/industries";
 import { getServiceBySlug } from "@/data/services";
 import { getPortfolioBySlug } from "@/data/portfolio";
 import { siteConfig } from "@/config/site";
+import { resolveServerPricingContext } from "@/lib/geo-pricing.server";
+import { formatRegionalMoney } from "@/lib/quotation";
 import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
@@ -61,10 +63,17 @@ export default async function IndustryDetailPage({ params }: IndustryPageProps) 
     ? getPortfolioBySlug(industry.relatedConceptSlug)
     : undefined;
 
+  const serverPricing = await resolveServerPricingContext();
+  const launchFormatted = formatRegionalMoney(
+    serverPricing.pricing.packages.businessLaunch,
+    serverPricing.pricing,
+    { includeCode: true }
+  );
+
   const industryFaqs = [
     {
       question: `How long does a custom ${industry.shortName} website take to build?`,
-      answer: `Focused Business Launch sites ($999 USD) typically launch in 2–3 weeks, while multi-page conversion builds with booking, CRM sync or interactive 3D visuals follow a fixed milestone schedule agreed in writing before engineering begins.`,
+      answer: `Focused Business Launch sites (starting at ${launchFormatted} in ${serverPricing.pricing.countryName}) typically launch in 2–3 weeks, while multi-page conversion builds with booking, CRM sync or interactive 3D visuals follow a fixed milestone schedule agreed in writing before engineering begins.`,
     },
     {
       question: `Can TeraNova integrate industry-specific booking, CRM or AI lead qualification for ${industry.name}?`,
@@ -72,7 +81,7 @@ export default async function IndustryDetailPage({ params }: IndustryPageProps) 
     },
     {
       question: `Do you serve ${industry.shortName} businesses internationally?`,
-      answer: `Yes. As a remote-first international technology studio, we deliver custom websites and digital systems for ${industry.shortName} teams across the USA, UK, Canada, Australia, UAE, Singapore, Europe and global markets.`,
+      answer: `Yes. As a remote-first international technology studio, we deliver custom websites and digital systems for ${industry.shortName} teams across the USA, UK, Canada, Australia, UAE, Singapore, Europe, India and global markets.`,
     },
   ];
 
@@ -81,7 +90,8 @@ export default async function IndustryDetailPage({ params }: IndustryPageProps) 
     description: `${industry.tagline} ${industry.summary}`,
     path: `/industries/${industry.slug}`,
     serviceTypes: industry.keyCapabilities,
-    startingPriceUsd: 999,
+    startingPrice: serverPricing.pricing.packages.businessLaunch,
+    priceCurrency: serverPricing.pricing.currencyCode,
   });
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([

@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { TeraNovaLogo } from "@/components/brand/TeraNovaLogo";
+import { CountrySelector } from "@/components/pricing/CountrySelector";
 import { servicesData } from "@/data/services";
 import { industriesData } from "@/data/industries";
 import { portfolioProjects } from "@/data/portfolio";
@@ -560,8 +561,10 @@ export function Navbar() {
               </Link>
             </nav>
 
-            {/* Right Search Circle + High-Visibility Get Free Audit Pill CTA */}
+            {/* Right Country Selector + Search Circle + High-Visibility Get Free Audit Pill CTA */}
             <div className="flex shrink-0 items-center gap-2">
+              <CountrySelector variant="navbar" />
+
               <button
                 type="button"
                 aria-label="Quick search across services, solutions, industries and portfolio"
@@ -779,7 +782,8 @@ export function Navbar() {
                   </Link>
                 ))}
 
-                <div className="mt-3 border-t border-[#D4AF37]/25 pt-4">
+                <div className="mt-3 space-y-3 border-t border-[#D4AF37]/25 pt-4">
+                  <CountrySelector variant="mobile" />
                   <Link
                     href="/audit"
                     onClick={() => setMobileOpen(false)}

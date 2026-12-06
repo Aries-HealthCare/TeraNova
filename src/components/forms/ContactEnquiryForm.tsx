@@ -13,19 +13,22 @@ import {
 import { contactFormSchema } from "@/lib/validation";
 import { servicesData } from "@/data/services";
 import { ALL_ENQUIRY_COUNTRIES } from "@/data/markets";
+import {
+  COUNTRY_PRICING_MATRIX,
+  getCountryPricingByName,
+} from "@/config/pricing-engine";
+import { getLocalizedBudgetRanges } from "@/lib/quotation";
+import { usePricing } from "@/components/pricing/PricingProvider";
 import { getWhatsAppUrl, siteConfig } from "@/config/site";
 import { getStoredAttribution, trackAnalyticsEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
-const COUNTRY_OPTIONS = ALL_ENQUIRY_COUNTRIES;
-
-const BUDGET_RANGES = [
-  "$999 – $2,499 USD (Business Launch)",
-  "$2,500 – $4,999 USD (Business Accelerator)",
-  "$5,000 – $9,999 USD (Digital Transformation)",
-  "$10,000+ USD (Custom Software / Enterprise Scope)",
-  "Not sure yet — please advise after reviewing scope",
-];
+const COUNTRY_OPTIONS = Array.from(
+  new Set([
+    ...COUNTRY_PRICING_MATRIX.map((c) => c.countryName),
+    ...ALL_ENQUIRY_COUNTRIES,
+  ])
+);
 
 const DEADLINE_OPTIONS = [
   "Within 4 weeks",
@@ -47,46 +50,75 @@ type FieldErrors = Partial<Record<string, string>>;
 export function ContactEnquiryForm({
   initialPackage = "",
   initialService = "",
-  initialCountry = "United Kingdom",
+  initialCountry,
+  initialIntent = "",
   compact = false,
 }: {
   initialPackage?: string;
   initialService?: string;
   initialCountry?: string;
+  initialIntent?: string;
   compact?: boolean;
 }) {
-  const normalizedInitialCountry = COUNTRY_OPTIONS.includes(initialCountry)
-    ? initialCountry
-    : "United Kingdom";
+  const { pricing: activeContextPricing } = usePricing();
+  const isFreeDemoRequest = initialIntent === "free-homepage-demo";
+
+  const resolvedDefaultCountry =
+    initialCountry && COUNTRY_OPTIONS.includes(initialCountry)
+      ? initialCountry
+      : activeContextPricing.isoCode !== "INTL" &&
+          COUNTRY_OPTIONS.includes(activeContextPricing.countryName)
+        ? activeContextPricing.countryName
+        : "United States";
+
+  const initialCountryPricing = getCountryPricingByName(resolvedDefaultCountry);
+  const initialBudgetRanges = getLocalizedBudgetRanges(initialCountryPricing);
+
   const renderedAtRef = useRef<number>(0);
   useEffect(() => {
     renderedAtRef.current = Date.now();
   }, []);
+
+  const pickBudgetFromPackage = (pkg: string, ranges: string[]) => {
+    const lower = pkg.toLowerCase();
+    if (lower.includes("launch")) return ranges[0];
+    if (lower.includes("accelerator")) return ranges[1];
+    if (lower.includes("transformation")) return ranges[2];
+    return ranges[1];
+  };
+
   const [formState, setFormState] = useState({
     name: "",
     email: "",
     company: "",
-    country: normalizedInitialCountry,
+    country: resolvedDefaultCountry,
     websiteUrl: "",
     requiredServices: initialService
       ? [initialService]
       : ["Website Development"],
-    estimatedBudget: initialPackage.includes("999")
-      ? BUDGET_RANGES[0]
-      : initialPackage.includes("2,499")
-        ? BUDGET_RANGES[1]
-        : initialPackage.includes("4,999")
-          ? BUDGET_RANGES[2]
-          : BUDGET_RANGES[1],
+    estimatedBudget: pickBudgetFromPackage(initialPackage, initialBudgetRanges),
     projectDeadline: DEADLINE_OPTIONS[1],
-    requirements: initialPackage
-      ? `Interested in: ${initialPackage}.\n\nProject goals & scope:\n`
-      : "",
+    requirements: isFreeDemoRequest
+      ? `Requesting a Free Personalised Homepage Concept${
+          initialPackage ? ` (${initialPackage})` : ""
+        }.\n\nBusiness & target customer overview:\n`
+      : initialPackage
+        ? `Interested in: ${initialPackage}.\n\nProject goals & scope:\n`
+        : "",
     preferredCommunication: WRITTEN_CHANNELS[0],
-    selectedPackage: initialPackage,
+    selectedPackage: initialPackage
+      ? isFreeDemoRequest
+        ? `Free Homepage Demo · ${initialPackage}`
+        : initialPackage
+      : isFreeDemoRequest
+        ? "Free Personalised Homepage Demo"
+        : "",
     consent: false,
     honeypot: "",
   });
+
+  const selectedCountryPricing = getCountryPricingByName(formState.country);
+  const budgetRanges = getLocalizedBudgetRanges(selectedCountryPricing);
 
   function buildDirectBriefText() {
     const lines = [
@@ -286,6 +318,17 @@ export function ContactEnquiryForm({
         />
       </div>
 
+      {isFreeDemoRequest && (
+        <div className="rounded-xl border border-[#FFD36A]/40 bg-[#D4AF37]/12 px-4 py-3 text-xs leading-relaxed text-[#FFF1C6]">
+          <strong className="text-white">
+            Free Personalised Homepage Demo — Zero Upfront Payment:
+          </strong>{" "}
+          We review commercial fit and create a bespoke homepage design concept
+          for your business (design concept, not a complete website). Written
+          quotation and 50% kickoff apply only if you approve the concept.
+        </div>
+      )}
+
       {formState.selectedPackage && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#00D9FF]/30 bg-[#00D9FF]/10 px-4 py-2.5 text-xs text-[#F5F7FF]">
           <span>
@@ -418,9 +461,16 @@ export function ContactEnquiryForm({
             required
             aria-invalid={Boolean(fieldErrors.country) || undefined}
             value={formState.country}
-            onChange={(e) =>
-              setFormState((s) => ({ ...s, country: e.target.value }))
-            }
+            onChange={(e) => {
+              const nextCountry = e.target.value;
+              const nextPricing = getCountryPricingByName(nextCountry);
+              const nextRanges = getLocalizedBudgetRanges(nextPricing);
+              setFormState((s) => ({
+                ...s,
+                country: nextCountry,
+                estimatedBudget: nextRanges[1],
+              }));
+            }}
             className={cn(
               "mt-1.5 w-full rounded-xl border border-[#F5C76B]/30 bg-[#070B1E]/85 px-3 text-base sm:text-sm text-[#F5F7FF] focus:border-[#00F0FF] focus:outline-none",
               compact ? "py-2" : "py-3"
@@ -510,11 +560,15 @@ export function ContactEnquiryForm({
             htmlFor="contact-budget"
             className="block text-xs font-medium text-[#FFF1C6]"
           >
-            Budget (USD) *
+            Budget ({selectedCountryPricing.currencyCode}) *
           </label>
           <select
             id="contact-budget"
-            value={formState.estimatedBudget}
+            value={
+              budgetRanges.includes(formState.estimatedBudget)
+                ? formState.estimatedBudget
+                : budgetRanges[1]
+            }
             onChange={(e) =>
               setFormState((s) => ({ ...s, estimatedBudget: e.target.value }))
             }
@@ -523,7 +577,7 @@ export function ContactEnquiryForm({
               compact ? "py-2" : "py-3"
             )}
           >
-            {BUDGET_RANGES.map((b) => (
+            {budgetRanges.map((b) => (
               <option key={b} value={b} className="bg-[#0B1224]">
                 {b}
               </option>
@@ -683,7 +737,9 @@ export function ContactEnquiryForm({
           </>
         ) : (
           <>
-            Send Project Enquiry
+            {isFreeDemoRequest
+              ? "Request Free Personalised Homepage Demo"
+              : "Send Project Enquiry"}
             <ArrowUpRight className="h-4 w-4" />
           </>
         )}

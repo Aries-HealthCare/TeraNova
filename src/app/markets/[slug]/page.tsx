@@ -19,7 +19,8 @@ import { ContactEnquiryForm } from "@/components/forms/ContactEnquiryForm";
 import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
 import { getWhatsAppUrl, siteConfig } from "@/config/site";
 import { getMarketBySlug, globalMarkets } from "@/data/markets";
-import { pricingTiers } from "@/data/site-content";
+import { getCountryPricingByIso } from "@/config/pricing-engine";
+import { getLocalizedPackages } from "@/lib/quotation";
 import { getServiceBySlug, servicesData } from "@/data/services";
 import { getIndustryBySlug } from "@/data/industries";
 import { portfolioProjects } from "@/data/portfolio";
@@ -97,14 +98,18 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
     .map((s) => getIndustryBySlug(s))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
-  // Accurate Service + BreadcrumbList + FAQPage schema (no LocalBusiness/ProfessionalService implying a fake local office)
+  const marketPricing = getCountryPricingByIso(market.countryCode);
+  const localizedPackages = getLocalizedPackages(marketPricing);
+
+  // Accurate Service + BreadcrumbList + FAQPage schema with native market currency (no fake local office)
   const serviceJsonLd = buildServiceJsonLd({
     name: `${siteConfig.brandName} — ${market.name} Web, 3D & AI Engineering`,
     description: market.seoDescription,
     path: `/markets/${market.slug}`,
     serviceTypes: market.topServices,
     areaServedCountries: [market.name],
-    startingPriceUsd: 999,
+    startingPrice: marketPricing.packages.businessLaunch,
+    priceCurrency: marketPricing.currencyCode,
   });
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -317,8 +322,8 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
                   </span>
                 </h2>
                 <p className="mt-1 text-xs text-[#C5CEE0]">
-                  Receive a structured written scope, milestone schedule and fixed
-                  USD quotation — no forced sales calls.
+                  Start with a free personalised homepage concept, followed by a
+                  written fixed-scope quotation in {marketPricing.currencyCode}.
                 </p>
               </div>
               <ContactEnquiryForm initialCountry={market.name} compact />
@@ -441,16 +446,19 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
           </div>
         </section>
 
-        {/* Transparent USD Pricing Snapshot */}
+        {/* Country-Specific Regional Pricing Snapshot */}
         <section className="mt-20 border-t border-[#D4AF37]/20 pt-16">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <span className="font-mono text-xs font-semibold tracking-[0.22em] text-[#00D9FF] uppercase">
-                Transparent Fixed Pricing
+                {marketPricing.flag} {market.name} Regional Pricing ({marketPricing.currencyCode})
               </span>
               <h2 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
-                Clear USD Packages for {market.name} Clients
+                Clear {marketPricing.currencyCode} Packages for {market.name} Clients
               </h2>
+              <p className="mt-1 text-xs text-[#A4AEC4]">
+                {marketPricing.taxDisplay.shortLabel} · Zero upfront payment for your personalised homepage concept.
+              </p>
             </div>
             <Link
               href="/tools/website-cost-estimator"
@@ -462,7 +470,7 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
           </div>
 
           <div className="mt-8 grid gap-5 lg:grid-cols-3">
-            {pricingTiers.map((tier) => (
+            {localizedPackages.map((tier) => (
               <div
                 key={tier.id}
                 className={cn(
@@ -484,7 +492,10 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
                     )}
                   </div>
                   <div className="mt-2 font-display text-2xl font-bold text-[#00D9FF]">
-                    {tier.priceLabel}
+                    {tier.formattedPrice}
+                  </div>
+                  <div className="mt-1 font-mono text-[10.5px] text-[#A4AEC4]">
+                    50% kickoff after approval: {tier.formattedDeposit50}
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-[#A4AEC4]">
                     {tier.tagline}
@@ -501,13 +512,13 @@ export default async function MarketLandingPage({ params }: MarketPageProps) {
 
                 <div className="mt-6 flex flex-col gap-2">
                   <Link
-                    href={`/contact?package=${encodeURIComponent(
-                      `${tier.name} (${tier.priceLabel})`
+                    href={`/contact?intent=free-homepage-demo&package=${encodeURIComponent(
+                      `${tier.name} (${tier.formattedPrice})`
                     )}&country=${encodeURIComponent(market.name)}`}
-                    className="btn-teranova-gradient inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold"
+                    className="btn-teranova-gradient inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-center text-xs font-semibold"
                   >
                     {tier.ctaLabel}
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                   </Link>
                 </div>
               </div>

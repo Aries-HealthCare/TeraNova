@@ -394,6 +394,12 @@ export {
   type SecondaryMarketCoverage,
 } from "@/data/markets";
 
+import { getCountryPricingByIso } from "@/config/pricing-engine";
+import {
+  getLocalizedMaintenancePlans,
+  getLocalizedPackages,
+} from "@/lib/quotation";
+
 export interface PricingTier {
   id: string;
   name: string;
@@ -406,62 +412,26 @@ export interface PricingTier {
   ctaLabel: string;
 }
 
-export const pricingTiers: PricingTier[] = [
-  {
-    id: "business-launch",
-    name: "Business Launch",
-    priceLabel: "Starting at $999 USD",
-    startingAmount: 999,
-    tagline:
-      "A sharp, credible flagship website for emerging businesses and specialist service providers.",
-    features: [
-      "Up to five custom-designed pages",
-      "Responsive mobile-first design",
-      "Validated enquiry forms with spam protection",
-      "Basic on-page technical SEO setup",
-      "Two structured revision rounds",
-      "Clean deployment & handover documentation",
-    ],
-    ctaLabel: "Enquire for Business Launch",
-  },
-  {
-    id: "business-accelerator",
-    name: "Business Accelerator",
-    priceLabel: "Starting at $2,499 USD",
-    startingAmount: 2499,
-    tagline:
-      "Elevated custom design, interactive visual polish and integrated conversion workflows for scaling brands.",
-    highlighted: true,
-    badge: "Most Popular for Growing Brands",
-    features: [
-      "Up to ten custom-designed pages",
-      "Premium custom brand & visual design system",
-      "Advanced visual experiences & smooth motion",
-      "Booking or quotation workflow integration",
-      "Analytics & event tracking integration",
-      "Core Web Vitals performance optimization",
-      "Three structured revision rounds",
-    ],
-    ctaLabel: "Enquire for Business Accelerator",
-  },
-  {
-    id: "digital-transformation",
-    name: "Digital Transformation",
-    priceLabel: "Starting at $4,999 USD",
-    startingAmount: 4999,
-    tagline:
-      "Bespoke 3D interactive experiences, full-stack web architecture and scoped AI or automation systems.",
-    features: [
-      "Custom software & scalable web architecture",
-      "Advanced 3D & interactive WebGL experiences",
-      "Scoped CRM, booking or business integrations",
-      "AI-assisted triage & business automation workflows",
-      "Custom full-stack development requirements",
-      "Comprehensive QA, security hardening & documentation",
-    ],
-    ctaLabel: "Scope a Custom Transformation",
-  },
-];
+const defaultInternationalPricing = getCountryPricingByIso("US");
+
+/**
+ * Default reference tiers derived strictly from the centralised pricing engine.
+ * Runtime components consume `usePricing()` or `getLocalizedPackages(countryPricing)`
+ * so there are zero duplicated hardcoded prices in the codebase.
+ */
+export const pricingTiers: PricingTier[] = getLocalizedPackages(
+  defaultInternationalPricing
+).map((pkg) => ({
+  id: pkg.id,
+  name: pkg.name,
+  priceLabel: pkg.formattedStartingLabel,
+  startingAmount: pkg.amount,
+  tagline: pkg.tagline,
+  highlighted: pkg.highlighted,
+  badge: pkg.badge,
+  features: pkg.features,
+  ctaLabel: pkg.ctaLabel,
+}));
 
 export interface MaintenancePlan {
   id: string;
@@ -471,41 +441,12 @@ export interface MaintenancePlan {
   features: string[];
 }
 
-export const maintenancePlans: MaintenancePlan[] = [
-  {
-    id: "essential-care",
-    name: "Essential Care",
-    price: "$149 / month USD",
-    summary: "Security, dependency hygiene and uptime peace of mind for Brochure & Launch sites.",
-    features: [
-      "Monthly framework & dependency updates",
-      "Form delivery & broken-link health checks",
-      "Security header & SSL monitoring",
-      "Up to 1 hour of minor content/copy updates",
-    ],
-  },
-  {
-    id: "growth-care",
-    name: "Growth Care",
-    price: "$349 / month USD",
-    summary: "Proactive performance tuning and ongoing page iterations for active commercial websites.",
-    features: [
-      "Everything in Essential Care",
-      "Quarterly Core Web Vitals & technical SEO audits",
-      "Up to 4 hours of layout, section or landing-page updates",
-      "Priority written turnaround within 1–2 business days",
-    ],
-  },
-  {
-    id: "scale-partner",
-    name: "Dedicated Technical Retainer",
-    price: "Custom Monthly Scope",
-    summary: "Ongoing full-stack feature development, automation extensions and white-label support.",
-    features: [
-      "Scoped monthly engineering hours",
-      "CRM, AI & automation workflow maintenance",
-      "Staging previews & release management",
-      "Direct async developer channel",
-    ],
-  },
-];
+export const maintenancePlans: MaintenancePlan[] = getLocalizedMaintenancePlans(
+  defaultInternationalPricing
+).map((plan) => ({
+  id: plan.id,
+  name: plan.name,
+  price: plan.formattedMonthlyPrice,
+  summary: plan.summary,
+  features: plan.features,
+}));

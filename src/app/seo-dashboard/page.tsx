@@ -9,7 +9,14 @@ import { portfolioProjects } from "@/data/portfolio";
 import { insightArticles } from "@/data/insights";
 import { freeToolsData } from "@/data/tools";
 import { getBackendDeliveryStatus } from "@/lib/lead-delivery";
-import { getRazorpayCredentials } from "@/lib/razorpay";
+import {
+  getEnabledRazorpayCurrencies,
+  getRazorpayCredentials,
+} from "@/lib/razorpay";
+import {
+  COUNTRY_PRICING_MATRIX,
+  PRICING_EFFECTIVE_DATE,
+} from "@/config/pricing-engine";
 
 export const metadata: Metadata = {
   title: "Internal SEO & Organic Growth Readiness Dashboard",
@@ -89,8 +96,13 @@ export default function InternalSeoDashboardPage() {
       name: "Razorpay Payment Collection (`RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET`)",
       connected: razorpayStatus.configured,
       detail: razorpayStatus.configured
-        ? `Active on /pay (${razorpayStatus.keyId.startsWith("rzp_live_") ? "Live Mode" : "Test Mode"}).`
+        ? `Active on /pay (${razorpayStatus.keyId.startsWith("rzp_live_") ? "Live Mode" : "Test Mode"} · Enabled currencies: ${getEnabledRazorpayCurrencies().join(", ")}).`
         : "Not configured yet — add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Vercel Environment Variables.",
+    },
+    {
+      name: "Country-Specific Pricing Engine (`pricing-engine.ts` + `proxy.ts`)",
+      connected: true,
+      detail: `${COUNTRY_PRICING_MATRIX.length} independently researched countries + International Fallback active (Effective ${PRICING_EFFECTIVE_DATE}; max founder discount 15% with profitability floors).`,
     },
   ];
 

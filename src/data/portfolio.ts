@@ -60,7 +60,7 @@ export const portfolioProjects: PortfolioProject[] = [
       "Mobile-first patient intake flow",
     ],
     timeline: "2 – 3 Weeks",
-    startingPackage: "Business Accelerator ($2,499 USD)",
+    startingPackage: "Business Accelerator Tier",
     targetMarkets: "UK · USA · Canada · Australia",
     engineeringBenchmarks: ["< 1.0s Mobile LCP", "3-Click Booking UX", "WCAG 2.1 AA Ready"],
     conversionBlueprint: [
@@ -139,7 +139,7 @@ export const portfolioProjects: PortfolioProject[] = [
       "Private smile-assessment enquiry form",
     ],
     timeline: "2 – 3 Weeks",
-    startingPackage: "Business Accelerator ($2,499 USD)",
+    startingPackage: "Business Accelerator Tier",
     targetMarkets: "UK · USA · Canada · UAE",
     engineeringBenchmarks: ["Hospitality-Grade UI", "Private Intake Flow", "Local Dental SEO"],
     conversionBlueprint: [
@@ -218,7 +218,7 @@ export const portfolioProjects: PortfolioProject[] = [
       "Residential & commercial split journeys",
     ],
     timeline: "2 – 3 Weeks",
-    startingPackage: "Business Accelerator ($2,499 USD)",
+    startingPackage: "Business Accelerator Tier",
     targetMarkets: "USA · Canada · UK · Australia",
     engineeringBenchmarks: ["Guided Quote Capture", "CRM Webhook Ready", "Storm-Mobile Speed"],
     conversionBlueprint: [
@@ -297,7 +297,7 @@ export const portfolioProjects: PortfolioProject[] = [
       "Annual maintenance plan showcase",
     ],
     timeline: "3 – 4 Weeks",
-    startingPackage: "Digital Transformation ($4,999 USD)",
+    startingPackage: "Digital Transformation Tier",
     targetMarkets: "USA · Canada · UK · Australia",
     engineeringBenchmarks: ["Dual-Intent Funnel", "Automated Dispatch", "Sub-Second Mobile"],
     conversionBlueprint: [
@@ -376,7 +376,7 @@ export const portfolioProjects: PortfolioProject[] = [
       "Private commissioning enquiry flow",
     ],
     timeline: "3 – 4 Weeks",
-    startingPackage: "Digital Transformation ($4,999 USD)",
+    startingPackage: "Digital Transformation Tier",
     targetMarkets: "UK · USA · UAE · Canada",
     engineeringBenchmarks: ["Gallery-Grade AVIF/WebP", "Cinematic Motion", "Private Brief Desk"],
     conversionBlueprint: [

@@ -5,32 +5,64 @@ import Link from "next/link";
 import { ArrowUpRight, Calculator, Info, RotateCcw } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/MotionPrimitives";
+import { usePricing } from "@/components/pricing/PricingProvider";
 import { calculateWebsiteRoi, type RoiInputs } from "@/lib/roi";
-import { formatCurrencyUSD } from "@/lib/utils";
-
-const DEFAULT_INPUTS: RoiInputs = {
-  websiteInvestment: 2499,
-  averageCustomerRevenue: 1200,
-  contributionMarginPercent: 55,
-  estimatedAdditionalCustomersPerMonth: 2,
-  monthlyMaintenanceCost: 149,
-};
 
 export function RoiCalculatorSection() {
-  const [inputs, setInputs] = useState<RoiInputs>(DEFAULT_INPUTS);
+  const { pricing, formatMoney } = usePricing();
+
+  // Country-keyed user overrides: switching country automatically refreshes defaults cleanly without useEffect setState.
+  const [overrideState, setOverrideState] = useState<{
+    iso: string;
+    overrides: Partial<RoiInputs>;
+  }>({
+    iso: pricing.isoCode,
+    overrides: {},
+  });
+
+  const baseDefaults = useMemo<RoiInputs>(
+    () => ({
+      websiteInvestment: pricing.packages.businessAccelerator,
+      averageCustomerRevenue: pricing.roiDefaults.averageCustomerRevenue,
+      contributionMarginPercent: 55,
+      estimatedAdditionalCustomersPerMonth: 2,
+      monthlyMaintenanceCost: pricing.maintenance.essentialCareMonthly,
+    }),
+    [pricing]
+  );
+
+  const inputs = useMemo<RoiInputs>(() => {
+    if (overrideState.iso !== pricing.isoCode) {
+      return baseDefaults;
+    }
+    return {
+      ...baseDefaults,
+      ...overrideState.overrides,
+    };
+  }, [baseDefaults, overrideState, pricing.isoCode]);
 
   const outputs = useMemo(() => calculateWebsiteRoi(inputs), [inputs]);
 
   const updateField = (field: keyof RoiInputs, value: number) => {
-    setInputs((prev) => ({
-      ...prev,
-      [field]: Number.isFinite(value) ? value : 0,
+    const safeVal = Number.isFinite(value) ? value : 0;
+    setOverrideState((prev) => ({
+      iso: pricing.isoCode,
+      overrides: {
+        ...(prev.iso === pricing.isoCode ? prev.overrides : {}),
+        [field]: safeVal,
+      },
     }));
+  };
+
+  const resetDefaults = () => {
+    setOverrideState({ iso: pricing.isoCode, overrides: {} });
   };
 
   return (
     <section
       id="roi-calculator"
+      data-testid="roi-calculator-section"
+      data-currency={pricing.currencyCode}
       className="relative overflow-hidden border-t border-[#F5F7FF]/8 bg-[#070B18] py-24 sm:py-28 lg:py-32"
     >
       <div
@@ -46,24 +78,24 @@ export function RoiCalculatorSection() {
         <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
           <Reveal>
             <SectionHeading
-              eyebrow="Website ROI Calculator"
+              eyebrow={`Website ROI Calculator · ${pricing.shortName} (${pricing.currencyCode})`}
               title={
                 <>
                   Model Your Potential Website{" "}
                   <span className="text-gradient-brand">Payback Economics.</span>
                 </>
               }
-              description="Adjust your investment tier, average customer value, margin and conservative monthly new-customer assumptions to estimate break-even volume and payback horizon."
+              description={`Adjust your ${pricing.currencyCode} investment tier, average customer value, margin, and conservative monthly new-customer assumptions to estimate break-even volume and payback horizon.`}
             />
           </Reveal>
 
           <button
             type="button"
-            onClick={() => setInputs(DEFAULT_INPUTS)}
+            onClick={resetDefaults}
             className="inline-flex items-center gap-2 rounded-xl border border-[#F5F7FF]/12 bg-[#0B1224] px-4 py-2.5 text-xs font-medium text-[#A4AEC4] transition-colors hover:border-[#00D9FF]/45 hover:text-[#F5F7FF]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset Defaults
+            Reset {pricing.currencyCode} Defaults
           </button>
         </div>
 
@@ -71,10 +103,15 @@ export function RoiCalculatorSection() {
           {/* Left: Interactive Inputs */}
           <div className="lg:col-span-7">
             <div className="glass-panel-elevated rounded-3xl p-6 sm:p-8">
-              <div className="mb-6 flex items-center gap-2.5 border-b border-[#F5F7FF]/10 pb-4">
-                <Calculator className="h-4 w-4 text-[#00D9FF]" />
-                <span className="font-mono text-xs tracking-[0.2em] text-[#F5F7FF] uppercase">
-                  Scenario Assumptions (USD)
+              <div className="mb-6 flex items-center justify-between gap-2.5 border-b border-[#F5F7FF]/10 pb-4">
+                <div className="flex items-center gap-2.5">
+                  <Calculator className="h-4 w-4 text-[#00D9FF]" />
+                  <span className="font-mono text-xs tracking-[0.2em] text-[#F5F7FF] uppercase">
+                    Scenario Assumptions ({pricing.flag} {pricing.currencyCode})
+                  </span>
+                </div>
+                <span className="font-mono text-[10px] text-[#FFD36A]">
+                  {pricing.countryName}
                 </span>
               </div>
 
@@ -86,38 +123,50 @@ export function RoiCalculatorSection() {
                       htmlFor="roi-investment"
                       className="text-sm font-medium text-[#F5F7FF]"
                     >
-                      Website Investment (USD)
+                      Website Investment ({pricing.currencyCode})
                     </label>
                     <input
                       id="roi-investment"
                       type="number"
-                      min={500}
-                      max={50000}
-                      step={100}
+                      min={0}
+                      max={pricing.roiDefaults.investmentSliderMax * 4}
+                      step={pricing.roiDefaults.stepInvestment}
                       value={inputs.websiteInvestment}
                       onChange={(e) =>
                         updateField("websiteInvestment", Number(e.target.value))
                       }
-                      className="w-28 rounded-lg border border-[#F5F7FF]/15 bg-[#05070D] px-3 py-1.5 text-right font-mono text-sm text-[#00D9FF]"
+                      className="w-32 rounded-lg border border-[#F5F7FF]/15 bg-[#05070D] px-3 py-1.5 text-right font-mono text-sm text-[#00D9FF]"
                     />
                   </div>
                   <input
                     type="range"
                     aria-label="Website Investment Slider"
-                    min={999}
-                    max={15000}
-                    step={250}
-                    value={Math.min(15000, Math.max(999, inputs.websiteInvestment))}
+                    min={pricing.packages.businessLaunch}
+                    max={pricing.roiDefaults.investmentSliderMax}
+                    step={pricing.roiDefaults.stepInvestment}
+                    value={Math.min(
+                      pricing.roiDefaults.investmentSliderMax,
+                      Math.max(
+                        pricing.packages.businessLaunch,
+                        inputs.websiteInvestment
+                      )
+                    )}
                     onChange={(e) =>
                       updateField("websiteInvestment", Number(e.target.value))
                     }
                     className="teranova-range mt-3 w-full"
                   />
                   <div className="mt-1.5 flex justify-between font-mono text-[10px] text-[#A4AEC4]/75">
-                    <span>$999</span>
-                    <span>$2,499</span>
-                    <span>$4,999</span>
-                    <span>$15,000</span>
+                    <span>{formatMoney(pricing.packages.businessLaunch)}</span>
+                    <span>
+                      {formatMoney(pricing.packages.businessAccelerator)}
+                    </span>
+                    <span>
+                      {formatMoney(pricing.packages.digitalTransformation)}
+                    </span>
+                    <span>
+                      {formatMoney(pricing.roiDefaults.investmentSliderMax)}
+                    </span>
                   </div>
                 </div>
 
@@ -128,14 +177,14 @@ export function RoiCalculatorSection() {
                       htmlFor="roi-avg-revenue"
                       className="text-sm font-medium text-[#F5F7FF]"
                     >
-                      Average Customer Revenue (USD)
+                      Average Customer Revenue ({pricing.currencyCode})
                     </label>
                     <input
                       id="roi-avg-revenue"
                       type="number"
-                      min={50}
-                      max={100000}
-                      step={50}
+                      min={0}
+                      max={pricing.roiDefaults.revenueSliderMax * 10}
+                      step={pricing.roiDefaults.stepRevenue}
                       value={inputs.averageCustomerRevenue}
                       onChange={(e) =>
                         updateField(
@@ -143,18 +192,21 @@ export function RoiCalculatorSection() {
                           Number(e.target.value)
                         )
                       }
-                      className="w-28 rounded-lg border border-[#F5F7FF]/15 bg-[#05070D] px-3 py-1.5 text-right font-mono text-sm text-[#00D9FF]"
+                      className="w-32 rounded-lg border border-[#F5F7FF]/15 bg-[#05070D] px-3 py-1.5 text-right font-mono text-sm text-[#00D9FF]"
                     />
                   </div>
                   <input
                     type="range"
                     aria-label="Average Customer Revenue Slider"
-                    min={100}
-                    max={10000}
-                    step={100}
+                    min={pricing.roiDefaults.stepRevenue}
+                    max={pricing.roiDefaults.revenueSliderMax}
+                    step={pricing.roiDefaults.stepRevenue}
                     value={Math.min(
-                      10000,
-                      Math.max(100, inputs.averageCustomerRevenue)
+                      pricing.roiDefaults.revenueSliderMax,
+                      Math.max(
+                        pricing.roiDefaults.stepRevenue,
+                        inputs.averageCustomerRevenue
+                      )
                     )}
                     onChange={(e) =>
                       updateField(
@@ -266,14 +318,14 @@ export function RoiCalculatorSection() {
                       htmlFor="roi-maintenance"
                       className="text-sm font-medium text-[#F5F7FF]"
                     >
-                      Monthly Website Maintenance Cost (USD)
+                      Monthly Website Maintenance Cost ({pricing.currencyCode})
                     </label>
                     <input
                       id="roi-maintenance"
                       type="number"
                       min={0}
-                      max={5000}
-                      step={25}
+                      max={pricing.roiDefaults.maintenanceSliderMax * 5}
+                      step={pricing.roiDefaults.stepMaintenance}
                       value={inputs.monthlyMaintenanceCost}
                       onChange={(e) =>
                         updateField(
@@ -281,17 +333,17 @@ export function RoiCalculatorSection() {
                           Number(e.target.value)
                         )
                       }
-                      className="w-28 rounded-lg border border-[#F5F7FF]/15 bg-[#05070D] px-3 py-1.5 text-right font-mono text-sm text-[#00D9FF]"
+                      className="w-32 rounded-lg border border-[#F5F7FF]/15 bg-[#05070D] px-3 py-1.5 text-right font-mono text-sm text-[#00D9FF]"
                     />
                   </div>
                   <input
                     type="range"
                     aria-label="Monthly Website Maintenance Cost Slider"
                     min={0}
-                    max={1000}
-                    step={25}
+                    max={pricing.roiDefaults.maintenanceSliderMax}
+                    step={pricing.roiDefaults.stepMaintenance}
                     value={Math.min(
-                      1000,
+                      pricing.roiDefaults.maintenanceSliderMax,
                       Math.max(0, inputs.monthlyMaintenanceCost)
                     )}
                     onChange={(e) =>
@@ -313,7 +365,7 @@ export function RoiCalculatorSection() {
               <div>
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[10px] tracking-[0.22em] text-[#00D9FF] uppercase">
-                    Hypothetical Model Output
+                    Hypothetical Model Output ({pricing.currencyCode})
                   </span>
                   <span className="rounded-full border border-[#7957FF]/35 bg-[#7957FF]/12 px-2.5 py-0.5 font-mono text-[10px] text-[#C4B5FD]">
                     Estimate Only
@@ -326,14 +378,14 @@ export function RoiCalculatorSection() {
                       Estimated Monthly Incremental Contribution
                     </div>
                     <div className="mt-1.5 font-display text-2xl font-semibold text-[#F5F7FF]">
-                      {formatCurrencyUSD(outputs.monthlyIncrementalContribution)}
+                      {formatMoney(outputs.monthlyIncrementalContribution)}
                       <span className="ml-1 text-xs font-normal text-[#A4AEC4]">
                         / month
                       </span>
                     </div>
                     <div className="mt-1 font-mono text-[10px] text-[#A4AEC4]/80">
                       Net after maintenance:{" "}
-                      {formatCurrencyUSD(outputs.monthlyNetContribution)} / mo
+                      {formatMoney(outputs.monthlyNetContribution)} / mo
                     </div>
                   </div>
 
@@ -373,11 +425,11 @@ export function RoiCalculatorSection() {
                       Maintenance Costs
                     </div>
                     <div className="mt-2 font-display text-3xl font-semibold text-[#F5F7FF]">
-                      {formatCurrencyUSD(outputs.annualContributionAfterCosts)}
+                      {formatMoney(outputs.annualContributionAfterCosts)}
                     </div>
                     <div className="mt-1 font-mono text-[10px] text-[#A4AEC4]">
                       Contribution per customer:{" "}
-                      {formatCurrencyUSD(outputs.contributionPerCustomer)}
+                      {formatMoney(outputs.contributionPerCustomer)}
                     </div>
                   </div>
                 </div>
@@ -389,16 +441,18 @@ export function RoiCalculatorSection() {
                   <span>
                     <strong className="text-[#F5F7FF]">Disclaimer:</strong>{" "}
                     Figures shown are hypothetical arithmetic estimates based
-                    solely on your inputs — not promised or guaranteed financial
-                    outcomes.
+                    solely on your inputs — not promised or guaranteed revenue
+                    or lead generation outcomes.
                   </span>
                 </div>
 
                 <Link
-                  href="/#website-audit"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#3478F6] to-[#7957FF] px-5 py-3 text-sm font-semibold text-[#F5F7FF] transition-all hover:brightness-110"
+                  href={`/contact?intent=free-homepage-demo&country=${encodeURIComponent(
+                    pricing.countryName
+                  )}`}
+                  className="btn-teranova-gradient flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-all hover:brightness-110"
                 >
-                  Request Your Free Website Audit
+                  Get Your Free Personalised Homepage Demo
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
               </div>

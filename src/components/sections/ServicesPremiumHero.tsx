@@ -24,6 +24,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Ambient3DParticles } from "@/components/three/SceneWrappers";
+import { usePricing } from "@/components/pricing/PricingProvider";
 import { cn } from "@/lib/utils";
 
 interface DisciplineSpotlight {
@@ -113,12 +114,44 @@ const HERO_PILLARS = [
 ];
 
 export function ServicesPremiumHero() {
+  const { pricing, formatMoney } = usePricing();
   const [activeId, setActiveId] = useState<string>(DISCIPLINE_SPOTLIGHTS[0].id);
   const heroRef = useRef<HTMLElement>(null);
 
+  const localizedSpotlights = DISCIPLINE_SPOTLIGHTS.map((item) => {
+    if (item.id === "web-3d") {
+      return {
+        ...item,
+        startingScope: `From ${formatMoney(pricing.packages.businessLaunch, {
+          includeCode: true,
+        })}`,
+      };
+    }
+    if (item.id === "full-stack" || item.id === "mobile-ux") {
+      return {
+        ...item,
+        startingScope: `From ${formatMoney(
+          pricing.packages.businessAccelerator,
+          { includeCode: true }
+        )}`,
+      };
+    }
+    return item;
+  });
+
+  const localizedHeroPillars = HERO_PILLARS.map((pillar) =>
+    pillar.title === "Fixed USD Scope"
+      ? {
+          ...pillar,
+          title: `Fixed ${pricing.currencyCode} Scope`,
+          subtitle: `Packages ${formatMoney(pricing.packages.businessLaunch)}+`,
+        }
+      : pillar
+  );
+
   const active =
-    DISCIPLINE_SPOTLIGHTS.find((d) => d.id === activeId) ??
-    DISCIPLINE_SPOTLIGHTS[0];
+    localizedSpotlights.find((d) => d.id === activeId) ??
+    localizedSpotlights[0];
 
   // Zero-rerender silky spring parallax reacting to pointer movement across the hardware stage
   const pointerX = useMotionValue(0);
@@ -315,7 +348,7 @@ export function ServicesPremiumHero() {
               aria-label="Core engineering discipline preview"
               className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
             >
-              {DISCIPLINE_SPOTLIGHTS.map((item) => {
+              {localizedSpotlights.map((item) => {
                 const Icon = item.icon;
                 const isSelected = item.id === active.id;
                 return (
@@ -454,7 +487,7 @@ export function ServicesPremiumHero() {
           className="gold-glass-bar relative overflow-hidden rounded-2xl px-5 py-4"
         >
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-center lg:divide-x lg:divide-[#D4AF37]/28">
-            {HERO_PILLARS.map((pillar) => {
+            {localizedHeroPillars.map((pillar) => {
               const Icon = pillar.icon;
               return (
                 <div

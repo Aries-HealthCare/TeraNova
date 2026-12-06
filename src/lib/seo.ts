@@ -1,5 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { globalMarkets } from "@/data/markets";
+import type { CountryPricingRecord } from "@/config/pricing-engine";
 
 /**
  * Genuine, deterministic last-modification dates for sitemap and structured data.
@@ -141,7 +142,11 @@ export function buildServiceJsonLd(opts: {
   serviceTypes?: string[];
   areaServedCountries?: string[];
   startingPriceUsd?: number;
+  startingPrice?: number;
+  priceCurrency?: string;
 }) {
+  const offerPrice = opts.startingPrice ?? opts.startingPriceUsd;
+  const offerCurrency = opts.priceCurrency ?? "USD";
   return {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -160,16 +165,54 @@ export function buildServiceJsonLd(opts: {
         name: countryName,
       })
     ),
-    ...(opts.startingPriceUsd
+    ...(offerPrice
       ? {
           offers: {
             "@type": "Offer",
-            priceCurrency: "USD",
-            price: String(opts.startingPriceUsd),
+            priceCurrency: offerCurrency,
+            price: String(offerPrice),
             url: absoluteUrl("/pricing"),
           },
         }
       : {}),
+  };
+}
+
+export function buildPricingOfferCatalogJsonLd(pricing: CountryPricingRecord) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    name: `${siteConfig.brandName} — ${pricing.countryName} Website Development Packages (${pricing.currencyCode})`,
+    url: absoluteUrl("/pricing"),
+    provider: {
+      "@id": ENTITY_IDS.organization,
+    },
+    itemListElement: [
+      {
+        "@type": "Offer",
+        name: "Business Launch",
+        priceCurrency: pricing.currencyCode,
+        price: String(pricing.packages.businessLaunch),
+        url: absoluteUrl("/pricing"),
+        availability: "https://schema.org/InStock",
+      },
+      {
+        "@type": "Offer",
+        name: "Business Accelerator",
+        priceCurrency: pricing.currencyCode,
+        price: String(pricing.packages.businessAccelerator),
+        url: absoluteUrl("/pricing"),
+        availability: "https://schema.org/InStock",
+      },
+      {
+        "@type": "Offer",
+        name: "Digital Transformation",
+        priceCurrency: pricing.currencyCode,
+        price: String(pricing.packages.digitalTransformation),
+        url: absoluteUrl("/pricing"),
+        availability: "https://schema.org/InStock",
+      },
+    ],
   };
 }
 

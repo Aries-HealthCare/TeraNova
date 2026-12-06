@@ -7,8 +7,10 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { PricingPlatforms3D } from "@/components/three/SceneWrappers";
+import { usePricing } from "@/components/pricing/PricingProvider";
 
 export function PricingHeroStage() {
+  const { pricing, formatMoney } = usePricing();
   const sectionRef = useRef<HTMLElement>(null);
   const scrollProgressRef = useRef<number>(0);
 
@@ -85,9 +87,19 @@ export function PricingHeroStage() {
         </h1>
 
         <p className="mx-auto mt-5 max-w-2xl rounded-2xl border border-[#D4AF37]/20 bg-[#05070D]/68 px-5 py-3 text-base leading-relaxed text-[#D8DEE8]/94 backdrop-blur-md sm:text-lg">
-          Whether you are launching an authoritative flagship website ($999+) or
-          commissioning a bespoke 3D &amp; AI-powered platform ($4,999+), every
-          project starts with a written fixed-scope USD quotation.
+          Showing {pricing.countryName} ({pricing.currencyCode}) pricing: from{" "}
+          <strong className="text-white">
+            {formatMoney(pricing.packages.businessLaunch, { includeCode: true })}
+          </strong>{" "}
+          for a flagship Business Launch to{" "}
+          <strong className="text-white">
+            {formatMoney(pricing.packages.digitalTransformation, {
+              includeCode: true,
+            })}
+            +
+          </strong>{" "}
+          for bespoke 3D &amp; AI platforms — starting with a free personalised
+          homepage concept.
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3.5">
@@ -99,10 +111,12 @@ export function PricingHeroStage() {
             <ArrowUpRight className="h-4 w-4" />
           </a>
           <Link
-            href="/audit"
+            href={`/contact?intent=free-homepage-demo&country=${encodeURIComponent(
+              pricing.countryName
+            )}`}
             className="btn-gold-glass inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-medium"
           >
-            Start With a Free Audit
+            Get Your Free Personalised Homepage Demo
           </Link>
         </div>
       </div>

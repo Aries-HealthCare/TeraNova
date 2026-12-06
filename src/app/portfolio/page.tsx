@@ -199,9 +199,10 @@ export default function PortfolioIndexPage() {
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#D8DEE8]/88">
                 Tell us which portfolio style fits your business — or share your
-                current website URL. We deliver a clear written scope, timeline
-                and fixed USD quotation starting from $999 for UK, USA, Canada
-                and global businesses.
+                current website URL. Start with a complimentary personalised
+                homepage concept and receive a written fixed-scope regional
+                quotation for UK, USA, Canada, Europe, UAE, Australia, India and
+                global markets.
               </p>
 
               <div className="mt-6 space-y-3">
