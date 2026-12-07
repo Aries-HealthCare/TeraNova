@@ -7,7 +7,7 @@ import { getWhatsAppUrl, siteConfig } from "@/config/site";
 
 export function FloatingLeadDock() {
   const pathname = usePathname();
-  if (pathname?.endsWith("/live")) {
+  if (pathname?.endsWith("/live") || pathname?.startsWith("/admin")) {
     return null;
   }
 

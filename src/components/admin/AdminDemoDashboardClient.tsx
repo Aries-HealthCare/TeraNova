@@ -1,175 +1,103 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
-  CheckCircle2,
-  Copy,
-  Download,
-  ExternalLink,
-  FileCode2,
+  Activity,
+  ArrowUpRight,
+  BarChart3,
+  Briefcase,
+  CreditCard,
+  Database,
+  FileText,
   Filter,
+  FolderKanban,
+  HardDrive,
+  Inbox,
+  LayoutDashboard,
   Lock,
   LogOut,
-  Plus,
+  Mail,
+  Menu,
   RefreshCw,
   Search,
-  Send,
   ShieldCheck,
-  Sparkles,
-  Trash2,
+  Table2,
+  X,
 } from "lucide-react";
 import {
   DEMO_INDUSTRIES,
   DEMO_REQUEST_STATUSES,
   DEMO_STATUS_LABELS,
   type DemoPriority,
-  type DemoProjectBrief,
   type DemoRequestStatus,
 } from "@/lib/demo-types";
+import { TeraNovaLogo } from "@/components/brand/TeraNovaLogo";
+import { AdminDealInspectorDrawer } from "@/components/admin/AdminDealInspectorDrawer";
+import {
+  formatShortDate,
+  getInitials,
+  getPriorityBadgeClass,
+  getStatusBadgeClass,
+  type AdminDetailResponse,
+  type AdminListResponse,
+  type CrmOverviewResponse,
+  type GeneratedBriefPayload,
+} from "@/components/admin/admin-crm-types";
 
-interface AdminListResponse {
-  actor: { email: string; role: string };
-  storageStatus: { provider: string; configured: boolean; reason?: string };
-  overview: {
-    totalDemoRequests: number;
-    newRequests: number;
-    qualifiedLeads: number;
-    awaitingInformation: number;
-    demosInDevelopment: number;
-    demosReadyForReview: number;
-    demosShared: number;
-    demosViewed: number;
-    changesRequested: number;
-    approvedDemos: number;
-    quotationsIssued: number;
-    depositsReceived: number;
-    convertedCustomers: number;
-    demoToSaleConversionRate: number;
-  };
-  analytics: {
-    formCompletionRate: number | null;
-    stepCompletions: Record<number, number>;
-    qualificationRate: number;
-    avgDemoPrepHours: number | null;
-    demoApprovalRate: number;
-    demoToPaidConversionRate: number;
-    revenueByCountry: Record<string, { currency: string; totalMajor: number; count: number }>;
-    revenueByPackage: Record<string, { count: number; estimatedTotalMajor: number }>;
-    avgCostPerCompletedDemoMajor: number | null;
-  };
-  requests: {
-    requestId: string;
-    status: DemoRequestStatus;
-    packageId: string;
-    packageName: string;
-    countryCode: string;
-    countryName: string;
-    currencyCode: string;
-    formattedStartingPrice: string;
-    customerName: string;
-    customerEmail: string;
-    companyName: string;
-    industry: string;
-    priority: DemoPriority;
-    assignedTo: string | null;
-    linkedQuoteId: string | null;
-    followUpAt: string | null;
-    submittedAt: string | null;
-  }[];
-}
+type CrmModule =
+  | "overview"
+  | "kanban"
+  | "deals"
+  | "leads"
+  | "quotations"
+  | "logs";
 
-interface AdminDetailResponse {
-  requestId: string;
-  status: DemoRequestStatus;
-  priority: DemoPriority;
-  assignedTo: string | null;
-  followUpAt: string | null;
-  linkedQuoteId: string | null;
-  approvedDemoVersionId: string | null;
-  demoCostEstimateMajor: number;
-  pricingSnapshot: {
-    packageId?: string;
-    packageName?: string;
-    countryCode?: string;
-    countryName?: string;
-    currencyCode?: string;
-    formattedStartingPrice?: string;
-    maxPagesLabel?: string;
-  };
-  brief: DemoProjectBrief;
-  assets: {
-    assetId: string;
-    category: string;
-    originalFilename: string;
-    mimeType: string;
-    sizeBytes: number;
-    scanStatus: string;
-    createdAt: string;
-  }[];
-  versions: {
-    versionId: string;
-    versionNumber: number;
-    title: string;
-    previewUrl: string;
-    designExplanation: string;
-    highlights: string[];
-    expiresAt: string;
-    revokedAt: string | null;
-    sharedAt: string | null;
-    viewCount: number;
-    approvedAt: string | null;
-  }[];
-  feedback: {
-    feedbackId: string;
-    versionId: string;
-    actionType: string;
-    payload: Record<string, unknown>;
-    submittedByEmail: string;
-    createdAt: string;
-  }[];
-  statusHistory: {
-    historyId: string;
-    previousStatus: string | null;
-    newStatus: string;
-    actorId: string;
-    actorRole: string;
-    note: string | null;
-    createdAt: string;
-  }[];
-  internalNotes: {
-    noteId: string;
-    authorEmail: string;
-    note: string;
-    followUpAt: string | null;
-    createdAt: string;
-  }[];
-  notifications: {
-    notificationId: string;
-    eventType: string;
-    recipientEmail: string;
-    subject: string;
-    status: string;
-    lastError: string | null;
-    createdAt: string;
-  }[];
-}
-
-interface GeneratedBriefPayload {
-  requestId: string;
-  antigravityPrompt: string;
-  markdownBrief: string;
-  structuredJson: Record<string, unknown>;
-}
-
-function downloadTextFile(filename: string, content: string, mime: string) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
+const KANBAN_COLUMNS: {
+  id: string;
+  label: string;
+  accent: string;
+  statuses: DemoRequestStatus[];
+}[] = [
+  {
+    id: "intake",
+    label: "New Intake",
+    accent: "border-t-sky-400",
+    statuses: ["submitted", "under_review"],
+  },
+  {
+    id: "qualified",
+    label: "Qualified & Info",
+    accent: "border-t-indigo-400",
+    statuses: ["qualified", "awaiting_information"],
+  },
+  {
+    id: "building",
+    label: "Demo In Build",
+    accent: "border-t-violet-400",
+    statuses: ["demo_in_development", "revision_in_progress", "demo_ready"],
+  },
+  {
+    id: "review",
+    label: "Client Review",
+    accent: "border-t-[#FFD36A]",
+    statuses: ["demo_shared", "demo_viewed", "changes_requested"],
+  },
+  {
+    id: "won",
+    label: "Approved & Quoted",
+    accent: "border-t-emerald-400",
+    statuses: [
+      "demo_approved",
+      "quotation_issued",
+      "quotation_accepted",
+      "deposit_pending",
+      "deposit_paid",
+      "development_started",
+      "converted",
+    ],
+  },
+];
 
 export function AdminDemoDashboardClient() {
   const [authChecked, setAuthChecked] = useState(false);
@@ -177,19 +105,29 @@ export function AdminDemoDashboardClient() {
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  const [activeModule, setActiveModule] = useState<CrmModule>("overview");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [dashboard, setDashboard] = useState<AdminListResponse | null>(null);
+  const [crmData, setCrmData] = useState<CrmOverviewResponse | null>(null);
   const [listError, setListError] = useState("");
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [industryFilter, setIndustryFilter] = useState("");
   const [packageFilter, setPackageFilter] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("");
 
+  const [expandedLeadId, setExpandedLeadId] = useState<string | null>(null);
+
+  // Deal Inspector states
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
   const [detail, setDetail] = useState<AdminDetailResponse | null>(null);
   const [briefOut, setBriefOut] = useState<GeneratedBriefPayload | null>(null);
-  const [copiedPrompt, setCopiedPrompt] = useState(false);
 
   // Admin mutation states
   const [nextStatus, setNextStatus] = useState<DemoRequestStatus>("under_review");
@@ -209,7 +147,8 @@ export function AdminDemoDashboardClient() {
   const [verExpiryDays, setVerExpiryDays] = useState(14);
   const [createdReviewUrl, setCreatedReviewUrl] = useState("");
 
-  const fetchList = useCallback(async () => {
+  const fetchAllCrmData = useCallback(async () => {
+    setIsRefreshing(true);
     setListError("");
     const params = new URLSearchParams();
     if (search) params.set("search", search);
@@ -218,71 +157,104 @@ export function AdminDemoDashboardClient() {
     if (packageFilter) params.set("packageId", packageFilter);
     if (priorityFilter) params.set("priority", priorityFilter);
 
-    const res = await fetch(`/api/admin/demo-requests?${params.toString()}`, {
-      cache: "no-store",
-    });
-    if (res.status === 401 || res.status === 403) {
-      setAuthenticated(false);
+    try {
+      const [demoRes, crmRes] = await Promise.all([
+        fetch(`/api/admin/demo-requests?${params.toString()}`, { cache: "no-store" }),
+        fetch(`/api/admin/crm-overview`, { cache: "no-store" }),
+      ]);
+
+      if (demoRes.status === 401 || demoRes.status === 403) {
+        setAuthenticated(false);
+        setAuthChecked(true);
+        return;
+      }
+
+      const demoJson = (await demoRes.json()) as AdminListResponse & { error?: string };
       setAuthChecked(true);
-      return;
+      if (!demoRes.ok) {
+        setListError(demoJson.error || "Could not load CRM data.");
+        return;
+      }
+      setAuthenticated(true);
+      setDashboard(demoJson);
+
+      if (crmRes.ok) {
+        setCrmData((await crmRes.json()) as CrmOverviewResponse);
+      }
+    } catch {
+      setAuthChecked(true);
+      setListError("Network error while refreshing CRM workspace.");
+    } finally {
+      setIsRefreshing(false);
     }
-    const json = (await res.json()) as AdminListResponse & { error?: string };
-    setAuthChecked(true);
-    if (!res.ok) {
-      setListError(json.error || "Could not load demo requests.");
-      return;
-    }
-    setAuthenticated(true);
-    setDashboard(json);
   }, [industryFilter, packageFilter, priorityFilter, search, statusFilter]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      void fetchList();
+      void fetchAllCrmData();
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [fetchList]);
+  }, [fetchAllCrmData]);
 
   async function loadDetail(requestId: string) {
     setSelectedId(requestId);
+    setDetailLoading(true);
     setBriefOut(null);
     setCreatedReviewUrl("");
     setMutationBanner("");
-    const res = await fetch(`/api/admin/demo-requests/${encodeURIComponent(requestId)}`, {
-      cache: "no-store",
-    });
-    if (res.ok) {
-      const json = (await res.json()) as AdminDetailResponse;
-      setDetail(json);
-      setNextStatus(json.status);
-      setNextPriority(json.priority);
-      setAssignedTo(json.assignedTo || "");
-      setFollowUpAt(json.followUpAt || "");
+    try {
+      const res = await fetch(`/api/admin/demo-requests/${encodeURIComponent(requestId)}`, {
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const json = (await res.json()) as AdminDetailResponse;
+        setDetail(json);
+        setNextStatus(json.status);
+        setNextPriority(json.priority);
+        setAssignedTo(json.assignedTo || "");
+        setFollowUpAt(json.followUpAt || "");
+      }
+    } finally {
+      setDetailLoading(false);
     }
+  }
+
+  function closeInspector() {
+    setSelectedId(null);
+    setDetail(null);
+    setBriefOut(null);
+    setCreatedReviewUrl("");
+    setMutationBanner("");
   }
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setLoginError("");
-    const res = await fetch("/api/commercial/auth/session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: loginEmail.trim(), password: loginPassword }),
-    });
-    const json = (await res.json()) as { ok?: boolean; error?: string };
-    if (!res.ok || !json.ok) {
-      setLoginError(json.error || "Authentication failed.");
-      return;
+    setIsLoggingIn(true);
+    try {
+      const res = await fetch("/api/commercial/auth/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: loginEmail.trim(), password: loginPassword }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setLoginError(json.error || "Authentication failed.");
+        return;
+      }
+      setLoginPassword("");
+      await fetchAllCrmData();
+    } finally {
+      setIsLoggingIn(false);
     }
-    setLoginPassword("");
-    await fetchList();
   }
 
   async function handleLogout() {
     await fetch("/api/commercial/auth/session", { method: "DELETE" });
     setAuthenticated(false);
     setDashboard(null);
-    setDetail(null);
+    setCrmData(null);
+    closeInspector();
   }
 
   async function handleGenerateBrief() {
@@ -321,8 +293,8 @@ export function AdminDemoDashboardClient() {
     }
     setInternalNote("");
     setCustomerMessage("");
-    setMutationBanner("Request updated and audited.");
-    await Promise.all([fetchList(), loadDetail(selectedId)]);
+    setMutationBanner("Deal record updated and audited.");
+    await Promise.all([fetchAllCrmData(), loadDetail(selectedId)]);
   }
 
   async function handleAttachVersion(e: React.FormEvent) {
@@ -360,7 +332,7 @@ export function AdminDemoDashboardClient() {
     setVerExplain("");
     setVerHighlights("");
     setMutationBanner("Private demo preview attached and shared!");
-    await Promise.all([fetchList(), loadDetail(selectedId)]);
+    await Promise.all([fetchAllCrmData(), loadDetail(selectedId)]);
   }
 
   async function handleRevokeVersion(versionId: string) {
@@ -402,754 +374,1197 @@ export function AdminDemoDashboardClient() {
     setMutationBanner(
       `Authorised draft quotation ${json.quoteId} created (requires approval & customer acceptance).`
     );
-    await Promise.all([fetchList(), loadDetail(selectedId)]);
+    await Promise.all([fetchAllCrmData(), loadDetail(selectedId)]);
   }
+
+  const filteredLeads = useMemo(() => {
+    const list = crmData?.leads || [];
+    const q = search.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(
+      (l) =>
+        l.leadId.toLowerCase().includes(q) ||
+        l.contactName.toLowerCase().includes(q) ||
+        l.customerEmail.toLowerCase().includes(q) ||
+        (l.company || "").toLowerCase().includes(q) ||
+        l.country.toLowerCase().includes(q)
+    );
+  }, [crmData?.leads, search]);
+
+  const filteredQuotations = useMemo(() => {
+    const list = crmData?.quotations || [];
+    const q = search.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(
+      (qt) =>
+        qt.quoteId.toLowerCase().includes(q) ||
+        qt.customerName.toLowerCase().includes(q) ||
+        qt.customerEmail.toLowerCase().includes(q) ||
+        (qt.company || "").toLowerCase().includes(q)
+    );
+  }, [crmData?.quotations, search]);
 
   if (!authChecked) {
     return (
-      <section className="mx-auto max-w-md px-4 pt-36 pb-24 text-center text-sm text-[#C8D1E3]">
-        Verifying commercial RBAC session...
-      </section>
+      <div className="flex min-h-screen items-center justify-center bg-[#060913] px-4 text-sm text-slate-300">
+        Verifying TeraNova CRM commercial session...
+      </div>
     );
   }
 
   if (!authenticated) {
     return (
-      <section className="mx-auto max-w-md px-4 pt-32 pb-24">
-        <div className="rounded-3xl border border-[#D4AF37]/42 bg-[#080F21]/95 p-7 shadow-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/12 px-3 py-1 font-mono text-[11px] font-semibold text-[#FFD36A] uppercase">
-            <Lock className="h-3.5 w-3.5" /> TeraNova Commercial RBAC
+      <div className="flex min-h-screen items-center justify-center bg-[#060913] px-4 py-12">
+        <div className="w-full max-w-md rounded-2xl border border-white/12 bg-[#090F20] p-7 shadow-[0_24px_80px_rgba(0,0,0,0.8)] sm:p-8">
+          <div className="flex items-center justify-between gap-3">
+            <TeraNovaLogo compact />
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/12 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#FFD36A] uppercase">
+              <Lock className="h-3 w-3" /> CRM OS
+            </span>
           </div>
-          <h1 className="mt-4 font-display text-2xl font-bold text-[#F5F7FF]">
-            Demo Request Administration
-          </h1>
-          <p className="mt-1.5 text-xs text-[#9FAAC0]">
-            Sign in with your authorised TeraNova commercial account (Sales Ops,
-            Commercial Manager, or Founder).
-          </p>
+
+          <div className="mt-6">
+            <h1 className="font-display text-2xl font-bold text-white">
+              TeraNova Admin CRM
+            </h1>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+              Authorised commercial portal for Sales Ops, Commercial Managers, and Founder review.
+            </p>
+          </div>
+
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#E5EBF7]">Email</label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-200">
+                Work Email
+              </label>
               <input
                 type="email"
                 required
+                autoComplete="username"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-[#05070D] px-3.5 py-2.5 text-sm text-white"
+                placeholder="teranova.infotech@gmail.com"
+                className="w-full rounded-xl border border-white/15 bg-[#050812] px-3.5 py-2.5 text-sm text-white focus:border-[#D4AF37]/60 focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#E5EBF7]">Password</label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-200">
+                Password
+              </label>
               <input
                 type="password"
                 required
+                autoComplete="current-password"
                 value={loginPassword}
                 onChange={(e) => setLoginPassword(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-[#05070D] px-3.5 py-2.5 text-sm text-white"
+                className="w-full rounded-xl border border-white/15 bg-[#050812] px-3.5 py-2.5 text-sm text-white focus:border-[#D4AF37]/60 focus:outline-none"
               />
             </div>
-            {loginError && <p className="text-xs text-rose-400">{loginError}</p>}
+            {loginError && (
+              <p className="rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                {loginError}
+              </p>
+            )}
             <button
               type="submit"
-              className="btn-teranova-gradient w-full rounded-full py-2.5 text-xs font-bold"
+              disabled={isLoggingIn}
+              className="btn-teranova-gradient w-full rounded-xl py-2.5 text-xs font-bold disabled:opacity-60"
             >
-              Sign In to Admin Dashboard
+              {isLoggingIn ? "Signing In..." : "Sign In to TeraNova CRM"}
             </button>
           </form>
+
+          <div className="mt-6 border-t border-white/10 pt-4 text-center">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-[#FFD36A]"
+            >
+              Return to teranovainfotech.com <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
-      </section>
+      </div>
     );
   }
 
   const ov = dashboard?.overview;
+  const requests = dashboard?.requests || [];
 
-  return (
-    <section className="mx-auto max-w-[1440px] px-4 pt-28 pb-24 sm:px-6 lg:px-8 space-y-6">
-      {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#D4AF37]/38 bg-[#080F21]/92 p-5">
-        <div>
-          <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#FFD36A] uppercase">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Internal Demo Conversion Operations · {dashboard?.actor.email} ({dashboard?.actor.role})
-          </div>
-          <h1 className="mt-1 font-display text-2xl font-bold text-[#F5F7FF] sm:text-3xl">
-            Free Personalised Demo Command Center
-          </h1>
+  const navItems: {
+    id: CrmModule;
+    label: string;
+    icon: typeof LayoutDashboard;
+    count?: number;
+  }[] = [
+    { id: "overview", label: "Overview", icon: LayoutDashboard },
+    {
+      id: "kanban",
+      label: "Pipeline Board",
+      icon: FolderKanban,
+      count: ov?.totalDemoRequests ?? 0,
+    },
+    {
+      id: "deals",
+      label: "Demo Requests",
+      icon: Table2,
+      count: requests.length,
+    },
+    {
+      id: "leads",
+      label: "Website Leads",
+      icon: Inbox,
+      count: crmData?.counts.leads ?? 0,
+    },
+    {
+      id: "quotations",
+      label: "Quotes & Billing",
+      icon: CreditCard,
+      count: crmData?.counts.quotations ?? 0,
+    },
+    {
+      id: "logs",
+      label: "Emails & Audit",
+      icon: ShieldCheck,
+      count: crmData?.counts.notifications ?? 0,
+    },
+  ];
+
+  const moduleMeta: Record<CrmModule, { title: string; subtitle: string }> = {
+    overview: {
+      title: "Executive CRM Overview",
+      subtitle: "Live pipeline velocity, demo conversion metrics, and studio revenue outlook.",
+    },
+    kanban: {
+      title: "Demo Conversion Pipeline",
+      subtitle: "Track every personalised homepage deal across qualification, build, and close.",
+    },
+    deals: {
+      title: "Demo Requests Directory",
+      subtitle: "Filter, assign, inspect scope, attach previews, and convert deals to quotations.",
+    },
+    leads: {
+      title: "Website Enquiries & Audit Leads",
+      subtitle: "Inbound contact forms, free website audits, and white-label agency applications.",
+    },
+    quotations: {
+      title: "Quotations & Payment Transactions",
+      subtitle: "Server-signed client quotations and Razorpay deposit/balance settlements.",
+    },
+    logs: {
+      title: "Email Dispatch & Security Audit",
+      subtitle: "Resend notification trail and commercial RBAC activity history.",
+    },
+  };
+
+  const renderSidebarContent = () => (
+    <div className="flex h-full flex-col justify-between">
+      <div className="space-y-6 p-4">
+        <div className="flex items-center justify-between px-2">
+          <TeraNovaLogo compact />
+          <span className="rounded-md border border-[#D4AF37]/35 bg-[#D4AF37]/12 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FFD36A]">
+            CRM
+          </span>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void fetchList()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-2 text-xs text-[#E5EBF7] hover:border-[#D4AF37]/50"
+
+        <nav aria-label="CRM Navigation" className="space-y-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeModule === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setActiveModule(item.id);
+                  setMobileNavOpen(false);
+                }}
+                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
+                  active
+                    ? "border border-[#D4AF37]/40 bg-[#D4AF37]/14 text-[#FFD36A]"
+                    : "border border-transparent text-slate-300 hover:bg-white/5 hover:text-white"
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {item.label}
+                </span>
+                {typeof item.count === "number" && (
+                  <span
+                    className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
+                      active
+                        ? "bg-[#D4AF37]/25 text-[#FFD36A]"
+                        : "bg-white/8 text-slate-400"
+                    }`}
+                  >
+                    {item.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* User Profile Card */}
+      <div className="border-t border-white/10 p-4 space-y-3">
+        <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-[#050914] p-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#D4AF37]/20 font-display text-xs font-bold text-[#FFD36A]">
+            {getInitials(dashboard?.actor.email)}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-xs font-semibold text-white">
+              {dashboard?.actor.email}
+            </div>
+            <div className="font-mono text-[10px] text-emerald-300 uppercase">
+              {dashboard?.actor.role}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <Link
+            href="/"
+            target="_blank"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-[11px] text-slate-300 hover:border-white/25 hover:text-white"
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Refresh
-          </button>
+            Live Site <ArrowUpRight className="h-3 w-3" />
+          </Link>
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/35 px-3.5 py-2 text-xs text-rose-200 hover:bg-rose-500/15"
+            className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/20"
           >
-            <LogOut className="h-3.5 w-3.5" /> Sign Out
+            <LogOut className="h-3 w-3" /> Sign Out
           </button>
         </div>
       </div>
+    </div>
+  );
 
-      {listError && (
-        <div className="rounded-2xl border border-rose-500/40 bg-rose-500/12 p-4 text-xs text-rose-200">
-          {listError}
-        </div>
-      )}
+  return (
+    <div className="flex min-h-screen bg-[#060913] text-slate-100">
+      {/* Desktop Left Sidebar */}
+      <aside className="hidden w-64 shrink-0 border-r border-white/10 bg-[#080E1E] lg:block">
+        <div className="sticky top-0 h-screen">{renderSidebarContent()}</div>
+      </aside>
 
-      {/* 14-Metric Overview KPI Grid (Section 9) */}
-      {ov && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
-          {[
-            ["Total Requests", ov.totalDemoRequests],
-            ["New Requests", ov.newRequests],
-            ["Qualified Leads", ov.qualifiedLeads],
-            ["Awaiting Info", ov.awaitingInformation],
-            ["In Development", ov.demosInDevelopment],
-            ["Ready for Review", ov.demosReadyForReview],
-            ["Demos Shared", ov.demosShared],
-            ["Demos Viewed", ov.demosViewed],
-            ["Changes Req.", ov.changesRequested],
-            ["Approved Demos", ov.approvedDemos],
-            ["Quotes Issued", ov.quotationsIssued],
-            ["Deposits Paid", ov.depositsReceived],
-            ["Converted", ov.convertedCustomers],
-            ["Conversion Rate", `${ov.demoToSaleConversionRate}%`],
-          ].map(([label, val]) => (
-            <div
-              key={String(label)}
-              className="rounded-2xl border border-white/10 bg-[#070D1D]/90 p-3.5"
-            >
-              <div className="text-[10px] font-mono text-[#94A3B8] uppercase">{label}</div>
-              <div className="mt-1 font-display text-xl font-bold text-[#FFD36A]">{val}</div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Conversion Funnel & Revenue Intelligence (Section 19) */}
-      {dashboard?.analytics && (
-        <div className="grid gap-4 rounded-3xl border border-white/10 bg-[#070D1D]/85 p-5 sm:grid-cols-2 lg:grid-cols-4 text-xs">
-          <div>
-            <div className="font-mono text-[10px] text-[#94A3B8] uppercase">Form Completion Rate</div>
-            <div className="mt-1 text-lg font-bold text-[#F5F7FF]">
-              {dashboard.analytics.formCompletionRate !== null
-                ? `${dashboard.analytics.formCompletionRate}%`
-                : "No sessions yet"}
-            </div>
-          </div>
-          <div>
-            <div className="font-mono text-[10px] text-[#94A3B8] uppercase">Qualification / Approval</div>
-            <div className="mt-1 text-lg font-bold text-[#F5F7FF]">
-              {dashboard.analytics.qualificationRate}% / {dashboard.analytics.demoApprovalRate}%
-            </div>
-          </div>
-          <div>
-            <div className="font-mono text-[10px] text-[#94A3B8] uppercase">Avg Demo Prep Time</div>
-            <div className="mt-1 text-lg font-bold text-[#F5F7FF]">
-              {dashboard.analytics.avgDemoPrepHours !== null
-                ? `${dashboard.analytics.avgDemoPrepHours} hrs`
-                : "Pending first build"}
-            </div>
-          </div>
-          <div>
-            <div className="font-mono text-[10px] text-[#94A3B8] uppercase">Private Asset Storage</div>
-            <div className="mt-1 text-sm font-semibold text-[#FFD36A]">
-              {dashboard.storageStatus.configured
-                ? `Active (${dashboard.storageStatus.provider})`
-                : "Unconfigured (S3/R2 env needed)"}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-white/10 bg-[#080F21]/80 p-4">
-        <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8D9BB5]" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search reference, company, email, country..."
-            className="w-full rounded-xl border border-white/15 bg-[#05070D] py-2 pr-3 pl-9 text-xs text-white"
+      {/* Mobile Sidebar Drawer */}
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/70"
+            onClick={() => setMobileNavOpen(false)}
+            aria-hidden="true"
           />
-        </div>
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-white/15 bg-[#05070D] px-3 py-2 text-xs text-white"
-        >
-          <option value="">All Statuses</option>
-          {DEMO_REQUEST_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {DEMO_STATUS_LABELS[s]}
-            </option>
-          ))}
-        </select>
-        <select
-          value={industryFilter}
-          onChange={(e) => setIndustryFilter(e.target.value)}
-          className="rounded-xl border border-white/15 bg-[#05070D] px-3 py-2 text-xs text-white"
-        >
-          <option value="">All Industries</option>
-          {DEMO_INDUSTRIES.map((i) => (
-            <option key={i.id} value={i.id}>
-              {i.label}
-            </option>
-          ))}
-        </select>
-        <select
-          value={packageFilter}
-          onChange={(e) => setPackageFilter(e.target.value)}
-          className="rounded-xl border border-white/15 bg-[#05070D] px-3 py-2 text-xs text-white"
-        >
-          <option value="">All Packages</option>
-          <option value="business-launch">Business Launch</option>
-          <option value="business-accelerator">Business Accelerator</option>
-          <option value="digital-transformation">Digital Transformation</option>
-          <option value="not-sure">Not Sure</option>
-        </select>
-        <select
-          value={priorityFilter}
-          onChange={(e) => setPriorityFilter(e.target.value)}
-          className="rounded-xl border border-white/15 bg-[#05070D] px-3 py-2 text-xs text-white"
-        >
-          <option value="">All Priorities</option>
-          <option value="urgent">Urgent</option>
-          <option value="high">High</option>
-          <option value="normal">Normal</option>
-          <option value="low">Low</option>
-        </select>
-        <button
-          type="button"
-          onClick={() => void fetchList()}
-          className="inline-flex items-center gap-1 rounded-xl border border-[#D4AF37]/45 bg-[#D4AF37]/15 px-3.5 py-2 text-xs font-semibold text-[#FFD36A]"
-        >
-          <Filter className="h-3.5 w-3.5" /> Apply
-        </button>
-      </div>
-
-      {/* Main Split: Requests Table + Detail Workspace */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-5 space-y-2.5">
-          {dashboard?.requests.length === 0 && (
-            <div className="rounded-2xl border border-white/10 bg-[#070D1D] p-6 text-center text-xs text-[#94A3B8]">
-              No submitted demo requests match the active filters.
-            </div>
-          )}
-          {dashboard?.requests.map((req) => (
+          <aside className="relative z-10 h-full w-64 border-r border-white/12 bg-[#080E1E]">
             <button
-              key={req.requestId}
               type="button"
-              onClick={() => void loadDetail(req.requestId)}
-              className={`w-full rounded-2xl border p-4 text-left transition-all ${
-                selectedId === req.requestId
-                  ? "border-[#FFD36A] bg-[#D4AF37]/14"
-                  : "border-white/10 bg-[#070D1D]/90 hover:border-[#D4AF37]/40"
+              aria-label="Close navigation"
+              onClick={() => setMobileNavOpen(false)}
+              className="absolute top-4 right-3 rounded-lg p-1 text-slate-400 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            {renderSidebarContent()}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content Workspace */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Top Sticky Command Header */}
+        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#080E1E]/95 px-4 py-3 backdrop-blur-xl sm:px-6">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open CRM menu"
+              className="rounded-lg border border-white/12 bg-white/5 p-2 text-slate-300 lg:hidden"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <div>
+              <h1 className="font-display text-base font-bold text-white sm:text-lg">
+                {moduleMeta[activeModule].title}
+              </h1>
+              <p className="hidden text-xs text-slate-400 sm:block">
+                {moduleMeta[activeModule].subtitle}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative w-48 sm:w-64">
+              <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-slate-400" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search deals, emails, quotes..."
+                className="w-full rounded-xl border border-white/12 bg-[#050812] py-1.5 pr-3 pl-8 text-xs text-white placeholder:text-slate-500 focus:border-[#D4AF37]/50 focus:outline-none"
+              />
+            </div>
+
+            <span className="hidden items-center gap-1 rounded-lg border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1.5 font-mono text-[10px] text-emerald-300 xl:inline-flex">
+              <Database className="h-3 w-3" /> DB Live
+            </span>
+            <span
+              className={`hidden items-center gap-1 rounded-lg border px-2.5 py-1.5 font-mono text-[10px] xl:inline-flex ${
+                dashboard?.storageStatus.configured
+                  ? "border-cyan-400/25 bg-cyan-500/10 text-cyan-300"
+                  : "border-amber-400/30 bg-amber-500/10 text-amber-300"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs font-bold text-[#FFD36A]">{req.requestId}</span>
-                <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[10px] font-semibold text-[#E5EBF7]">
-                  {DEMO_STATUS_LABELS[req.status] || req.status}
-                </span>
-              </div>
-              <div className="mt-1.5 text-sm font-bold text-[#F5F7FF]">{req.companyName}</div>
-              <div className="mt-0.5 text-xs text-[#B8C2D8]">
-                {req.customerName} · {req.customerEmail}
-              </div>
-              <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-[#94A3B8]">
-                <span>{req.packageName}</span>
-                <span>•</span>
-                <span>
-                  {req.countryCode} ({req.formattedStartingPrice})
-                </span>
-                <span>•</span>
-                <span className="uppercase">{req.priority}</span>
-              </div>
+              <HardDrive className="h-3 w-3" />
+              {dashboard?.storageStatus.configured ? "R2 Active" : "R2 Unconfigured"}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => void fetchAllCrmData()}
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-[#D4AF37]/50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
+              Refresh
             </button>
-          ))}
-        </div>
+          </div>
+        </header>
 
-        {/* Right 7 cols: Selected Request Detail + Antigravity Brief + Preview + Conversion */}
-        <div className="lg:col-span-7">
-          {!detail ? (
-            <div className="rounded-3xl border border-white/10 bg-[#070D1D]/80 p-10 text-center text-sm text-[#94A3B8]">
-              Select a demo request on the left to inspect the complete 12-step brief, generate an
-              Antigravity prompt, attach a private preview URL, or create an authorised quotation.
+        {/* Scrollable Workspace Canvas */}
+        <main className="flex-1 space-y-6 p-4 sm:p-6">
+          {listError && (
+            <div className="rounded-xl border border-rose-500/40 bg-rose-500/12 p-4 text-xs text-rose-200">
+              {listError}
             </div>
-          ) : (
-            <div className="space-y-5 rounded-3xl border border-[#D4AF37]/35 bg-[#080F21]/92 p-6">
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
-                <div>
-                  <div className="font-mono text-xs text-[#FFD36A]">{detail.requestId}</div>
-                  <h2 className="mt-0.5 font-display text-2xl font-bold text-[#F5F7FF]">
-                    {detail.brief.company.companyName}
-                  </h2>
-                  <p className="text-xs text-[#B8C2D8]">
-                    {detail.brief.contact.fullName} ({detail.brief.contact.businessEmail}) ·{" "}
-                    {detail.brief.company.industry} · {detail.brief.countryCode}
-                  </p>
-                </div>
+          )}
 
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void handleGenerateBrief()}
-                    className="btn-teranova-gradient inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Generate Website Development Brief
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleConvertQuote()}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    Create Authorised Quotation
-                  </button>
-                </div>
-              </div>
-
-              {mutationBanner && (
-                <div className="rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/12 px-4 py-2.5 text-xs text-[#FFD36A]">
-                  {mutationBanner}
-                </div>
-              )}
-
-              {/* Antigravity-Ready Brief Output Panel (Section 10) */}
-              {briefOut && (
-                <div className="rounded-2xl border border-[#FFD36A]/45 bg-[#05070D] p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#FFD36A]">
-                      <FileCode2 className="h-4 w-4" /> Antigravity-Ready Website Prompt
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void navigator.clipboard.writeText(briefOut.antigravityPrompt);
-                          setCopiedPrompt(true);
-                          setTimeout(() => setCopiedPrompt(false), 2000);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#D4AF37]/50 px-2.5 py-1 text-[11px] font-semibold text-[#FFD36A]"
-                      >
-                        <Copy className="h-3 w-3" />
-                        {copiedPrompt ? "Copied!" : "Copy Prompt"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          downloadTextFile(
-                            `${briefOut.requestId}-brief.md`,
-                            briefOut.markdownBrief,
-                            "text/markdown"
-                          )
-                        }
-                        className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1 text-[11px] text-[#E5EBF7]"
-                      >
-                        <Download className="h-3 w-3" /> Markdown
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          downloadTextFile(
-                            `${briefOut.requestId}-brief.json`,
-                            JSON.stringify(briefOut.structuredJson, null, 2),
-                            "application/json"
-                          )
-                        }
-                        className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1 text-[11px] text-[#E5EBF7]"
-                      >
-                        <Download className="h-3 w-3" /> JSON
-                      </button>
-                    </div>
-                  </div>
-                  <pre className="max-h-72 overflow-auto rounded-xl border border-white/10 bg-black/60 p-3 font-mono text-[11px] leading-relaxed text-[#D8DEE8] whitespace-pre-wrap">
-                    {briefOut.antigravityPrompt}
-                  </pre>
-                </div>
-              )}
-
-              {/* Lifecycle Controls */}
-              <div className="grid gap-3 rounded-2xl border border-white/10 bg-[#05070D]/80 p-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#C8D1E3]">
-                    Lifecycle Status
-                  </label>
-                  <select
-                    value={nextStatus}
-                    onChange={(e) => setNextStatus(e.target.value as DemoRequestStatus)}
-                    className="w-full rounded-xl border border-white/15 bg-[#080F21] px-3 py-2 text-xs text-white"
-                  >
-                    {DEMO_REQUEST_STATUSES.map((s) => (
-                      <option key={s} value={s}>
-                        {DEMO_STATUS_LABELS[s]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#C8D1E3]">
-                    Priority
-                  </label>
-                  <select
-                    value={nextPriority}
-                    onChange={(e) => setNextPriority(e.target.value as DemoPriority)}
-                    className="w-full rounded-xl border border-white/15 bg-[#080F21] px-3 py-2 text-xs text-white"
-                  >
-                    <option value="low">Low</option>
-                    <option value="normal">Normal</option>
-                    <option value="high">High</option>
-                    <option value="urgent">Urgent</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#C8D1E3]">
-                    Assigned Lead
-                  </label>
-                  <input
-                    type="text"
-                    value={assignedTo}
-                    onChange={(e) => setAssignedTo(e.target.value)}
-                    placeholder="designer@teranovainfotech.com"
-                    className="w-full rounded-xl border border-white/15 bg-[#080F21] px-3 py-2 text-xs text-white"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-[#C8D1E3]">
-                    Follow-Up Reminder
-                  </label>
-                  <input
-                    type="date"
-                    value={followUpAt}
-                    onChange={(e) => setFollowUpAt(e.target.value)}
-                    className="w-full rounded-xl border border-white/15 bg-[#080F21] px-3 py-2 text-xs text-white"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block text-[11px] font-semibold text-[#C8D1E3]">
-                    Internal Note (Private — Never Shown to Customer)
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={internalNote}
-                    onChange={(e) => setInternalNote(e.target.value)}
-                    className="w-full rounded-xl border border-white/15 bg-[#080F21] px-3 py-2 text-xs text-white"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block text-[11px] font-semibold text-[#C8D1E3]">
-                    Optional Customer Status Email Message (for Awaiting Info / Prep Updates)
-                  </label>
-                  <input
-                    type="text"
-                    value={customerMessage}
-                    onChange={(e) => setCustomerMessage(e.target.value)}
-                    className="w-full rounded-xl border border-white/15 bg-[#080F21] px-3 py-2 text-xs text-white"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <button
-                    type="button"
-                    onClick={() => void handleUpdateRequest()}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-5 py-2 text-xs font-semibold text-[#FFD36A]"
-                  >
-                    <Send className="h-3.5 w-3.5" /> Save Status & Notes
-                  </button>
-                </div>
-              </div>
-
-              {/* Attach & Share Private Preview URL (Section 11) */}
-              <form
-                onSubmit={handleAttachVersion}
-                className="space-y-3 rounded-2xl border border-[#D4AF37]/30 bg-[#05070D]/80 p-4"
-              >
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#FFD36A] uppercase">
-                  <Plus className="h-3.5 w-3.5" /> Attach & Share Isolated Preview Demo
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    required
-                    value={verTitle}
-                    onChange={(e) => setVerTitle(e.target.value)}
-                    placeholder="Demo Title (e.g., Aurelia Dental Concept v1)"
-                    className="rounded-xl border border-white/15 bg-[#080F21] px-3 py-2 text-xs text-white"
-                  />
-                  <input
-                    type="url"
-                    required
-                    value={verUrl}
-                    onChange={(e) => setVerUrl(e.target.value)}
-                    placeholder="https://client-concept.vercel.app"
-                    className="rounded-xl border border-white/15 bg-[#080F21] px-3 py-2 text-xs text-white"
-                  />
-                  <textarea
-                    rows={2}
-                    required
-                    value={verExplain}
-                    onChange={(e) => setVerExplain(e.target.value)}
-                    placeholder="Short design explanation for customer..."
-                    className="sm:col-span-2 rounded-xl border border-white/15 bg-[#080F21] px-3 py-2 text-xs text-white"
-                  />
-                  <textarea
-                    rows={2}
-                    value={verHighlights}
-                    onChange={(e) => setVerHighlights(e.target.value)}
-                    placeholder="Design highlights (one per line)"
-                    className="rounded-xl border border-white/15 bg-[#080F21] px-3 py-2 text-xs text-white"
-                  />
-                  <div className="space-y-2">
-                    <input
-                      type="text"
-                      value={verInstructions}
-                      onChange={(e) => setVerInstructions(e.target.value)}
-                      placeholder="Review instructions (optional)"
-                      className="w-full rounded-xl border border-white/15 bg-[#080F21] px-3 py-2 text-xs text-white"
-                    />
-                    <input
-                      type="number"
-                      min={1}
-                      max={60}
-                      value={verExpiryDays}
-                      onChange={(e) => setVerExpiryDays(Number(e.target.value || 14))}
-                      className="w-full rounded-xl border border-white/15 bg-[#080F21] px-3 py-2 text-xs text-white"
-                    />
-                  </div>
-                </div>
-                <button
-                  type="submit"
-                  className="btn-teranova-gradient rounded-full px-5 py-2 text-xs font-bold"
-                >
-                  Attach Version & Generate Private Review Link
-                </button>
-
-                {createdReviewUrl && (
-                  <div className="rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-3 text-xs text-emerald-200">
-                    <strong>Private Review Link Generated:</strong>{" "}
-                    <a
-                      href={createdReviewUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline break-all"
-                    >
-                      {createdReviewUrl}
-                    </a>
-                  </div>
-                )}
-              </form>
-
-              {/* Demo Versions & Revocation */}
-              {detail.versions.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-xs font-semibold text-[#FFD36A] uppercase">
-                    Demo Versions ({detail.versions.length})
-                  </div>
-                  {detail.versions.map((v) => (
+          {/* OVERVIEW MODULE */}
+          {activeModule === "overview" && (
+            <div className="space-y-6">
+              {/* 5 High-Signal Executive KPI Cards */}
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+                {[
+                  {
+                    label: "Demo Pipeline",
+                    value: ov?.totalDemoRequests ?? 0,
+                    sub: `${ov?.newRequests ?? 0} new · ${ov?.qualifiedLeads ?? 0} qualified`,
+                    icon: Briefcase,
+                    accent: "text-[#FFD36A]",
+                  },
+                  {
+                    label: "Demos In Progress",
+                    value: (ov?.demosInDevelopment ?? 0) + (ov?.demosReadyForReview ?? 0),
+                    sub: `${ov?.demosShared ?? 0} shared · ${ov?.approvedDemos ?? 0} approved`,
+                    icon: FolderKanban,
+                    accent: "text-cyan-300",
+                  },
+                  {
+                    label: "Website Enquiries",
+                    value: crmData?.counts.leads ?? 0,
+                    sub: "Contact, Audit & Partner forms",
+                    icon: Inbox,
+                    accent: "text-sky-300",
+                  },
+                  {
+                    label: "Quotations & Deposits",
+                    value: `${crmData?.counts.quotations ?? ov?.quotationsIssued ?? 0} / ${
+                      ov?.depositsReceived ?? 0
+                    }`,
+                    sub: `${ov?.convertedCustomers ?? 0} converted projects`,
+                    icon: FileText,
+                    accent: "text-emerald-300",
+                  },
+                  {
+                    label: "Demo-to-Sale Rate",
+                    value: `${ov?.demoToSaleConversionRate ?? 0}%`,
+                    sub: `Approval rate: ${dashboard?.analytics.demoApprovalRate ?? 0}%`,
+                    icon: BarChart3,
+                    accent: "text-[#FFD36A]",
+                  },
+                ].map((kpi) => {
+                  const Icon = kpi.icon;
+                  return (
                     <div
-                      key={v.versionId}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs"
+                      key={kpi.label}
+                      className="rounded-2xl border border-white/10 bg-[#0A1022] p-4 shadow-sm"
                     >
-                      <div>
-                        <div className="font-semibold text-[#F5F7FF]">
-                          v{v.versionNumber} — {v.title}{" "}
-                          {v.approvedAt && (
-                            <span className="ml-1 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] text-emerald-300">
-                              APPROVED
-                            </span>
-                          )}
-                          {v.revokedAt && (
-                            <span className="ml-1 rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] text-rose-300">
-                              REVOKED
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[11px] text-[#94A3B8]">
-                          Views: {v.viewCount} · Expires: {v.expiresAt.slice(0, 10)} ·{" "}
-                          <a
-                            href={v.previewUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-0.5 text-[#FFD36A] underline"
-                          >
-                            Preview <ExternalLink className="h-3 w-3" />
-                          </a>
-                        </div>
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+                          {kpi.label}
+                        </span>
+                        <Icon className={`h-4 w-4 ${kpi.accent}`} />
                       </div>
-                      {!v.revokedAt && (
-                        <button
-                          type="button"
-                          onClick={() => void handleRevokeVersion(v.versionId)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-rose-400/35 px-2.5 py-1 text-[11px] text-rose-300 hover:bg-rose-500/15"
-                        >
-                          <Trash2 className="h-3 w-3" /> Revoke
-                        </button>
-                      )}
+                      <div className={`mt-2 font-display text-2xl font-bold ${kpi.accent}`}>
+                        {kpi.value}
+                      </div>
+                      <div className="mt-1 text-[11px] text-slate-400">{kpi.sub}</div>
                     </div>
-                  ))}
-                </div>
-              )}
+                  );
+                })}
+              </div>
 
-              {/* Authorised Assets Download */}
-              {detail.assets.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-xs font-semibold text-[#FFD36A] uppercase">
-                    Authorised Uploaded Assets ({detail.assets.length})
+              {/* Pipeline Funnel + Package/Country Revenue Intelligence */}
+              <div className="grid gap-6 lg:grid-cols-12">
+                <div className="rounded-2xl border border-white/10 bg-[#0A1022] p-5 lg:col-span-7 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-display text-sm font-bold text-white">
+                      Stage-by-Stage Conversion Funnel
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveModule("kanban")}
+                      className="text-xs font-semibold text-[#FFD36A] hover:underline"
+                    >
+                      Open Pipeline Board →
+                    </button>
                   </div>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    {detail.assets.map((a) => (
-                      <a
-                        key={a.assetId}
-                        href={`/api/admin/demo-requests/${encodeURIComponent(
-                          detail.requestId
-                        )}/assets/${encodeURIComponent(a.assetId)}`}
-                        className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-xs text-[#E5EBF7] hover:border-[#D4AF37]/45"
-                      >
-                        <span className="truncate">{a.originalFilename}</span>
-                        <Download className="h-3.5 w-3.5 shrink-0 text-[#FFD36A]" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Complete Package-Aware Commercial & Project Brief Breakdown (Section 11) */}
-              <div className="space-y-4 rounded-2xl border border-[#D4AF37]/25 bg-[#05070D]/80 p-4 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
-                  <div className="font-semibold text-[#FFD36A] uppercase">
-                    Package-Aware Commercial & Scope Breakdown
-                  </div>
-                  <div className="font-mono text-[#E5EBF7]">
-                    {detail.pricingSnapshot?.packageName || detail.brief.selectedPackageId} ·{" "}
-                    {detail.pricingSnapshot?.countryName || detail.brief.countryCode} (
-                    {detail.pricingSnapshot?.formattedStartingPrice || detail.brief.countryCode})
-                  </div>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl border border-emerald-400/20 bg-emerald-500/8 p-3 space-y-1">
-                    <div className="font-semibold text-emerald-300">
-                      Included Website Pages (
-                      {detail.brief.packageRequirements?.includedPages?.length ?? 0})
-                    </div>
-                    <ul className="space-y-0.5 text-[#E5EBF7]">
-                      {(detail.brief.packageRequirements?.includedPages || []).map((p, idx) => (
-                        <li key={`${p.pageId}-${idx}`}>
-                          • {p.customName ? `${p.label}: ${p.customName}` : p.label}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="rounded-xl border border-amber-400/25 bg-amber-500/8 p-3 space-y-1">
-                    <div className="font-semibold text-amber-200">
-                      Additional Requested Pages (
-                      {detail.brief.packageRequirements?.additionalPages?.length ?? 0})
-                    </div>
-                    {(detail.brief.packageRequirements?.additionalPages || []).length === 0 ? (
-                      <p className="text-[#94A3B8]">None beyond included package cap.</p>
-                    ) : (
-                      <ul className="space-y-1 text-amber-100">
-                        {(detail.brief.packageRequirements?.additionalPages || []).map((p, idx) => (
-                          <li key={`${p.pageId}-${idx}`}>
-                            • {p.customName ? `${p.label}: ${p.customName}` : p.label}{" "}
-                            <span className="font-mono text-[10px] text-amber-300 uppercase">
-                              [{p.classification}]
+                  <div className="space-y-3 text-xs">
+                    {KANBAN_COLUMNS.map((col) => {
+                      const count = requests.filter((r) =>
+                        col.statuses.includes(r.status)
+                      ).length;
+                      const pct =
+                        requests.length > 0 ? Math.round((count / requests.length) * 100) : 0;
+                      return (
+                        <div key={col.id} className="space-y-1">
+                          <div className="flex items-center justify-between text-slate-300">
+                            <span>{col.label}</span>
+                            <span className="font-mono text-[11px] text-white">
+                              {count} ({pct}%)
                             </span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-
-                  <div className="rounded-xl border border-emerald-400/20 bg-emerald-500/8 p-3 space-y-1">
-                    <div className="font-semibold text-emerald-300">Included Functionality</div>
-                    <ul className="space-y-0.5 text-[#E5EBF7]">
-                      {(detail.brief.packageRequirements?.includedFunctionality || []).map((fid) => (
-                        <li key={fid}>• {fid}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="rounded-xl border border-amber-400/25 bg-amber-500/8 p-3 space-y-1">
-                    <div className="font-semibold text-amber-200">
-                      Additional / Custom Functionality
-                    </div>
-                    {detail.brief.packageRequirements?.additionalFunctionalityRequest && (
-                      <p className="text-amber-100">
-                        {detail.brief.packageRequirements.additionalFunctionalityRequest}
-                      </p>
-                    )}
-                    {(detail.brief.packageRequirements?.additionalRequestedFeatures || []).map(
-                      (af) => (
-                        <div key={af.featureId} className="text-amber-100">
-                          • {af.label} ({af.classification})
+                          </div>
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-white/8">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-[#D4AF37] to-[#00D9FF]"
+                              style={{ width: `${Math.max(pct, count > 0 ? 6 : 0)}%` }}
+                            />
+                          </div>
                         </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-white/10 bg-[#0A1022] p-5 lg:col-span-5 space-y-4">
+                  <h2 className="font-display text-sm font-bold text-white">
+                    Form & Revenue Telemetry
+                  </h2>
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="rounded-xl border border-white/8 bg-[#060B18] p-3">
+                      <div className="text-[10px] font-mono text-slate-400 uppercase">
+                        Form Completion
+                      </div>
+                      <div className="mt-1 font-display text-lg font-bold text-white">
+                        {dashboard?.analytics.formCompletionRate !== null &&
+                        dashboard?.analytics.formCompletionRate !== undefined
+                          ? `${dashboard.analytics.formCompletionRate}%`
+                          : "No sessions yet"}
+                      </div>
+                    </div>
+                    <div className="rounded-xl border border-white/8 bg-[#060B18] p-3">
+                      <div className="text-[10px] font-mono text-slate-400 uppercase">
+                        Avg Demo Prep
+                      </div>
+                      <div className="mt-1 font-display text-lg font-bold text-white">
+                        {dashboard?.analytics.avgDemoPrepHours !== null &&
+                        dashboard?.analytics.avgDemoPrepHours !== undefined
+                          ? `${dashboard.analytics.avgDemoPrepHours} hrs`
+                          : "Pending"}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 text-xs">
+                    <div className="font-mono text-[10px] text-slate-400 uppercase">
+                      Pipeline by Package
+                    </div>
+                    {Object.entries(dashboard?.analytics.revenueByPackage || {}).length === 0 ? (
+                      <p className="text-slate-500">No submitted packages recorded yet.</p>
+                    ) : (
+                      Object.entries(dashboard?.analytics.revenueByPackage || {}).map(
+                        ([pkg, info]) => (
+                          <div
+                            key={pkg}
+                            className="flex items-center justify-between rounded-lg border border-white/8 bg-[#060B18] px-3 py-2"
+                          >
+                            <span className="font-medium text-slate-200">{pkg}</span>
+                            <span className="font-mono text-[#FFD36A]">
+                              {info.count} deals · ~${info.estimatedTotalMajor.toLocaleString()}
+                            </span>
+                          </div>
+                        )
                       )
                     )}
-                    {detail.brief.packageRequirements?.customSoftwareAndIntegrations && (
-                      <p className="text-[#00D9FF]">
-                        Custom Software/Integrations:{" "}
-                        {detail.brief.packageRequirements.customSoftwareAndIntegrations}
-                      </p>
-                    )}
-                    {!detail.brief.packageRequirements?.additionalFunctionalityRequest &&
-                      (detail.brief.packageRequirements?.additionalRequestedFeatures || [])
-                        .length === 0 &&
-                      !detail.brief.packageRequirements?.customSoftwareAndIntegrations && (
-                        <p className="text-[#94A3B8]">None requested beyond package scope.</p>
-                      )}
                   </div>
                 </div>
+              </div>
 
-                <div className="grid gap-4 sm:grid-cols-2 pt-1">
-                  <div className="space-y-1">
-                    <div className="font-semibold text-[#FFD36A]">
-                      Business, Design & Customer Expectations
-                    </div>
-                    <p className="text-[#C8D1E3]">{detail.brief.company.description}</p>
-                    <div className="text-[#94A3B8]">
-                      Objective: {detail.brief.audience.primaryObjective}
-                    </div>
-                    <div className="text-[#94A3B8]">
-                      Design Styles: {detail.brief.design.preferredStyles.join(", ") || "Recommended"} ·{" "}
-                      Animation: {detail.brief.design.animationPreference}
-                    </div>
-                    {detail.brief.design.lookAndFeelDescription && (
-                      <div className="text-[#C8D1E3]">
-                        Expectations: {detail.brief.design.lookAndFeelDescription}
-                      </div>
-                    )}
-                    {detail.linkedQuoteId && (
-                      <div className="text-emerald-300 font-mono">
-                        Linked Quotation: {detail.linkedQuoteId}
-                      </div>
-                    )}
+              {/* Recent Demo Requests & Recent Leads */}
+              <div className="grid gap-6 xl:grid-cols-2">
+                <div className="rounded-2xl border border-white/10 bg-[#0A1022] p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-display text-sm font-bold text-white">
+                      Latest Demo Requests
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveModule("deals")}
+                      className="text-xs font-semibold text-[#FFD36A] hover:underline"
+                    >
+                      View All →
+                    </button>
                   </div>
+                  {requests.length === 0 ? (
+                    <p className="py-6 text-center text-xs text-slate-500">
+                      No submitted demo requests yet.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {requests.slice(0, 5).map((r) => (
+                        <button
+                          key={r.requestId}
+                          type="button"
+                          onClick={() => void loadDetail(r.requestId)}
+                          className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/8 bg-[#060B18] px-3.5 py-2.5 text-left hover:border-[#D4AF37]/40"
+                        >
+                          <div className="min-w-0">
+                            <div className="truncate text-xs font-bold text-white">
+                              {r.companyName}
+                            </div>
+                            <div className="truncate text-[11px] text-slate-400">
+                              {r.customerName} · {r.packageName} ({r.formattedStartingPrice})
+                            </div>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getStatusBadgeClass(
+                              r.status
+                            )}`}
+                          >
+                            {DEMO_STATUS_LABELS[r.status] || r.status}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
-                  <div className="space-y-1">
-                    <div className="font-semibold text-[#FFD36A]">
-                      Notifications ({detail.notifications.length})
-                    </div>
-                    {detail.notifications.slice(0, 5).map((n) => (
-                      <div key={n.notificationId} className="text-[11px] text-[#B8C2D8]">
-                        <span className="font-mono text-[#FFD36A]">[{n.status}]</span>{" "}
-                        {n.eventType} → {n.recipientEmail}
-                      </div>
-                    ))}
+                <div className="rounded-2xl border border-white/10 bg-[#0A1022] p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-display text-sm font-bold text-white">
+                      Latest Website Enquiries
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveModule("leads")}
+                      className="text-xs font-semibold text-[#FFD36A] hover:underline"
+                    >
+                      View All →
+                    </button>
                   </div>
+                  {(crmData?.leads || []).length === 0 ? (
+                    <p className="py-6 text-center text-xs text-slate-500">
+                      No Contact, Audit, or Partnership enquiries recorded yet.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {(crmData?.leads || []).slice(0, 5).map((l) => (
+                        <div
+                          key={l.leadId}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-white/8 bg-[#060B18] px-3.5 py-2.5 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <div className="truncate font-semibold text-white">
+                              {l.contactName}
+                              {l.company ? ` · ${l.company}` : ""}
+                            </div>
+                            <div className="truncate text-[11px] text-slate-400">
+                              {l.customerEmail} · {l.country}
+                            </div>
+                          </div>
+                          <span className="shrink-0 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-cyan-300 uppercase">
+                            {l.kind}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
           )}
-        </div>
+
+          {/* KANBAN PIPELINE MODULE */}
+          {activeModule === "kanban" && (
+            <div className="overflow-x-auto pb-4">
+              <div className="grid min-w-[1050px] grid-cols-5 gap-4">
+                {KANBAN_COLUMNS.map((col) => {
+                  const colDeals = requests.filter((r) => col.statuses.includes(r.status));
+                  return (
+                    <div
+                      key={col.id}
+                      className={`flex flex-col rounded-2xl border border-white/10 border-t-2 ${col.accent} bg-[#0A1022] p-3`}
+                    >
+                      <div className="mb-3 flex items-center justify-between px-1">
+                        <span className="text-xs font-bold text-white">{col.label}</span>
+                        <span className="rounded-full bg-white/8 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+                          {colDeals.length}
+                        </span>
+                      </div>
+
+                      <div className="space-y-2.5">
+                        {colDeals.length === 0 ? (
+                          <div className="rounded-xl border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-500">
+                            No deals in stage
+                          </div>
+                        ) : (
+                          colDeals.map((deal) => (
+                            <button
+                              key={deal.requestId}
+                              type="button"
+                              onClick={() => void loadDetail(deal.requestId)}
+                              className="w-full rounded-xl border border-white/10 bg-[#060B18] p-3 text-left transition-colors hover:border-[#D4AF37]/50"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-mono text-[10px] text-[#FFD36A]">
+                                  {deal.requestId}
+                                </span>
+                                <span
+                                  className={`rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase ${getPriorityBadgeClass(
+                                    deal.priority
+                                  )}`}
+                                >
+                                  {deal.priority}
+                                </span>
+                              </div>
+                              <div className="mt-1.5 text-xs font-bold text-white">
+                                {deal.companyName}
+                              </div>
+                              <div className="mt-0.5 truncate text-[11px] text-slate-400">
+                                {deal.customerName}
+                              </div>
+                              <div className="mt-2.5 flex items-center justify-between border-t border-white/8 pt-2 text-[10px]">
+                                <span className="text-slate-300">{deal.packageName}</span>
+                                <span className="font-mono font-semibold text-emerald-300">
+                                  {deal.formattedStartingPrice}
+                                </span>
+                              </div>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* DEMO REQUESTS TABLE MODULE */}
+          {activeModule === "deals" && (
+            <div className="space-y-4">
+              {/* CRM Filter Strip */}
+              <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-white/10 bg-[#0A1022] p-3.5">
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="rounded-xl border border-white/12 bg-[#060B18] px-3 py-2 text-xs text-white"
+                >
+                  <option value="">All Statuses</option>
+                  {DEMO_REQUEST_STATUSES.map((s) => (
+                    <option key={s} value={s}>
+                      {DEMO_STATUS_LABELS[s]}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={industryFilter}
+                  onChange={(e) => setIndustryFilter(e.target.value)}
+                  className="rounded-xl border border-white/12 bg-[#060B18] px-3 py-2 text-xs text-white"
+                >
+                  <option value="">All Industries</option>
+                  {DEMO_INDUSTRIES.map((i) => (
+                    <option key={i.id} value={i.id}>
+                      {i.label}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={packageFilter}
+                  onChange={(e) => setPackageFilter(e.target.value)}
+                  className="rounded-xl border border-white/12 bg-[#060B18] px-3 py-2 text-xs text-white"
+                >
+                  <option value="">All Packages</option>
+                  <option value="business-launch">Business Launch</option>
+                  <option value="business-accelerator">Business Accelerator</option>
+                  <option value="digital-transformation">Digital Transformation</option>
+                  <option value="not-sure">Not Sure</option>
+                </select>
+                <select
+                  value={priorityFilter}
+                  onChange={(e) => setPriorityFilter(e.target.value)}
+                  className="rounded-xl border border-white/12 bg-[#060B18] px-3 py-2 text-xs text-white"
+                >
+                  <option value="">All Priorities</option>
+                  <option value="urgent">Urgent</option>
+                  <option value="high">High</option>
+                  <option value="normal">Normal</option>
+                  <option value="low">Low</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => void fetchAllCrmData()}
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#D4AF37]/45 bg-[#D4AF37]/15 px-3.5 py-2 text-xs font-semibold text-[#FFD36A]"
+                >
+                  <Filter className="h-3.5 w-3.5" /> Apply
+                </button>
+                {(search || statusFilter || industryFilter || packageFilter || priorityFilter) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch("");
+                      setStatusFilter("");
+                      setIndustryFilter("");
+                      setPackageFilter("");
+                      setPriorityFilter("");
+                    }}
+                    className="rounded-xl border border-white/12 px-3 py-2 text-xs text-slate-400 hover:text-white"
+                  >
+                    Clear Filters
+                  </button>
+                )}
+              </div>
+
+              {/* CRM Data Table */}
+              <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0A1022]">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[820px] border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-white/10 bg-[#070C1A] font-mono text-[10px] tracking-wider text-slate-400 uppercase">
+                        <th className="px-4 py-3">Account / Contact</th>
+                        <th className="px-4 py-3">Package & Market</th>
+                        <th className="px-4 py-3">Stage</th>
+                        <th className="px-4 py-3">Priority</th>
+                        <th className="px-4 py-3">Owner</th>
+                        <th className="px-4 py-3">Follow-Up</th>
+                        <th className="px-4 py-3">Submitted</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/8">
+                      {requests.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="px-4 py-10 text-center text-slate-500">
+                            No demo requests match the active filters.
+                          </td>
+                        </tr>
+                      ) : (
+                        requests.map((req) => (
+                          <tr
+                            key={req.requestId}
+                            onClick={() => void loadDetail(req.requestId)}
+                            className="cursor-pointer transition-colors hover:bg-white/[0.04]"
+                          >
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-3">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/12 font-mono text-[11px] font-bold text-[#FFD36A]">
+                                  {getInitials(req.companyName)}
+                                </div>
+                                <div>
+                                  <div className="font-semibold text-white">{req.companyName}</div>
+                                  <div className="text-[11px] text-slate-400">
+                                    {req.customerName} · {req.customerEmail}
+                                  </div>
+                                  <div className="font-mono text-[10px] text-slate-500">
+                                    {req.requestId}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="font-medium text-slate-200">{req.packageName}</div>
+                              <div className="text-[11px] text-[#FFD36A]">
+                                {req.countryCode} · {req.formattedStartingPrice}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <span
+                                className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${getStatusBadgeClass(
+                                  req.status
+                                )}`}
+                              >
+                                {DEMO_STATUS_LABELS[req.status] || req.status}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3">
+                              <span
+                                className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${getPriorityBadgeClass(
+                                  req.priority
+                                )}`}
+                              >
+                                {req.priority}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 text-slate-300">
+                              {req.assignedTo || <span className="text-slate-500">Unassigned</span>}
+                            </td>
+                            <td className="px-4 py-3 font-mono text-[11px] text-slate-300">
+                              {formatShortDate(req.followUpAt)}
+                            </td>
+                            <td className="px-4 py-3 font-mono text-[11px] text-slate-400">
+                              {formatShortDate(req.submittedAt)}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* WEBSITE LEADS MODULE */}
+          {activeModule === "leads" && (
+            <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0A1022]">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-white/10 bg-[#070C1A] font-mono text-[10px] tracking-wider text-slate-400 uppercase">
+                      <th className="px-4 py-3">Channel</th>
+                      <th className="px-4 py-3">Contact / Company</th>
+                      <th className="px-4 py-3">Country & Budget</th>
+                      <th className="px-4 py-3">Email Delivery</th>
+                      <th className="px-4 py-3">Received</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/8">
+                    {filteredLeads.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
+                          No Contact, Website Audit, or Partnership enquiries recorded yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredLeads.map((lead) => {
+                        const expanded = expandedLeadId === lead.leadId;
+                        return (
+                          <tr
+                            key={lead.leadId}
+                            onClick={() =>
+                              setExpandedLeadId(expanded ? null : lead.leadId)
+                            }
+                            className="cursor-pointer transition-colors hover:bg-white/[0.04]"
+                          >
+                            <td className="px-4 py-3 align-top">
+                              <span className="inline-block rounded-full border border-cyan-400/35 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-300 uppercase">
+                                {lead.kind}
+                              </span>
+                              <div className="mt-1 font-mono text-[10px] text-slate-500">
+                                {lead.leadId}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 align-top">
+                              <div className="font-semibold text-white">
+                                {lead.contactName}
+                                {lead.company ? ` — ${lead.company}` : ""}
+                              </div>
+                              <div className="text-[11px] text-slate-300">{lead.customerEmail}</div>
+                              {expanded && lead.message && (
+                                <p className="mt-2 max-w-md rounded-lg border border-white/10 bg-[#060B18] p-2.5 text-[11px] leading-relaxed text-slate-300">
+                                  {lead.message}
+                                </p>
+                              )}
+                            </td>
+                            <td className="px-4 py-3 align-top">
+                              <div className="text-slate-200">{lead.country}</div>
+                              <div className="text-[11px] text-[#FFD36A]">
+                                {lead.budgetOrScope || "—"}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 align-top">
+                              <span
+                                className={`inline-block rounded-full border px-2 py-0.5 font-mono text-[10px] ${getStatusBadgeClass(
+                                  lead.notificationStatus
+                                )}`}
+                              >
+                                {lead.notificationStatus}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 align-top font-mono text-[11px] text-slate-400">
+                              {formatShortDate(lead.createdAt)}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* QUOTATIONS & BILLING MODULE */}
+          {activeModule === "quotations" && (
+            <div className="space-y-6">
+              <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0A1022]">
+                <div className="border-b border-white/10 px-4 py-3">
+                  <h2 className="font-display text-sm font-bold text-white">
+                    Authorised Quotations ({filteredQuotations.length})
+                  </h2>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-white/10 bg-[#070C1A] font-mono text-[10px] tracking-wider text-slate-400 uppercase">
+                        <th className="px-4 py-3">Quote ID</th>
+                        <th className="px-4 py-3">Client / Company</th>
+                        <th className="px-4 py-3">Package & Total</th>
+                        <th className="px-4 py-3">50% Deposit</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3">Expires</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/8">
+                      {filteredQuotations.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
+                            No quotations issued yet. Convert an approved demo request to create a quote.
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredQuotations.map((q) => (
+                          <tr key={q.quoteId} className="hover:bg-white/[0.03]">
+                            <td className="px-4 py-3 font-mono font-semibold text-[#FFD36A]">
+                              {q.quoteId}
+                              <span className="ml-1 text-[10px] text-slate-500">v{q.version}</span>
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="font-semibold text-white">
+                                {q.company || q.customerName}
+                              </div>
+                              <div className="text-[11px] text-slate-400">{q.customerEmail}</div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="text-slate-200">
+                                {q.packageId} ({q.countryCode})
+                              </div>
+                              <div className="font-mono font-bold text-white">
+                                {q.formattedTotal}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 font-mono text-emerald-300">
+                              {q.formattedDeposit}
+                            </td>
+                            <td className="px-4 py-3">
+                              <span
+                                className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${getStatusBadgeClass(
+                                  q.status
+                                )}`}
+                              >
+                                {q.status}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 font-mono text-[11px] text-slate-400">
+                              {formatShortDate(q.expiresAt)}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0A1022]">
+                <div className="border-b border-white/10 px-4 py-3">
+                  <h2 className="font-display text-sm font-bold text-white">
+                    Verified Payment Transactions ({crmData?.payments.length ?? 0})
+                  </h2>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[680px] border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-white/10 bg-[#070C1A] font-mono text-[10px] tracking-wider text-slate-400 uppercase">
+                        <th className="px-4 py-3">Transaction / Gateway ID</th>
+                        <th className="px-4 py-3">Quote ID</th>
+                        <th className="px-4 py-3">Amount</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3">Verified</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/8">
+                      {(crmData?.payments || []).length === 0 ? (
+                        <tr>
+                          <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                            No captured Razorpay payments yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        (crmData?.payments || []).map((p) => (
+                          <tr key={p.transactionId}>
+                            <td className="px-4 py-3 font-mono text-slate-200">
+                              <div>{p.transactionId}</div>
+                              <div className="text-[10px] text-slate-400">
+                                {p.gatewayProvider}: {p.gatewayPaymentId}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 font-mono text-[#FFD36A]">{p.quoteId}</td>
+                            <td className="px-4 py-3 font-mono font-bold text-emerald-300">
+                              {p.formattedAmount}
+                            </td>
+                            <td className="px-4 py-3">
+                              <span
+                                className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getStatusBadgeClass(
+                                  p.gatewayStatus === "captured" ? "paid" : p.gatewayStatus
+                                )}`}
+                              >
+                                {p.gatewayStatus} ({p.verificationSource})
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 font-mono text-[11px] text-slate-400">
+                              {formatShortDate(p.verifiedAt)}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* EMAILS & AUDIT LOG MODULE */}
+          {activeModule === "logs" && (
+            <div className="grid gap-6 xl:grid-cols-2">
+              <div className="rounded-2xl border border-white/10 bg-[#0A1022] p-5 space-y-3">
+                <div className="flex items-center gap-2 font-display text-sm font-bold text-white">
+                  <Mail className="h-4 w-4 text-[#FFD36A]" />
+                  Recent Demo Email Notifications ({crmData?.notifications.length ?? 0})
+                </div>
+                {(crmData?.notifications || []).length === 0 ? (
+                  <p className="py-6 text-center text-xs text-slate-500">
+                    No demo notification records yet.
+                  </p>
+                ) : (
+                  <div className="space-y-2 text-xs">
+                    {(crmData?.notifications || []).map((n) => (
+                      <div
+                        key={n.notificationId}
+                        className="rounded-xl border border-white/8 bg-[#060B18] p-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`rounded-full border px-2 py-0.5 font-mono text-[10px] ${getStatusBadgeClass(
+                              n.status
+                            )}`}
+                          >
+                            {n.status}
+                          </span>
+                          <span className="font-mono text-[10px] text-slate-500">
+                            {formatShortDate(n.createdAt)}
+                          </span>
+                        </div>
+                        <div className="mt-1 font-medium text-white">{n.subject}</div>
+                        <div className="text-[11px] text-slate-400">
+                          {n.eventType} → {n.recipientEmail} ({n.requestId})
+                        </div>
+                        {n.lastError && (
+                          <div className="mt-1 text-[11px] text-rose-300">
+                            Error: {n.lastError}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-[#0A1022] p-5 space-y-3">
+                <div className="flex items-center gap-2 font-display text-sm font-bold text-white">
+                  <Activity className="h-4 w-4 text-cyan-300" />
+                  Commercial RBAC Security Audit Log
+                </div>
+                {!crmData?.canReadAudit ? (
+                  <p className="py-6 text-center text-xs text-slate-500">
+                    Audit log access is restricted to Founder accounts (`audit:read`).
+                  </p>
+                ) : crmData.auditLogs.length === 0 ? (
+                  <p className="py-6 text-center text-xs text-slate-500">
+                    No security audit events logged yet.
+                  </p>
+                ) : (
+                  <div className="space-y-2 text-xs">
+                    {crmData.auditLogs.map((a) => (
+                      <div
+                        key={a.auditId}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-white/8 bg-[#060B18] px-3 py-2.5"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${getStatusBadgeClass(
+                                a.outcome
+                              )}`}
+                            >
+                              {a.outcome}
+                            </span>
+                            <span className="font-mono font-semibold text-white">{a.action}</span>
+                          </div>
+                          <div className="mt-0.5 truncate text-[11px] text-slate-400">
+                            {a.actorId} ({a.actorRole}) · {a.resourceType}: {a.resourceId}
+                          </div>
+                        </div>
+                        <span className="shrink-0 font-mono text-[10px] text-slate-500">
+                          {formatShortDate(a.createdAt)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </main>
       </div>
-    </section>
+
+      {/* Slide-Over Deal Inspector Drawer */}
+      <AdminDealInspectorDrawer
+        detail={detail}
+        loading={detailLoading}
+        onClose={closeInspector}
+        briefOut={briefOut}
+        nextStatus={nextStatus}
+        setNextStatus={setNextStatus}
+        nextPriority={nextPriority}
+        setNextPriority={setNextPriority}
+        assignedTo={assignedTo}
+        setAssignedTo={setAssignedTo}
+        followUpAt={followUpAt}
+        setFollowUpAt={setFollowUpAt}
+        internalNote={internalNote}
+        setInternalNote={setInternalNote}
+        customerMessage={customerMessage}
+        setCustomerMessage={setCustomerMessage}
+        mutationBanner={mutationBanner}
+        verTitle={verTitle}
+        setVerTitle={setVerTitle}
+        verUrl={verUrl}
+        setVerUrl={setVerUrl}
+        verExplain={verExplain}
+        setVerExplain={setVerExplain}
+        verHighlights={verHighlights}
+        setVerHighlights={setVerHighlights}
+        verInstructions={verInstructions}
+        setVerInstructions={setVerInstructions}
+        verExpiryDays={verExpiryDays}
+        setVerExpiryDays={setVerExpiryDays}
+        createdReviewUrl={createdReviewUrl}
+        onGenerateBrief={handleGenerateBrief}
+        onUpdateRequest={handleUpdateRequest}
+        onAttachVersion={handleAttachVersion}
+        onRevokeVersion={handleRevokeVersion}
+        onConvertQuote={handleConvertQuote}
+      />
+    </div>
   );
 }

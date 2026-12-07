@@ -1098,8 +1098,8 @@ export async function submitDemoRequest(input: {
             { label: "Industry", value: brief.company.industry },
             { label: "Timeline / Budget", value: `${brief.commercial.urgency} · ${brief.commercial.budgetRange}` },
           ],
-          ctaLabel: "Open Admin Demo Dashboard",
-          ctaUrl: `${baseUrl}/admin/demo-requests`,
+          ctaLabel: "Open Admin CRM",
+          ctaUrl: `${baseUrl}/admin`,
           replyTo: brief.contact.businessEmail,
         }),
       ]);
@@ -2418,7 +2418,7 @@ export async function submitDemoReviewDecision(input: {
         { label: "Package / Region", value: `${access.packageName} · ${access.countryName} (${access.formattedStartingPrice})` },
       ],
       ctaLabel: "Generate Authorised Quotation",
-      ctaUrl: `${buildPublicBaseUrl()}/admin/demo-requests`,
+      ctaUrl: `${buildPublicBaseUrl()}/admin`,
       replyTo: input.email.trim().toLowerCase(),
     });
   } else if (input.action === "changes_requested") {
@@ -2437,8 +2437,8 @@ export async function submitDemoReviewDecision(input: {
         { label: "Customer", value: input.email.trim().toLowerCase() },
         { label: "Feedback ID", value: feedbackId },
       ],
-      ctaLabel: "Review Feedback in Dashboard",
-      ctaUrl: `${buildPublicBaseUrl()}/admin/demo-requests`,
+      ctaLabel: "Review Feedback in Admin CRM",
+      ctaUrl: `${buildPublicBaseUrl()}/admin`,
       replyTo: input.email.trim().toLowerCase(),
     });
   }

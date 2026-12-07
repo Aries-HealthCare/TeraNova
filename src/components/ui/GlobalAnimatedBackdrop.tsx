@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 interface DustMote {
   x: number;
@@ -16,11 +17,13 @@ interface DustMote {
 const PALETTE = ["#FFD36A", "#00D9FF", "#8758F5", "#F5F7FF"] as const;
 
 export function GlobalAnimatedBackdrop() {
+  const pathname = usePathname();
+  const isAdmin = pathname?.startsWith("/admin");
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || typeof window === "undefined") return;
+    if (!canvas || typeof window === "undefined" || isAdmin) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -203,7 +206,11 @@ export function GlobalAnimatedBackdrop() {
       }
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, []);
+  }, [isAdmin]);
+
+  if (isAdmin) {
+    return null;
+  }
 
   return (
     <div

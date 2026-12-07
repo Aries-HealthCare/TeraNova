@@ -12,7 +12,7 @@ import { globalMarkets } from "@/data/site-content";
 
 export function Footer() {
   const pathname = usePathname();
-  if (pathname?.endsWith("/live")) {
+  if (pathname?.endsWith("/live") || pathname?.startsWith("/admin")) {
     return null;
   }
 

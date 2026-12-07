@@ -39,7 +39,7 @@ export function ScrollProgressRail() {
     };
   }, []);
 
-  if (pathname?.endsWith("/live")) {
+  if (pathname?.endsWith("/live") || pathname?.startsWith("/admin")) {
     return null;
   }
 

@@ -171,7 +171,7 @@ export function AnalyticsConsentManager({
         </Script>
       )}
 
-      {bannerVisible && !pathname?.endsWith("/live") && (
+      {bannerVisible && !pathname?.endsWith("/live") && !pathname?.startsWith("/admin") && (
         <aside
           aria-label="Privacy and analytics preferences"
           className="fixed bottom-4 left-4 z-50 max-w-md rounded-2xl border border-[#D4AF37]/40 bg-[#070B19]/96 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.9)] backdrop-blur-xl"
