@@ -19,9 +19,9 @@ import { Ambient3DParticles } from "@/components/three/SceneWrappers";
 import { getWhatsAppUrl, siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Portfolio — High-Converting Website Showcases & Case Studies",
+  title: "Website Showcase & UI Conversion Case Studies",
   description:
-    "Inspect TeraNova Infotech's bespoke website showcases, desktop & mobile UI architecture, and lead-generation funnels across healthcare, dental, roofing, HVAC and luxury interior design. Commission a custom build for UK, USA, Canada & global markets.",
+    "Explore bespoke Next.js & 3D website showcases across dental, healthcare, roofing, HVAC and luxury interior design with live interactive previews.",
   alternates: {
     canonical: "/portfolio",
   },

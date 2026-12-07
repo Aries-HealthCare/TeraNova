@@ -294,9 +294,9 @@ export function HeroSection() {
           </div>
 
           <h1 className="mt-6 font-display text-3xl font-bold tracking-[-0.03em] text-[#F5F7FF] min-[380px]:text-4xl sm:text-5xl lg:text-[3.35rem] lg:leading-[1.07]">
-            Building the Future of{" "}
+            Custom Websites,{" "}
             <span className="text-gradient-signature block">
-              Digital Experiences
+              3D Web &amp; AI Systems
             </span>
           </h1>
 

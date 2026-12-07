@@ -6,9 +6,9 @@ import { siteConfig } from "@/config/site";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Client Payment Portal — Verified Quotations & Milestone Deposits",
+  title: "Client Payment Portal — Quotations & Deposits",
   description:
-    "Verify your TeraNova Infotech written quotation, explicitly accept commercial terms, and settle your server-verified 50% kickoff advance or remaining balance.",
+    "Verify your TeraNova Infotech written quotation, accept commercial terms and settle your 50% kickoff advance or milestone balance securely.",
   alternates: {
     canonical: "/pay",
   },

@@ -7,9 +7,9 @@ import { servicesData } from "@/data/services";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Services — Custom Web, 3D, Full-Stack & AI Engineering",
+  title: "Custom Web, 3D WebGL & AI Engineering Services",
   description:
-    "Explore TeraNova Infotech's ten core engineering capabilities: bespoke websites, cinematic 3D web experiences, e-commerce, full-stack web apps, mobile apps, AI solutions, UI/UX and technical SEO.",
+    "Ten core digital capabilities: custom Next.js websites, interactive 3D WebGL, full-stack web apps, mobile apps, UI/UX design, AI & technical SEO.",
   alternates: {
     canonical: "/services",
   },

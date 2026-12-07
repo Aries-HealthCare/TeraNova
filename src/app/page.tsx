@@ -18,9 +18,9 @@ import { AuditLeadSection } from "@/components/sections/AuditLeadSection";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `${siteConfig.brandName} — International Website Development, 3D Web & AI Studio`,
+  title: `${siteConfig.brandName} — Custom Websites, 3D Web & AI`,
   description:
-    "Remote-first international digital technology studio delivering custom Next.js websites, cinematic 3D WebGL experiences, full-stack web applications and AI automation for businesses worldwide.",
+    "International Next.js, 3D WebGL & AI automation studio. Explore fixed regional packages and request a free personalised homepage demo before you pay.",
   alternates: {
     canonical: "/",
   },

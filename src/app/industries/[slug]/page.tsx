@@ -32,8 +32,8 @@ export async function generateMetadata({
   if (!industry) return {};
 
   return {
-    title: `${industry.name} Website & Digital Solutions`,
-    description: `${industry.tagline} ${industry.summary}`,
+    title: `${industry.name} Website Design`,
+    description: `${industry.name} web design: ${industry.tagline}`,
     alternates: {
       canonical: `/industries/${industry.slug}`,
     },

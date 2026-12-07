@@ -141,6 +141,12 @@ try {
     errors.push("robots.txt failed to return HTTP 200 or missing Sitemap directive.");
   }
 
+  const llmsRes = await fetch(`${LOCAL_BASE}/llms.txt`);
+  const llmsTxt = await llmsRes.text();
+  if (!llmsRes.ok || !llmsTxt.includes("TeraNova Infotech")) {
+    errors.push(`llms.txt failed to return HTTP 200 or brand summary (HTTP ${llmsRes.status}).`);
+  }
+
   const sitemapRes = await fetch(`${LOCAL_BASE}/sitemap.xml`);
   const sitemapXml = await sitemapRes.text();
   if (!sitemapRes.ok) {
@@ -232,6 +238,12 @@ try {
         errors.push(`Duplicate <title> "${data.title}" on ${p} and ${titlesSeen.get(data.title)}`);
       } else {
         titlesSeen.set(data.title, p);
+        if (data.title.length > 65) {
+          errors.push(`Title too long (${data.title.length} chars > 65) on ${p}: "${data.title}"`);
+        }
+        if (/TeraNova Infotech.*TeraNova Infotech/i.test(data.title)) {
+          errors.push(`Duplicate brand name in <title> on ${p}: "${data.title}"`);
+        }
       }
 
       if (!data.description) {
@@ -240,6 +252,11 @@ try {
         errors.push(`Duplicate meta description on ${p} and ${descsSeen.get(data.description)}`);
       } else {
         descsSeen.set(data.description, p);
+        if (data.description.length > 165) {
+          errors.push(
+            `Meta description too long (${data.description.length} chars > 165) on ${p}`
+          );
+        }
       }
 
       if (data.h1Count === 0) {

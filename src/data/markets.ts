@@ -104,9 +104,9 @@ export const globalMarkets: GlobalMarket[] = [
     leadHook:
       "Remote-first senior engineering serving growth-focused teams in New York, Austin, Chicago, Miami, San Francisco and nationwide — fixed USD scopes built to convert organic search visitors into qualified enquiries.",
     seoTitle:
-      "Custom Website Development, 3D Websites & AI Automation for USA Businesses",
+      "Custom Website, 3D Web & AI Studio for USA",
     seoDescription:
-      "Remote-first Next.js website development, interactive 3D WebGL experiences, full-stack web applications and AI workflow automation for United States businesses. Fixed USD pricing from $999.",
+      "Remote Next.js website development, interactive 3D WebGL, custom web apps and AI workflow automation for US businesses. USD packages from $999.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am reaching out from the USA about a website, 3D experience or AI automation build. Let's discuss scope and timeline.",
     topServices: [
@@ -190,9 +190,9 @@ export const globalMarkets: GlobalMarket[] = [
     leadHook:
       "A remote-first international technology studio serving London, Manchester, Birmingham, Edinburgh, Bristol and nationwide UK businesses — combining craft-led design, technical SEO optimisation and clear written delivery.",
     seoTitle:
-      "Bespoke Website Development, 3D Web & AI Automation for UK Businesses",
+      "Bespoke Website, 3D Web & AI Studio for UK",
     seoDescription:
-      "Remote-first Next.js website development, cinematic 3D web experiences, full-stack software and AI automation for United Kingdom organisations. UK regional GBP packages from £799.",
+      "Remote Next.js website development, 3D WebGL experiences, full-stack software and AI automation for UK businesses. GBP packages from £799.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am reaching out from the UK regarding a bespoke website, 3D experience or AI automation project. Can we review scope and pricing?",
     topServices: [
@@ -274,9 +274,9 @@ export const globalMarkets: GlobalMarket[] = [
     leadHook:
       "Remote-first engineering serving ambitious businesses across Toronto, Vancouver, Calgary, Ottawa, Montreal and Edmonton — built for AODA readiness, organic search visibility and consistent lead capture.",
     seoTitle:
-      "Website Development, 3D Interactive Websites & AI Automation for Canada",
+      "Custom Websites, 3D Web & AI for Canada",
     seoDescription:
-      "TeraNova Infotech delivers custom Next.js websites, interactive 3D WebGL experiences, e-commerce platforms and AI workflow automation remotely for Canadian businesses across Toronto, Vancouver and Calgary.",
+      "Custom Next.js websites, interactive 3D WebGL, e-commerce and AI workflow automation for Canadian businesses across Toronto, Vancouver & Calgary.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am reaching out from Canada regarding a new website, redesign or AI automation project. Could you share availability and scope?",
     topServices: [
@@ -359,9 +359,9 @@ export const globalMarkets: GlobalMarket[] = [
     leadHook:
       "Direct daytime collaboration with teams in Sydney, Melbourne, Brisbane, Perth, Adelaide and Canberra — combining fast Asia-Pacific performance, Australian English craft and conversion-led engineering.",
     seoTitle:
-      "Website Development, 3D Websites & AI Automation for Australian Businesses",
+      "Custom Websites, 3D Web & AI for Australia",
     seoDescription:
-      "Remote-first Next.js websites, interactive 3D web experiences, full-stack software and AI automation engineered for businesses in Sydney, Melbourne, Brisbane and Perth. Australian AUD packages from A$1,499.",
+      "Remote Next.js websites, interactive 3D web, custom software and AI automation for Sydney, Melbourne, Brisbane & Perth. AUD packages from A$1,499.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am reaching out from Australia regarding a website, 3D web experience or AI automation build.",
     topServices: [
@@ -435,9 +435,9 @@ export const globalMarkets: GlobalMarket[] = [
     leadHook:
       "Near-real-time collaboration with Dubai, Abu Dhabi and Sharjah teams — crafting cinematic 3D web flagships, WhatsApp-integrated lead funnels and bespoke software engineered for prestige positioning.",
     seoTitle:
-      "3D Website Development, Luxury Web Design & AI Automation for Dubai & UAE",
+      "3D Websites, Luxury Web & AI for Dubai & UAE",
     seoDescription:
-      "TeraNova Infotech engineers cinematic 3D websites, bespoke Next.js platforms, luxury real estate showcases and AI automation remotely for businesses in Dubai, Abu Dhabi and the UAE.",
+      "Cinematic 3D websites, bespoke Next.js platforms, luxury real estate showcases and AI automation for businesses in Dubai, Abu Dhabi and the UAE.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am contacting you from the UAE regarding a luxury website, 3D showcase or AI automation project.",
     topServices: [
@@ -511,9 +511,9 @@ export const globalMarkets: GlobalMarket[] = [
     leadHook:
       "Same-day APAC collaboration for Singapore SaaS founders, consultancies and specialist clinics — delivering TypeScript rigor, interactive 3D showcases and clean PDPA-aligned lead funnels.",
     seoTitle:
-      "Next.js Website Development, 3D Web & AI Automation Services for Singapore",
+      "Next.js, 3D Web & AI Services for Singapore",
     seoDescription:
-      "Remote-first Next.js web engineering, interactive 3D product showcases, full-stack SaaS portals and AI workflow automation for Singapore businesses. Regional SGD packages from S$1,499.",
+      "Remote Next.js engineering, interactive 3D showcases, SaaS portals and AI workflow automation for Singapore businesses. SGD packages from S$1,499.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am contacting you from Singapore regarding a website, SaaS product or AI automation build.",
     topServices: [
@@ -587,9 +587,9 @@ export const globalMarkets: GlobalMarket[] = [
     leadHook:
       "Remote-first engineering for ambitious teams across Auckland, Wellington and Christchurch — delivering custom Next.js craft, technical SEO optimisation and automated enquiry systems without local agency overhead.",
     seoTitle:
-      "Custom Website Development, 3D Websites & AI Solutions for New Zealand",
+      "Custom Websites, 3D Web & AI for New Zealand",
     seoDescription:
-      "TeraNova Infotech builds bespoke Next.js websites, interactive 3D showcases, custom web apps and AI automation remotely for businesses in Auckland, Wellington and Christchurch.",
+      "Bespoke Next.js websites, interactive 3D showcases, custom web apps and AI automation for businesses in Auckland, Wellington and Christchurch.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am reaching out from New Zealand regarding a website, 3D showcase or AI automation project.",
     topServices: [
@@ -663,9 +663,9 @@ export const globalMarkets: GlobalMarket[] = [
     leadHook:
       "Serving Dublin, Cork and nationwide Irish organisations remotely — delivering GDPR-conscious architecture, bespoke 3D product storytelling and reliable written engineering sprints.",
     seoTitle:
-      "Website Development, 3D Web & AI Automation Agency Serving Ireland",
+      "Custom Websites, 3D Web & AI Agency — Ireland",
     seoDescription:
-      "Remote-first Next.js websites, interactive 3D WebGL experiences, SaaS web apps and AI automation for businesses in Dublin, Cork and across Ireland. Irish EUR packages from €999.",
+      "Remote Next.js websites, 3D WebGL experiences, SaaS web apps and AI automation for Dublin, Cork and Irish businesses. EUR packages from €999.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am contacting you from Ireland regarding a website, Next.js build or AI automation project.",
     topServices: [
@@ -739,9 +739,9 @@ export const globalMarkets: GlobalMarket[] = [
     leadHook:
       "Remote-first craft serving English-language B2B and international organisations across Zurich, Geneva and Basel — built with architectural precision, privacy discipline and transparent fixed scopes.",
     seoTitle:
-      "Bespoke Website Development, 3D Web & AI Engineering for Switzerland",
+      "Custom Websites, 3D Web & AI — Switzerland",
     seoDescription:
-      "Remote-first Next.js engineering, interactive 3D web showcases, custom software and AI automation for international businesses in Zurich, Geneva and Basel. Swiss CHF scopes from CHF 1,299.",
+      "Remote Next.js engineering, 3D web showcases, custom software and AI automation for Zurich, Geneva and Basel. Swiss CHF scopes from CHF 1,299.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am reaching out from Switzerland regarding a bespoke website, 3D product experience or AI automation scope.",
     topServices: [
@@ -815,9 +815,9 @@ export const globalMarkets: GlobalMarket[] = [
     leadHook:
       "Direct, transparent remote engineering for international teams in Amsterdam, Rotterdam and Utrecht — delivering clean TypeScript architecture, WebGL craft and measurable lead funnels.",
     seoTitle:
-      "Next.js Website Development, 3D Web & AI Automation for the Netherlands",
+      "Next.js, 3D Web & AI Studio — Netherlands",
     seoDescription:
-      "Remote-first Next.js websites, Three.js 3D experiences, full-stack applications and AI workflow automation for businesses and agencies in Amsterdam, Rotterdam and Utrecht.",
+      "Remote Next.js websites, Three.js 3D experiences, full-stack apps and AI automation for businesses and agencies in Amsterdam and Rotterdam.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am contacting you from the Netherlands regarding a Next.js website, 3D experience or white-label engineering partnership.",
     topServices: [
@@ -891,9 +891,9 @@ export const globalMarkets: GlobalMarket[] = [
     leadHook:
       "Remote-first engineering serving English-speaking international teams in Berlin, Munich, Hamburg and Frankfurt — featuring self-hosted fonts, consent-gated analytics and high-craft WebGL engineering.",
     seoTitle:
-      "Next.js Website Development, 3D Web & AI Solutions for Germany (EN)",
+      "Next.js, 3D Web & AI Solutions — Germany",
     seoDescription:
-      "DSGVO-conscious Next.js website development, interactive 3D product showcases, full-stack software and AI automation remotely for international teams in Berlin, Munich, Hamburg and Frankfurt.",
+      "DSGVO-conscious Next.js website development, 3D product showcases, full-stack software and AI automation for Berlin, Munich and Frankfurt.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am contacting you from Germany regarding a Next.js website, 3D product showcase or AI automation project.",
     topServices: [
@@ -967,9 +967,9 @@ export const globalMarkets: GlobalMarket[] = [
     leadHook:
       "Serving ambitious enterprises and ventures across Riyadh, Jeddah and Dammam remotely — combining cinematic 3D storytelling, enterprise Next.js engineering and RTL-ready bilingual foundations.",
     seoTitle:
-      "3D Website Development, Next.js Engineering & AI Automation for Saudi Arabia",
+      "3D Websites, Next.js & AI — Saudi Arabia",
     seoDescription:
-      "Remote-first cinematic 3D websites, bespoke Next.js corporate platforms, custom software and AI automation for businesses in Riyadh, Jeddah and Dammam. Saudi SAR scopes from SAR 3,999.",
+      "Cinematic 3D websites, bespoke Next.js corporate platforms and AI automation for Riyadh, Jeddah and Dammam. SAR scopes from SAR 3,999.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am contacting you from Saudi Arabia regarding a flagship website, 3D showcase or AI automation system.",
     topServices: [
@@ -1050,9 +1050,9 @@ export const globalMarkets: GlobalMarket[] = [
     leadHook:
       "Export-calibre cinematic web craft and full-stack software built for Indian founders, SaaS teams and enterprises competing across global markets.",
     seoTitle:
-      "3D Website Development, Next.js Engineering & AI Automation Studio in India",
+      "3D Websites, Next.js & AI Studio in India",
     seoDescription:
-      "TeraNova Infotech builds international-grade Next.js websites, interactive 3D WebGL experiences, full-stack software and AI automation for ambitious Indian and global businesses.",
+      "International-grade Next.js websites, interactive 3D WebGL experiences, full-stack software and AI automation for Indian and global businesses.",
     whatsappPrefill:
       "Hi TeraNova Infotech, I am reaching out from India to discuss a premium website, 3D web experience or AI automation project.",
     topServices: [

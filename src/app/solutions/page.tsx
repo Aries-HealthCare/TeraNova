@@ -27,9 +27,9 @@ import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Solutions — Intelligent Business Ecosystem",
+  title: "Business Digital Solutions — Web, CRM & AI",
   description:
-    "Business-oriented digital solutions engineered by TeraNova Infotech: lead generation systems, CRM pipelines, booking platforms, AI support, process automation and executive dashboards.",
+    "High-converting lead generation funnels, CRM portals, booking systems, AI support and process automation built for growing international businesses.",
   alternates: {
     canonical: "/solutions",
   },

@@ -28,24 +28,40 @@ function subscribeConsent(callback: () => void): () => void {
 }
 
 function getServerConsentSnapshot(): ConsentState {
-  return "denied";
+  return "unset";
 }
 
+const STRICT_OPT_IN_COUNTRIES = new Set([
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR",
+  "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL",
+  "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO",
+  "GB", "CH",
+]);
+
 /**
- * Privacy-first consent & analytics provider (Google Consent Mode v2):
+ * Privacy-first consent & analytics provider (Google Consent Mode v2 + Microsoft Clarity):
  * - Captures non-PII first-touch attribution in sessionStorage.
- * - Defaults Google Consent Mode v2 storage to `denied` until explicit opt-in.
- * - Supports Google Tag Manager (`NEXT_PUBLIC_GTM_ID`), GA4 (`NEXT_PUBLIC_GA_MEASUREMENT_ID`),
- *   and Microsoft Clarity (`NEXT_PUBLIC_CLARITY_ID`).
- * - Updates consent to `granted` only when the visitor explicitly accepts analytics.
+ * - Strict opt-in default (`denied`) in GDPR / UK GDPR / Swiss jurisdictions (EEA, GB, CH).
+ * - Privacy-safe cookieless-friendly measurement (`anonymize_ip: true`, ads/signals disabled)
+ *   active outside opt-in jurisdictions unless the visitor declines via the banner.
  */
-export function AnalyticsConsentManager() {
+export function AnalyticsConsentManager({
+  detectedCountryIso,
+}: {
+  detectedCountryIso?: string | null;
+}) {
   const pathname = usePathname();
   const consent = useSyncExternalStore(
     subscribeConsent,
     readConsentState,
     getServerConsentSnapshot
   );
+
+  const normalizedIso = detectedCountryIso?.trim().toUpperCase() || "";
+  const requiresExplicitOptIn = STRICT_OPT_IN_COUNTRIES.has(normalizedIso);
+  const effectiveGranted =
+    consent === "granted" || (consent === "unset" && !requiresExplicitOptIn);
+  const defaultAnalyticsMode = requiresExplicitOptIn ? "denied" : "granted";
 
   const hasGoogleTag = Boolean(GTM_ID || GA_MEASUREMENT_ID);
   const hasAnalyticsConfigured = Boolean(hasGoogleTag || CLARITY_ID);
@@ -56,23 +72,26 @@ export function AnalyticsConsentManager() {
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.gtag !== "function") return;
-    if (consent === "granted") {
+    if (typeof document === "undefined") return;
+    document.documentElement.dataset.tnAnalyticsConsent = effectiveGranted
+      ? "granted"
+      : "denied";
+  }, [effectiveGranted]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (typeof window.gtag === "function") {
       window.gtag("consent", "update", {
-        analytics_storage: "granted",
-        ad_storage: "denied",
-        ad_user_data: "denied",
-        ad_personalization: "denied",
-      });
-    } else if (consent === "denied") {
-      window.gtag("consent", "update", {
-        analytics_storage: "denied",
+        analytics_storage: effectiveGranted ? "granted" : "denied",
         ad_storage: "denied",
         ad_user_data: "denied",
         ad_personalization: "denied",
       });
     }
-  }, [consent]);
+    if (!effectiveGranted && typeof window.clarity === "function") {
+      window.clarity("consent", false);
+    }
+  }, [effectiveGranted]);
 
   useEffect(() => {
     if (!pathname) return;
@@ -101,7 +120,7 @@ export function AnalyticsConsentManager() {
               function gtag(){dataLayer.push(arguments);}
               window.gtag = gtag;
               gtag('consent', 'default', {
-                analytics_storage: 'denied',
+                analytics_storage: '${defaultAnalyticsMode}',
                 ad_storage: 'denied',
                 ad_user_data: 'denied',
                 ad_personalization: 'denied',
@@ -140,7 +159,7 @@ export function AnalyticsConsentManager() {
         </>
       )}
 
-      {consent === "granted" && CLARITY_ID && (
+      {effectiveGranted && CLARITY_ID && (
         <Script id="teranova-clarity-init" strategy="afterInteractive">
           {`
             (function(c,l,a,r,i,t,y){

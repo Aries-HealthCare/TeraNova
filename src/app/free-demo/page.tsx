@@ -5,9 +5,9 @@ import { normalizeDemoPackageId } from "@/lib/demo-validation";
 import { getDemoCommercialPolicy } from "@/lib/demo-types";
 import { FreeDemoExperience } from "@/components/free-demo/FreeDemoExperience";
 
-const TITLE = "Free Personalised Homepage Demo — See Your New Website Before You Pay";
+const TITLE = "Free Personalised Website Demo Before You Pay";
 const DESCRIPTION =
-  "Request a 100% free personalised homepage concept tailored to your brand, industry, and regional market. No credit card required and zero obligation to purchase.";
+  "Request a free personalised homepage concept tailored to your brand, industry & market. See your design before paying with zero obligation.";
 
 export const metadata: Metadata = {
   title: TITLE,

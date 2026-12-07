@@ -19,9 +19,9 @@ import { getWhatsAppUrl, siteConfig } from "@/config/site";
 import { normalizeDemoPackageId } from "@/lib/demo-validation";
 
 export const metadata: Metadata = {
-  title: "Contact & Project Enquiry — Call, WhatsApp or Email TeraNova Infotech",
+  title: "Contact & Project Enquiry — WhatsApp & Email",
   description:
-    "Contact TeraNova Infotech on WhatsApp or Phone (+91-9372681410) or Email (Teranova.infotech@gmail.com) for high-converting websites, 3D web experiences, full-stack software and AI automation across UK, USA, Canada and worldwide.",
+    "Contact TeraNova Infotech via WhatsApp, phone (+91-9372681410) or email for custom websites, 3D web, full-stack software and AI automation.",
   alternates: {
     canonical: "/contact",
   },

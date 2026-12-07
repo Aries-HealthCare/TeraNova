@@ -50,9 +50,9 @@ export const insightArticles: InsightArticle[] = [
   {
     slug: "website-development-cost-usa",
     title: "How Much Does a Professional Website Cost in the USA? (2026 Breakdown)",
-    seoTitle: "How Much Does a Professional Website Cost in the USA? (2026 Guide)",
+    seoTitle: "Website Development Cost USA (2026 Pricing Guide)",
     seoDescription:
-      "Transparent 2026 breakdown of US business website pricing across DIY builders, domestic agencies and remote-first Next.js studios — including hidden maintenance and redesign costs.",
+      "Transparent 2026 breakdown of US business website costs across DIY builders, agencies and Next.js studios, including ongoing maintenance.",
     category: "Website Pricing",
     readTime: "7 min read",
     publishedAt: "2026-12-05",
@@ -134,9 +134,9 @@ export const insightArticles: InsightArticle[] = [
   {
     slug: "website-development-cost-uk",
     title: "Website Development Cost in the UK: Transparent 2026 Agency Breakdown",
-    seoTitle: "Website Development Cost in the UK — Transparent 2026 Pricing Guide",
+    seoTitle: "Website Development Cost UK (2026 Pricing Guide)",
     seoDescription:
-      "Clear breakdown of UK bespoke website development costs across freelancers, London agencies and remote-first Next.js studios, including UK GDPR and SEO essentials.",
+      "Clear breakdown of UK bespoke website costs across freelancers, London agencies and remote Next.js studios, including UK GDPR and SEO essentials.",
     category: "Website Pricing",
     readTime: "6 min read",
     publishedAt: "2026-12-05",
@@ -205,9 +205,9 @@ export const insightArticles: InsightArticle[] = [
   {
     slug: "3d-website-development-cost-and-roi",
     title: "What Does a Cinematic 3D Website Cost — And When Is It Worth It?",
-    seoTitle: "3D Website Development Cost & Business ROI (Three.js + Next.js Guide)",
+    seoTitle: "3D Website Cost & ROI (Three.js + Next.js Guide)",
     seoDescription:
-      "Learn realistic 3D website development costs, how Next.js + Three.js preserves SEO and mobile Core Web Vitals, and which industries see the strongest commercial return.",
+      "Learn realistic 3D website costs, how Next.js + Three.js preserves SEO and mobile Core Web Vitals, and which industries see the highest ROI.",
     category: "3D & Interactive Web",
     readTime: "7 min read",
     publishedAt: "2026-12-05",
@@ -276,9 +276,9 @@ export const insightArticles: InsightArticle[] = [
   {
     slug: "nextjs-vs-wordpress-business-websites",
     title: "Next.js vs WordPress for Business Websites: Speed, SEO & Total Cost",
-    seoTitle: "Next.js vs WordPress for Business Websites (2026 Technical SEO Comparison)",
+    seoTitle: "Next.js vs WordPress for Business SEO (2026)",
     seoDescription:
-      "Honest engineering comparison of Next.js and WordPress across Core Web Vitals, technical SEO, security maintenance, plugin fragility and long-term business ROI.",
+      "Engineering comparison of Next.js vs WordPress across Core Web Vitals, technical SEO, plugin security, maintenance cost and long-term ROI.",
     category: "Engineering & Architecture",
     readTime: "6 min read",
     publishedAt: "2026-12-05",
@@ -345,9 +345,9 @@ export const insightArticles: InsightArticle[] = [
   {
     slug: "website-design-for-dental-clinics",
     title: "High-Converting Website Architecture for Cosmetic & Dental Clinics",
-    seoTitle: "Website Design for Dental Clinics — Conversion & Patient Booking Blueprint",
+    seoTitle: "Dental Clinic Web Design & Booking Blueprint",
     seoDescription:
-      "How cosmetic and restorative dental clinics in the UK, USA, Canada and Australia turn search visitors into booked high-value consultations using calm UX and clear treatment pathways.",
+      "How cosmetic & restorative dental clinics in UK, USA, Canada and Australia convert search visitors into booked high-value consultations.",
     category: "Industry Playbooks",
     readTime: "6 min read",
     publishedAt: "2026-12-05",
@@ -394,9 +394,9 @@ export const insightArticles: InsightArticle[] = [
   {
     slug: "ai-automation-for-service-businesses",
     title: "Practical AI & Workflow Automation for Small & Mid-Size Service Businesses",
-    seoTitle: "AI Automation for Small Businesses — Practical Lead & CRM Workflows",
+    seoTitle: "AI Automation for Small Business CRM & Leads",
     seoDescription:
-      "Skip AI hype: discover the five highest-ROI AI and workflow automations for service businesses — instant enquiry triage, CRM sync, proposal drafting and automated follow-up.",
+      "Five high-ROI AI workflows for service businesses: instant enquiry triage, CRM sync, proposal drafting and automated lead follow-up.",
     category: "AI & Automation",
     readTime: "6 min read",
     publishedAt: "2026-12-05",
@@ -449,9 +449,9 @@ export const insightArticles: InsightArticle[] = [
   {
     slug: "white-label-web-development-for-agencies",
     title: "How Digital Agencies Scale Delivery with a White-Label Engineering Partner",
-    seoTitle: "White-Label Web Development for Digital Agencies (UK, USA & Canada Guide)",
+    seoTitle: "White-Label Web Development for Agencies (Guide)",
     seoDescription:
-      "Learn how creative, branding and SEO agencies expand capacity into Next.js, Three.js 3D websites and custom software under strict NDA without full-time hiring overhead.",
+      "How creative, branding and SEO agencies scale into Next.js, Three.js 3D websites and custom software under strict NDA without extra hiring.",
     category: "Agency Partnerships",
     readTime: "5 min read",
     publishedAt: "2026-12-05",
@@ -498,7 +498,7 @@ export const insightArticles: InsightArticle[] = [
   {
     slug: "how-to-outsource-website-development-internationally",
     title: "Remote International Website Development: How to Vet, Scope & Ship Safely",
-    seoTitle: "How to Outsource Website Development Internationally Without Risk",
+    seoTitle: "How to Outsource Website Development Safely",
     seoDescription:
       "A practical buyer's checklist for UK, US, Canadian, Australian and European businesses hiring a remote international website or software studio safely.",
     category: "Engineering & Architecture",

@@ -10,9 +10,9 @@ import {
 } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "International Markets — Remote Website, 3D Web & AI Studio Worldwide",
+  title: "Global Web, 3D & AI Delivery — 13 Target Markets",
   description:
-    "Explore TeraNova Infotech's international remote delivery across the United States, United Kingdom, Canada, Australia, UAE, Singapore, New Zealand, Ireland, Switzerland, Netherlands, Germany, Saudi Arabia and global markets.",
+    "Remote Next.js website development, 3D WebGL and AI automation serving USA, UK, Canada, Australia, UAE, Singapore, Europe and India.",
   alternates: {
     canonical: "/markets",
     languages: buildMarketHreflangMap(),

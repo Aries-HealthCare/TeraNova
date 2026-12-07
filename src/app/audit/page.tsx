@@ -7,9 +7,9 @@ import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Free Website Audit — Precision Digital Diagnostic",
+  title: "Free Website Audit — UX, SEO & Conversion Review",
   description:
-    "Request a practical written website diagnostic from TeraNova Infotech covering visual hierarchy, mobile usability, technical SEO, Core Web Vitals and enquiry flow.",
+    "Request a practical written website audit covering visual hierarchy, mobile UX, Core Web Vitals, technical SEO and conversion flow with zero obligation.",
   alternates: {
     canonical: "/audit",
   },

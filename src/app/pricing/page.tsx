@@ -10,9 +10,9 @@ import {
 } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Pricing — Regional Website Development Packages & ROI Model",
+  title: "Website & 3D Web Pricing Packages (40 Countries)",
   description:
-    "Explore TeraNova Infotech's country-specific website development and digital transformation packages across USA, UK, Canada, Australia, Europe, UAE, Singapore, India and worldwide — starting with a free personalised homepage concept.",
+    "Compare transparent Business Launch, Accelerator & Digital Transformation packages localized across 40 countries. Start with a free homepage demo.",
   alternates: {
     canonical: "/pricing",
   },

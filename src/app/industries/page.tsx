@@ -13,9 +13,9 @@ import { Ambient3DParticles } from "@/components/three/SceneWrappers";
 import { IndustryCardsGrid } from "@/components/sections/IndustryCardsGrid";
 
 export const metadata: Metadata = {
-  title: "Industries We Serve — Digital Solutions for Every Industry",
+  title: "Industry Website & Digital Solutions (12 Sectors)",
   description:
-    "Tailored websites, applications and automation solutions built for real business needs across twelve commercial industries worldwide.",
+    "Tailored websites, booking systems and AI workflows for healthcare, dental clinics, real estate, roofing, HVAC, SaaS and B2B industries worldwide.",
   alternates: {
     canonical: "/industries",
   },

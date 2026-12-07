@@ -148,7 +148,12 @@ export function trackAnalyticsEvent(
   params: Record<string, string | number | boolean> = {}
 ): void {
   if (typeof window === "undefined") return;
-  if (readConsentState() !== "granted") return;
+  const storedConsent = readConsentState();
+  const effectiveConsent =
+    storedConsent === "unset"
+      ? document.documentElement?.dataset?.tnAnalyticsConsent || "denied"
+      : storedConsent;
+  if (effectiveConsent !== "granted") return;
 
   // Strip any accidental PII keys defensively
   const safeParams: Record<string, string | number | boolean> = {};

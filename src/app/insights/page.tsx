@@ -6,9 +6,9 @@ import { siteConfig } from "@/config/site";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Insights & Engineering Guides — Website Pricing, 3D Web, Next.js & AI",
+  title: "Web Pricing, 3D Web, Next.js & AI Guides",
   description:
-    "Original, research-backed guides on US & UK website development costs, cinematic 3D WebGL engineering, Next.js vs WordPress, AI business automation and international remote delivery.",
+    "Research-backed guides on US & UK website pricing, 3D WebGL ROI, Next.js vs WordPress technical SEO, AI automation and international delivery.",
   alternates: {
     canonical: "/insights",
   },

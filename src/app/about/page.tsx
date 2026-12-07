@@ -9,9 +9,9 @@ import { founderProfile } from "@/config/founder";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "About Us & Founder — A Digital Partner for Global Growth",
+  title: "About TeraNova Infotech — Founder Akshay Patel",
   description:
-    "Discover TeraNova Infotech — our purpose, vision, mission, engineering philosophy, and Founder Akshay Patel's commitment to world-class digital architecture.",
+    "Meet Founder & Principal Engineer Akshay Patel. Discover TeraNova Infotech's transparent pricing, international delivery and free homepage demo.",
   alternates: {
     canonical: "/about",
   },

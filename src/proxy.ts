@@ -141,6 +141,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|robots\\.txt|sitemap\\.xml|BingSiteAuth\\.xml|images/|models/|videos/).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|robots\\.txt|sitemap\\.xml|llms\\.txt|BingSiteAuth\\.xml|tn7c9e2a4b8f1d6c3e9a5b2d8f4a7c1e3\\.txt|images/|models/|videos/).*)",
   ],
 };

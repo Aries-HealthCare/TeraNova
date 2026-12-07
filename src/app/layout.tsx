@@ -27,10 +27,11 @@ const previewNoIndex = isPreviewDeployment();
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.brandName} — International 3D Web, Next.js & AI Automation Studio`,
-    template: `%s | ${siteConfig.brandName}`,
+    default: `${siteConfig.brandName} — Custom Websites, 3D Web & AI`,
+    template: `%s | ${siteConfig.shortName}`,
   },
-  description: siteConfig.positioning,
+  description:
+    "International Next.js, 3D WebGL & AI automation studio. Explore fixed regional packages and request a free personalised homepage demo before you pay.",
   applicationName: siteConfig.brandName,
   // NOTE: Do NOT set alternates.canonical or alternates.languages at the root layout level.
   // Each indexable page declares its own exact canonical, and only the `/markets` cluster
@@ -133,7 +134,7 @@ export default async function RootLayout({
             {children}
           </main>
           <FloatingLeadDock />
-          <AnalyticsConsentManager />
+          <AnalyticsConsentManager detectedCountryIso={serverPricing.detectedRawIso} />
           <Footer />
         </PricingProvider>
       </body>

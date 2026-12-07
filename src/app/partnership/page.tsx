@@ -6,9 +6,9 @@ import { Interactive3DCard } from "@/components/ui/Interactive3DCard";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Partnership — International White-Label Agency Collaboration",
+  title: "White-Label Next.js, 3D & AI Agency Partnership",
   description:
-    "Confidential white-label web development, interactive 3D and full-stack engineering for marketing agencies, consultants and studios across USA, UK, Canada, Australia, UAE and Singapore.",
+    "Confidential white-label Next.js websites, Three.js 3D experiences and full-stack software delivery for agencies in USA, UK, Canada & Australia.",
   alternates: {
     canonical: "/partnership",
   },

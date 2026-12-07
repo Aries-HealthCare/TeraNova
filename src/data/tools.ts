@@ -21,9 +21,9 @@ export const freeToolsData: FreeToolDefinition[] = [
     slug: "website-cost-estimator",
     name: "Website & 3D Website Cost Estimator",
     shortLabel: "Cost Estimator",
-    seoTitle: "Free Website & 3D Website Cost Estimator (Transparent USD Scope Calculator)",
+    seoTitle: "Free Website & 3D Cost Estimator (USD Calculator)",
     seoDescription:
-      "Estimate your custom website, Next.js redesign, e-commerce or interactive 3D WebGL project investment transparently in USD — no email gate required.",
+      "Estimate custom website, Next.js redesign, e-commerce or 3D WebGL project pricing transparently in USD — no email gate required.",
     category: "Pricing & Scoping",
     tagline:
       "Model page count, interactive 3D WebGL scope, CRM/booking integrations and timeline with transparent USD package assumptions.",
@@ -36,9 +36,9 @@ export const freeToolsData: FreeToolDefinition[] = [
     slug: "ai-automation-roi-calculator",
     name: "AI & Workflow Automation ROI Calculator",
     shortLabel: "AI ROI Calculator",
-    seoTitle: "Free AI & Business Automation ROI Calculator (Hours Saved & Payback)",
+    seoTitle: "Free AI & Automation ROI Calculator (Payback)",
     seoDescription:
-      "Calculate realistic annual hours saved, operating cost reclaimed and estimated payback months from automating lead triage, CRM entry and follow-up workflows.",
+      "Calculate annual hours saved, operating cost reclaimed and payback months from automating lead triage, CRM sync and follow-up workflows.",
     category: "AI & Efficiency",
     tagline:
       "Test your own team hours, hourly cost and realistic automation capture percentage with fully visible math.",
@@ -51,9 +51,9 @@ export const freeToolsData: FreeToolDefinition[] = [
     slug: "website-launch-readiness-checklist",
     name: "24-Point Technical SEO & Launch Readiness Checklist",
     shortLabel: "Launch Checklist",
-    seoTitle: "Free 24-Point Technical SEO, Core Web Vitals & Website Launch Checklist",
+    seoTitle: "Free 24-Point Technical SEO & Launch Checklist",
     seoDescription:
-      "Interactive pre-launch audit checklist covering canonical URLs, hreflang, XML sitemaps, structured data, Core Web Vitals, accessibility and lead form delivery.",
+      "Interactive website launch checklist covering canonical URLs, hreflang, sitemaps, structured data, Core Web Vitals, accessibility and lead delivery.",
     category: "Technical SEO & QA",
     tagline:
       "Audit your current or upcoming website across technical SEO, international readiness, performance and conversion hygiene.",

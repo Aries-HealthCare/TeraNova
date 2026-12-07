@@ -40,8 +40,8 @@ export async function generateMetadata({
   if (!project) return {};
 
   return {
-    title: `${project.name} — Interactive Website Showcase & Conversion Architecture`,
-    description: `${project.tagline} ${project.summary}`,
+    title: `${project.name} Case Study`,
+    description: `${project.name} web design: ${project.tagline}`,
     alternates: {
       canonical: `/portfolio/${project.slug}`,
     },

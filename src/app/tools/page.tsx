@@ -6,9 +6,9 @@ import { siteConfig } from "@/config/site";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Free Website Cost, AI ROI & Technical SEO Tools",
+  title: "Free Website Cost, AI ROI & SEO Checklist Tools",
   description:
-    "Use TeraNova Infotech's free, ungated interactive planning tools: Website & 3D Cost Estimator, AI Automation ROI Calculator and 24-Point Technical SEO Launch Checklist.",
+    "Free ungated tools: Website & 3D Cost Estimator, AI Automation ROI Calculator and 24-Point Technical SEO Launch Readiness Checklist.",
   alternates: {
     canonical: "/tools",
   },
